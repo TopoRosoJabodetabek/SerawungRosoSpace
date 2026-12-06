@@ -21,11 +21,15 @@ export interface VisitorStats {
   date: string;
 }
 
+const RAW_API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const PROD_WORKERS_URL = 'https://serawung-roso-backend.toporoso-jabodetabek-hq.workers.dev';
+
 export const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  (process.env.NODE_ENV === 'production'
-    ? 'https://serawung-roso-backend.toporoso-jabodetabek-hq.workers.dev'
-    : 'http://localhost:8787');
+  RAW_API_BASE && !RAW_API_BASE.endsWith('.') && RAW_API_BASE.includes('.')
+    ? RAW_API_BASE
+    : process.env.NODE_ENV === 'production'
+      ? PROD_WORKERS_URL
+      : 'http://localhost:8787';
 
 export const FALLBACK_ARTICLES: ArticleItem[] = [
   {
