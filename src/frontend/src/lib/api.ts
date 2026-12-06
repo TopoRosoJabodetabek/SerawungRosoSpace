@@ -21,7 +21,11 @@ export interface VisitorStats {
   date: string;
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8787';
+export const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://serawung-roso-backend.toporoso-jabodetabek-hq.workers.dev'
+    : 'http://localhost:8787');
 
 export const FALLBACK_ARTICLES: ArticleItem[] = [
   {

@@ -11,9 +11,19 @@ import adminRoutes from './routes/admin';
 const app = new Hono<{ Bindings: Env }>();
 
 app.use('*', async (c, next) => {
-  const allowedOrigin = c.env.ALLOWED_ORIGIN || '*';
+  const allowedList = (c.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
   const corsMiddleware = cors({
-    origin: allowedOrigin.split(',').map((o) => o.trim()),
+    origin: (origin) => {
+      if (!origin) return '*';
+      if (allowedList.includes('*') || allowedList.includes(origin)) return origin;
+      if (/^https:\/\/([a-z0-9-]+\.)?s-roso-space\.pages\.dev$/i.test(origin)) return origin;
+      if (/^http:\/\/localhost:\d+$/.test(origin)) return origin;
+      return allowedList[0] || 'https://s-roso-space.pages.dev';
+    },
     allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowHeaders: ['Content-Type', 'Authorization'],
   });
