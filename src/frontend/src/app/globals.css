@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-roso-ink text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-white/[0.06] backdrop-blur-md border border-white/15 shadow-xl shadow-black/20;
+  }
+
+  .glass-panel-hover {
+    @apply glass-panel transition-transform duration-300 ease-out hover:-translate-y-1 hover:bg-white/[0.09] hover:border-white/25;
+  }
+
+  .glass-pill {
+    @apply bg-white/10 backdrop-blur-sm border border-white/15 rounded-full;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .glass-panel-hover {
+    @apply transition-none hover:translate-y-0;
+  }
+}

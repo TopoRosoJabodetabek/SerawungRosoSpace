@@ -1,0 +1,7 @@
+# Abaikan semua file selain Google Apps Script
+**/**
+
+# Hanya izinkan manifest & file .gs
+!appsscript.json
+!*.gs
+!**/*.gs

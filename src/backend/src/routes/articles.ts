@@ -1,0 +1,27 @@
+import { Hono } from 'hono';
+import { Env } from '../types';
+import { gasGet } from '../services/gasClient';
+
+const articles = new Hono<{ Bindings: Env }>();
+
+export const ARTICLES_CACHE_KEY = 'cache:articles:published';
+
+articles.get('/', async (c) => {
+  const cached = await c.env.SERAWUNG_KV.get(ARTICLES_CACHE_KEY, 'json');
+  if (cached) {
+    return c.json({ ok: true, source: 'kv-cache', data: cached });
+  }
+
+  const res = await gasGet(c.env, 'get_articles');
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal mengambil artikel' }, 502);
+  }
+
+  await c.env.SERAWUNG_KV.put(ARTICLES_CACHE_KEY, JSON.stringify(res.data || []), {
+    expirationTtl: 300, // Cache 5 menit
+  });
+
+  return c.json({ ok: true, source: 'gas', data: res.data || [] });
+});
+
+export default articles;

@@ -1,0 +1,23 @@
+name = "serawung-roso-backend"
+main = "src/index.ts"
+compatibility_date = "2025-02-01"
+
+[vars]
+ALLOWED_ORIGIN = "http://localhost:3000"
+
+# Bind Cloudflare KV untuk Cache Artikel & Visitor Stats
+# Jalankan: npx wrangler kv namespace create SERAWUNG_KV
+[[kv_namespaces]]
+binding = "SERAWUNG_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Bind Cloudflare Workers AI untuk transkripsi audio (@cf/openai/whisper)
+[ai]
+binding = "AI"
+
+# Secrets (Set via `wrangler secret put <NAME>`):
+# - JWT_SECRET
+# - ADMIN_USERNAME
+# - ADMIN_PASSWORD
+# - GAS_WEBHOOK_URL
+# - GAS_SECRET_TOKEN
