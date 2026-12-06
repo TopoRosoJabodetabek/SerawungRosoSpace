@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serawung Roso • GAS Diagnostic Back Panel</title>
+  <style>
+    :root {
+      --navy: #103C6F;
+      --deep: #0B2746;
+      --royal: #2866A6;
+      --gold: #FFB61B;
+      --soft: #EAF1F8;
+      --teal: #3F7D68;
+      --danger: #e11d48;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0B2746 0%, #103C6F 50%, #2866A6 100%);
+      color: #f8fafc;
+      padding: 24px 16px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .badge {
+      display: inline-block;
+      background: linear-gradient(120deg, #E99A00, #FFB61B);
+      color: #0B2746;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h1 { margin: 6px 0 0; font-size: 24px; }
+    h2 { margin: 0 0 14px; font-size: 16px; color: #FFE08A; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 20px; }
+    .card {
+      background: rgba(11, 39, 70, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: linear-gradient(120deg, #E99A00, #FFB61B); color: #0B2746; }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    input, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(11, 39, 70, 0.7);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    th { color: #FFE08A; font-size: 11px; text-transform: uppercase; }
+    .pill-ok { background: rgba(63, 125, 104, 0.35); color: #6ee7b7; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-err { background: rgba(225, 29, 72, 0.3); color: #fda4af; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .hidden { display: none; }
+    .login-box { max-width: 400px; margin: 60px auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- LOGIN GUARD -->
+    <div id="loginView" class="glass login-box">
+      <span class="badge">KSI • GAS Back Panel</span>
+      <h1 style="margin-bottom: 6px;">Diagnostic Login</h1>
+      <p style="font-size: 13px; color: #cbd5e1; margin-top: 0;">Gunakan Username &amp; Password dari tab <code>Admin_Users</code> Google Sheets.</p>
+      <div id="loginErr" style="color:#fda4af; font-size:13px; margin-bottom:10px;"></div>
+      <input id="uName" type="text" placeholder="Username (mis. RosoAdmin)" />
+      <input id="uPass" type="password" placeholder="Password" />
+      <button id="loginBtn" class="btn btn-gold" style="width:100%;" onclick="doLogin()">Masuk Back Panel</button>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashView" class="hidden">
+      <div class="header">
+        <div>
+          <span class="badge">GAS ↔ Cloudflare Diagnostic &amp; Backlog</span>
+          <h1>Serawung Roso Back Panel</h1>
+          <div id="userInfo" style="font-size: 12px; color: #cbd5e1; margin-top: 4px;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="refreshDiagnostics()">Run Latency &amp; Health Test</button>
+          <button class="btn btn-ghost" onclick="triggerSetupAll()">Run setupAll()</button>
+          <button class="btn btn-ghost" onclick="logout()">Keluar</button>
+        </div>
+      </div>
+
+      <div id="statusBanner" style="margin-bottom: 16px; font-size: 13px; color: #FFE08A;"></div>
+
+      <!-- 1. LATENCY & CLOUDFLARE BRIDGE -->
+      <div class="glass" style="margin-bottom: 20px;">
+        <h2>1. Koneksi &amp; Latency (GAS &rarr; Cloudflare Workers &amp; Pages)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th>Status</th>
+              <th>Latency</th>
+              <th>Response Preview</th>
+            </tr>
+          </thead>
+          <tbody id="endpointsBody">
+            <tr><td colspan="4">Memuat hasil tes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 2. GSHEET & SCRIPT PROPERTIES -->
+      <div class="grid">
+        <div class="glass">
+          <h2>2. Master Google Sheets Tabs</h2>
+          <table>
+            <thead><tr><th>Tab</th><th>Status</th><th>Baris Data</th></tr></thead>
+            <tbody id="sheetsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="glass">
+          <h2>3. Script Properties &amp; Drive Bindings</h2>
+          <table>
+            <thead><tr><th>Property Key</th><th>Status</th></tr></thead>
+            <tbody id="propsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. BACKLOG / CHANGELOG -->
+      <div class="glass">
+        <h2>4. Backlog &amp; Changelog (Tab Changelog GSheet)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <input id="logModul" type="text" placeholder="Modul (mis. BACKLOG / BUGFIX)" style="flex:1; min-width:150px; margin:0;" />
+          <input id="logDesc" type="text" placeholder="Catatan perubahan / backlog..." style="flex:2; min-width:240px; margin:0;" />
+          <button class="btn btn-gold" onclick="addBacklog()">Catat ke GSheet</button>
+        </div>
+        <table>
+          <thead><tr><th>Version</th><th>Tanggal</th><th>Modul</th><th>Perubahan</th><th>Oleh</th></tr></thead>
+          <tbody id="changelogBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var currentUser = null;
+
+    function doLogin() {
+      var u = document.getElementById('uName').value;
+      var p = document.getElementById('uPass').value;
+      var errEl = document.getElementById('loginErr');
+      var btn = document.getElementById('loginBtn');
+      errEl.textContent = '';
+      btn.textContent = 'Memverifikasi...';
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.textContent = 'Masuk Back Panel';
+          btn.disabled = false;
+          if (!res || !res.ok) {
+            errEl.textContent = (res && res.error) || 'Login gagal.';
+            return;
+          }
+          currentUser = res.user;
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('dashView').classList.remove('hidden');
+          document.getElementById('userInfo').textContent = 'Masuk sebagai: ' + currentUser.nama_lengkap + ' (' + currentUser.role + ')';
+          refreshDiagnostics();
+        })
+        .withFailureHandler(function(err) {
+          btn.textContent = 'Masuk Back Panel';
+          btn.disabled = false;
+          errEl.textContent = err.message;
+        })
+        .diagLogin(u, p);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('dashView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function refreshDiagnostics() {
+      document.getElementById('statusBanner').textContent = 'Menjalankan tes latency & pengecekan GSheet...';
+      google.script.run
+        .withSuccessHandler(function(data) {
+          document.getElementById('statusBanner').textContent = 'Terakhir diperiksa: ' + new Date(data.checkedAt).toLocaleString('id-ID');
+
+          var epHtml = data.endpoints.map(function(ep) {
+            return '<tr>' +
+              '<td><strong>' + ep.label + '</strong><br><small style="color:#94a3b8;">' + ep.url + '</small></td>' +
+              '<td><span class="' + (ep.ok ? 'pill-ok' : 'pill-err') + '">' + (ep.ok ? 'OK ' + ep.status : 'ERR ' + ep.status) + '</span></td>' +
+              '<td><strong>' + ep.latencyMs + ' ms</strong></td>' +
+              '<td><code style="font-size:11px; color:#cbd5e1;">' + ep.snippet.replace(/</g, '&lt;') + '</code></td>' +
+            '</tr>';
+          }).join('');
+          document.getElementById('endpointsBody').innerHTML = epHtml;
+
+          document.getElementById('sheetsBody').innerHTML = data.sheets.map(function(s) {
+            return '<tr><td>' + s.name + '</td><td><span class="' + (s.exists ? 'pill-ok' : 'pill-err') + '">' + (s.exists ? 'Aktif' : 'Belum Ada') + '</span></td><td>' + s.rows + '</td></tr>';
+          }).join('');
+
+          document.getElementById('propsBody').innerHTML = data.props.map(function(p) {
+            return '<tr><td><code>' + p.key + '</code></td><td><span class="' + (p.configured ? 'pill-ok' : 'pill-err') + '">' + (p.configured ? 'Terset' : 'Kosong') + '</span></td></tr>';
+          }).join('');
+
+          document.getElementById('changelogBody').innerHTML = data.changelog.map(function(c) {
+            return '<tr><td>' + c.version + '</td><td>' + String(c.tanggal).slice(0, 10) + '</td><td>' + c.modul + '</td><td>' + c.perubahan + '</td><td>' + c.oleh + '</td></tr>';
+          }).join('');
+        })
+        .runFullDiagnostics();
+    }
+
+    function addBacklog() {
+      var mod = document.getElementById('logModul').value || 'BACKLOG';
+      var desc = document.getElementById('logDesc').value;
+      if (!desc) return;
+      google.script.run.withSuccessHandler(function() {
+        document.getElementById('logDesc').value = '';
+        refreshDiagnostics();
+      }).appendBacklogEntry(mod, desc, currentUser ? currentUser.username : 'BackPanel');
+    }
+
+    function triggerSetupAll() {
+      document.getElementById('statusBanner').textContent = 'Menjalankan setupAll()...';
+      google.script.run.withSuccessHandler(function() {
+        refreshDiagnostics();
+      }).runSetupAllFromPanel();
+    }
+  </script>
+</body>
+</html>

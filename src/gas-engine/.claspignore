@@ -1,7 +1,9 @@
-# Abaikan semua file selain Google Apps Script
+# Abaikan semua file selain Google Apps Script & HTML UI
 **/**
 
-# Hanya izinkan manifest & file .gs
+# Hanya izinkan manifest, file .gs, dan file .html
 !appsscript.json
 !*.gs
 !**/*.gs
+!*.html
+!**/*.html

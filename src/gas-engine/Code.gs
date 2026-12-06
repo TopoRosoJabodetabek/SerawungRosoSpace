@@ -16,6 +16,14 @@ function isAuthorized(secret) {
 function doGet(e) {
   try {
     var params = (e && e.parameter) ? e.parameter : {};
+
+    // Jika dibuka langsung di browser tanpa parameter action, tampilkan Dashboard.html
+    if (!params.action) {
+      return HtmlService.createHtmlOutputFromFile('Dashboard')
+        .setTitle('Serawung Roso Space • GAS Diagnostic Back Panel')
+        .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    }
+
     if (!isAuthorized(params.secret)) {
       return jsonResponse({ ok: false, error: 'Unauthorized GAS request' });
     }
@@ -223,4 +231,114 @@ function doPost(e) {
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message });
   }
+}
+
+/**
+ * ============================================================================
+ * SERVER-SIDE FUNCTIONS UNTUK Dashboard.html (google.script.run)
+ * ============================================================================
+ */
+
+function diagLogin(username, password) {
+  var uName = String(username || '').trim();
+  var uPass = String(password || '');
+  var users = readSheetAsObjects('Admin_Users');
+  for (var i = 0; i < users.length; i++) {
+    var u = users[i];
+    if (
+      String(u.username) === uName &&
+      String(u.password) === uPass &&
+      String(u.status || 'active').toLowerCase() === 'active'
+    ) {
+      return {
+        ok: true,
+        user: {
+          id: u.id,
+          username: u.username,
+          nama_lengkap: u.nama_lengkap,
+          role: u.role || 'editor'
+        }
+      };
+    }
+  }
+  return { ok: false, error: 'Username atau password tidak cocok di tab Admin_Users.' };
+}
+
+function probeUrlLatency(label, url) {
+  var start = Date.now();
+  try {
+    var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    var ms = Date.now() - start;
+    var code = res.getResponseCode();
+    return {
+      label: label,
+      url: url,
+      ok: code >= 200 && code < 400,
+      status: code,
+      latencyMs: ms,
+      snippet: res.getContentText().slice(0, 140)
+    };
+  } catch (err) {
+    return {
+      label: label,
+      url: url,
+      ok: false,
+      status: 0,
+      latencyMs: Date.now() - start,
+      snippet: err.message
+    };
+  }
+}
+
+function runFullDiagnostics() {
+  var endpoints = [
+    probeUrlLatency('Cloudflare Workers Root', 'https://serawung-roso-backend.toporoso-jabodetabek-hq.workers.dev/'),
+    probeUrlLatency('Workers -> GAS (/api/articles)', 'https://serawung-roso-backend.toporoso-jabodetabek-hq.workers.dev/api/articles'),
+    probeUrlLatency('Workers KV (/api/stats)', 'https://serawung-roso-backend.toporoso-jabodetabek-hq.workers.dev/api/stats'),
+    probeUrlLatency('Cloudflare Pages Frontend', 'https://s-roso-space.pages.dev/')
+  ];
+
+  var ss = getMasterSpreadsheet();
+  var sheetsInfo = Object.keys(SHEET_SCHEMAS).map(function (name) {
+    var sh = ss.getSheetByName(name);
+    return {
+      name: name,
+      exists: Boolean(sh),
+      rows: sh ? Math.max(0, sh.getLastRow() - 1) : 0
+    };
+  });
+
+  var props = PropertiesService.getScriptProperties().getProperties();
+  var propKeys = [
+    'GAS_SECRET_TOKEN',
+    'MASTER_SHEET_ID',
+    'ROOT_DRIVE_FOLDER_ID',
+    'FOLDER_DOODLE_KESAN_ID',
+    'FOLDER_VOICE_AUDIO_ID',
+    'FOLDER_ARTIKEL_GDOCS_ID',
+    'ADMIN_NOTIFY_EMAIL'
+  ];
+  var propsStatus = propKeys.map(function (k) {
+    return { key: k, configured: Boolean(props[k]) };
+  });
+
+  var changelog = readSheetAsObjects('Changelog').slice(-10).reverse();
+
+  return {
+    ok: true,
+    checkedAt: new Date().toISOString(),
+    endpoints: endpoints,
+    sheets: sheetsInfo,
+    props: propsStatus,
+    changelog: changelog
+  };
+}
+
+function appendBacklogEntry(modul, perubahan, oleh) {
+  logSheetChange('v0.9.3-diag', modul || 'BACKLOG', perubahan, oleh || 'BackPanel');
+  return { ok: true };
+}
+
+function runSetupAllFromPanel() {
+  return setupAll();
 }
