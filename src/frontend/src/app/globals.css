@@ -13,7 +13,7 @@
   }
 
   body {
-    @apply bg-white text-ksi-charcoal antialiased selection:bg-ksi-gold/30 selection:text-ksi-deep dark:bg-ksi-deep dark:text-slate-100;
+    @apply bg-ksi-ambient bg-fixed text-ksi-charcoal antialiased selection:bg-ksi-gold/30 selection:text-ksi-deep dark:bg-ksi-midnight dark:text-slate-100;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -23,19 +23,27 @@
 
 @layer components {
   .ksi-card {
-    @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-white/10 dark:bg-ksi-navy/60;
+    @apply rounded-[20px] border border-white/70 bg-white/80 backdrop-blur-lg shadow-lg shadow-ksi-navy/5 dark:border-white/15 dark:bg-ksi-deep/75 dark:shadow-black/30;
   }
 
   .ksi-card-hover {
-    @apply ksi-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-ksi-navy/25 hover:shadow-md dark:hover:border-ksi-gold/40;
+    @apply ksi-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-ksi-royal/30 hover:shadow-xl hover:shadow-ksi-navy/10 dark:hover:border-ksi-gold/40;
   }
 
   .ksi-soft-section {
-    @apply rounded-2xl border border-ksi-navy/10 bg-ksi-softBlue/70 dark:border-white/10 dark:bg-white/5;
+    @apply rounded-[20px] border border-white/60 bg-ksi-softBlue/70 backdrop-blur-md shadow-sm dark:border-white/10 dark:bg-white/5;
+  }
+
+  .ksi-btn-ocean {
+    @apply bg-ksi-ocean text-white shadow-md shadow-ksi-navy/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ksi-royal/30 active:scale-[0.98];
+  }
+
+  .ksi-btn-gold {
+    @apply bg-ksi-gold-grad text-ksi-deep font-bold shadow-md shadow-ksi-gold/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ksi-gold/40 active:scale-[0.98];
   }
 
   .ksi-input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-ksi-charcoal placeholder:text-ksi-slate/70 focus:border-ksi-navy focus:outline-none dark:border-white/15 dark:bg-ksi-deep/80 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-ksi-gold;
+    @apply w-full rounded-xl border border-slate-200/90 bg-white/90 px-4 py-3 text-sm text-ksi-charcoal backdrop-blur-sm transition-colors placeholder:text-ksi-slate/70 focus:border-ksi-royal focus:bg-white focus:outline-none dark:border-white/15 dark:bg-ksi-deep/80 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-ksi-gold;
   }
 }
 
@@ -43,7 +51,13 @@
   html {
     scroll-behavior: auto;
   }
-  .ksi-card-hover {
-    @apply transition-none hover:translate-y-0;
+  .ksi-card-hover,
+  .ksi-btn-ocean,
+  .ksi-btn-gold {
+    @apply transition-none hover:translate-y-0 active:scale-100;
+  }
+  .animate-float-slow,
+  .animate-fade-up {
+    animation: none !important;
   }
 }

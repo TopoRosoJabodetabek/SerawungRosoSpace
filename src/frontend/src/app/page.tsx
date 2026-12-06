@@ -17,11 +17,11 @@ export default async function HomePage() {
   const articles = await fetchArticles();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-up">
       {/* Top Announcement Bar */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ksi-gold/40 bg-ksi-ivory px-4 py-2.5 text-xs text-ksi-charcoal dark:border-ksi-gold/30 dark:bg-ksi-navy/80 dark:text-slate-200">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ksi-gold/40 bg-ksi-ivory/90 px-4 py-2.5 text-xs text-ksi-charcoal backdrop-blur-md shadow-sm dark:border-ksi-gold/30 dark:bg-ksi-deep/75 dark:text-slate-200">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
+          <Sparkles className="h-4 w-4 text-ksi-gold shrink-0 animate-pulse" aria-hidden="true" />
           <span>
             <strong>Selamat Datang di Ruang Serawung.</strong> A Community That Grows Together.
           </span>
@@ -34,21 +34,27 @@ export default async function HomePage() {
         </Link>
       </div>
 
-      {/* Hero Section: 45% White, 30% Navy, 15% Soft Blue, 10% Gold */}
-      <section className="grid gap-8 rounded-3xl border border-ksi-navy/10 bg-ksi-softBlue/70 p-6 sm:p-10 lg:grid-cols-12 lg:items-center dark:border-white/10 dark:bg-ksi-navy/40">
-        <div className="lg:col-span-7 space-y-5">
-          <span className="inline-flex items-center gap-2 rounded-full bg-ksi-softGold px-3.5 py-1 text-xs font-bold text-ksi-navy dark:bg-ksi-gold/20 dark:text-ksi-gold">
+      {/* Hero Section: Primary Ocean Gradient + Frosted Glass Panels */}
+      <section className="relative overflow-hidden rounded-[24px] bg-ksi-ocean p-6 text-white shadow-xl shadow-ksi-navy/20 sm:p-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+        {/* Decorative ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-ksi-gold/20 blur-3xl"
+        />
+
+        <div className="relative lg:col-span-7 space-y-5">
+          <span className="inline-flex items-center gap-2 rounded-full border border-ksi-gold/40 bg-white/10 px-3.5 py-1 text-xs font-bold text-ksi-goldLight backdrop-blur-sm">
             KOMUNITAS SERAWUNG INDONESIA • CONNECT. GROW. BELONG.
           </span>
 
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-ksi-navy dark:text-white sm:text-5xl lg:leading-[1.15]">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.15]">
             Ruang Bertemu, Berbagi Rasa, dan{' '}
-            <span className="underline decoration-ksi-gold decoration-4 underline-offset-4">
+            <span className="bg-ksi-gold-grad bg-clip-text text-transparent">
               Bertumbuh Bersama
             </span>
           </h1>
 
-          <p className="max-w-2xl text-base leading-relaxed text-ksi-charcoal/85 dark:text-slate-300 sm:text-lg">
+          <p className="max-w-2xl text-base leading-relaxed text-ksi-softBlue/90 sm:text-lg">
             Serawung lebih dari sekadar komunitas. Ini adalah ruang untuk terhubung, bertukar
             gagasan, berkolaborasi dalam karya, dan bertumbuh bersama Toporoso Indonesia.
           </p>
@@ -57,7 +63,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <Link
               href="/JoinSerawung"
-              className="inline-flex items-center gap-2.5 rounded-xl bg-ksi-navy px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-opacity hover:opacity-95 dark:bg-ksi-gold dark:text-ksi-deep"
+              className="ksi-btn-gold inline-flex items-center gap-2.5 rounded-xl px-6 py-3.5 text-sm"
             >
               <UserPlus className="h-5 w-5" aria-hidden="true" />
               <span>Jadi Sahabat Roso</span>
@@ -66,44 +72,36 @@ export default async function HomePage() {
 
             <Link
               href="/Rosofunding"
-              className="inline-flex items-center gap-2.5 rounded-xl bg-ksi-gold px-6 py-3.5 text-sm font-bold text-ksi-deep shadow-sm transition-opacity hover:opacity-95"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-white/30 bg-white/15 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/25"
             >
-              <HeartHandshake className="h-5 w-5" aria-hidden="true" />
+              <HeartHandshake className="h-5 w-5 text-ksi-gold" aria-hidden="true" />
               <span>Donasi Rosofunding</span>
             </Link>
           </div>
         </div>
 
-        {/* Right Column: Quick Access & Live Visitor Stats */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="ksi-card p-6">
-            <h2 className="font-heading text-xs font-bold uppercase tracking-wider text-ksi-slate dark:text-slate-300">
+        {/* Right Column: Dark Glass Quick Access & Live Visitor Stats */}
+        <div className="relative mt-8 lg:mt-0 lg:col-span-5 space-y-4">
+          <div className="rounded-[20px] border border-white/25 bg-white/15 p-6 backdrop-blur-xl shadow-lg">
+            <h2 className="font-heading text-xs font-bold uppercase tracking-wider text-ksi-goldLight">
               Akses Cepat Layanan
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Link
                 href="/JoinSerawung"
-                className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-ksi-navy/30 hover:bg-ksi-softBlue/40 dark:border-white/10 dark:bg-ksi-deep/60 dark:hover:bg-white/10"
+                className="group rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20"
               >
-                <UserPlus className="h-5 w-5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
-                <p className="mt-2 font-heading text-sm font-bold text-ksi-navy dark:text-white">
-                  Journey Roso
-                </p>
-                <p className="mt-0.5 text-xs text-ksi-slate dark:text-slate-400">
-                  Formulir &amp; Kartu Anggota
-                </p>
+                <UserPlus className="h-5 w-5 text-ksi-gold transition-transform group-hover:scale-110" aria-hidden="true" />
+                <p className="mt-2 font-heading text-sm font-bold text-white">Journey Roso</p>
+                <p className="mt-0.5 text-xs text-ksi-softBlue/80">Formulir &amp; Kartu Anggota</p>
               </Link>
               <Link
                 href="/Artikel"
-                className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-ksi-navy/30 hover:bg-ksi-softBlue/40 dark:border-white/10 dark:bg-ksi-deep/60 dark:hover:bg-white/10"
+                className="group rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20"
               >
-                <BookOpen className="h-5 w-5 text-ksi-teal dark:text-emerald-400" aria-hidden="true" />
-                <p className="mt-2 font-heading text-sm font-bold text-ksi-navy dark:text-white">
-                  Kabar &amp; Blog
-                </p>
-                <p className="mt-0.5 text-xs text-ksi-slate dark:text-slate-400">
-                  Tulisan &amp; Arsip GDocs
-                </p>
+                <BookOpen className="h-5 w-5 text-emerald-300 transition-transform group-hover:scale-110" aria-hidden="true" />
+                <p className="mt-2 font-heading text-sm font-bold text-white">Kabar &amp; Blog</p>
+                <p className="mt-0.5 text-xs text-ksi-softBlue/80">Tulisan &amp; Arsip GDocs</p>
               </Link>
             </div>
           </div>
@@ -119,13 +117,13 @@ export default async function HomePage() {
             <h2 className="font-heading text-2xl font-bold text-ksi-navy dark:text-white">
               Artikel &amp; Kabar Serawung
             </h2>
-            <p className="mt-1 text-sm text-ksi-slate dark:text-slate-400">
+            <p className="mt-1 text-sm text-ksi-slate dark:text-slate-300">
               Catatan perjalanan, pengumuman kegiatan, dan refleksi dari para penulis Toporoso.
             </p>
           </div>
           <Link
             href="/Artikel"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-ksi-navy hover:underline dark:text-ksi-gold"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-ksi-royal hover:text-ksi-navy dark:text-ksi-gold"
           >
             <span>Lihat Semua Artikel</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -145,7 +143,7 @@ export default async function HomePage() {
                 className="ksi-card-hover flex flex-col justify-between overflow-hidden"
               >
                 <div>
-                  <div className="relative h-44 w-full bg-ksi-softBlue dark:bg-ksi-deep">
+                  <div className="relative h-44 w-full bg-ksi-horizon/20 dark:bg-ksi-deep">
                     {article.livery_url || article.foto_1_url ? (
                       <img
                         src={article.livery_url || article.foto_1_url}
@@ -174,7 +172,7 @@ export default async function HomePage() {
                     <h3 className="font-heading text-lg font-bold leading-snug text-ksi-charcoal dark:text-white">
                       <Link
                         href={`/Artikel/${article.slug}`}
-                        className="hover:text-ksi-navy dark:hover:text-ksi-gold"
+                        className="hover:text-ksi-royal dark:hover:text-ksi-gold"
                       >
                         {article.judul}
                       </Link>
@@ -185,7 +183,7 @@ export default async function HomePage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-ksi-slate dark:border-white/10 dark:text-slate-400">
+                <div className="flex items-center justify-between border-t border-slate-100/80 px-5 py-3 text-xs text-ksi-slate dark:border-white/10 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
                     <User className="h-3.5 w-3.5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
                     {article.penulis || 'Admin Toporoso'}

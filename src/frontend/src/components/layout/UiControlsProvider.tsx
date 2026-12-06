@@ -46,14 +46,32 @@ export function UiControlsProvider({ children }: { children: ReactNode }) {
 
   return (
     <UiControlsContext.Provider value={{ theme, toggleTheme, viewMode, setViewMode }}>
-      <div
-        className={
-          viewMode === 'mobile'
-            ? 'mx-auto my-4 max-w-[430px] overflow-x-hidden rounded-[2rem] border-4 border-ksi-navy/20 bg-white shadow-2xl dark:border-white/20 dark:bg-ksi-deep'
-            : 'min-h-screen'
-        }
-      >
-        {children}
+      <div className="relative min-h-screen overflow-x-hidden">
+        {/* Ambient Gradient Mesh & Floating Shapes */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div className="animate-float-slow absolute -left-24 -top-24 h-96 w-96 rounded-full bg-ksi-royal/15 blur-3xl dark:bg-ksi-royal/25" />
+          <div
+            className="animate-float-slow absolute -right-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-ksi-gold/15 blur-3xl dark:bg-ksi-gold/10"
+            style={{ animationDelay: '2.5s' }}
+          />
+          <div
+            className="animate-float-slow absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-ksi-horizon/15 blur-3xl dark:bg-ksi-navy/40"
+            style={{ animationDelay: '4s' }}
+          />
+        </div>
+
+        <div
+          className={
+            viewMode === 'mobile'
+              ? 'mx-auto my-4 max-w-[430px] overflow-x-hidden rounded-[2rem] border-4 border-ksi-navy/25 bg-ksi-ambient shadow-2xl dark:border-white/20 dark:bg-ksi-midnight'
+              : 'min-h-screen'
+          }
+        >
+          {children}
+        </div>
       </div>
     </UiControlsContext.Provider>
   );

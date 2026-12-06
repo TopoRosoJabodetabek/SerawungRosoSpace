@@ -37,6 +37,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8787'
 export interface JourneyFormData {
   nama_lengkap: string;
   nama_panggilan: string;
+  jenis_kelamin: 'Laki-laki' | 'Perempuan' | '';
   usia: string;
   asal_daerah: string;
   koordinat_hud: string;
@@ -71,6 +72,7 @@ export interface JourneyFormData {
 const INITIAL_DATA: JourneyFormData = {
   nama_lengkap: '',
   nama_panggilan: '',
+  jenis_kelamin: '',
   usia: '',
   asal_daerah: '',
   koordinat_hud: '',
@@ -154,6 +156,7 @@ export default function JoinSerawungPage() {
           member: {
             ...form,
             id: tempId,
+            avatar_seed: form.jenis_kelamin || form.nama_panggilan,
             no_whatsapp: normalizedWa,
             interest_tags_csv: form.interest_tags.join(', '),
           },
@@ -242,7 +245,7 @@ export default function JoinSerawungPage() {
       {/* Typeform Slide Card */}
       <div className="ksi-card min-h-[420px] flex flex-col justify-between p-6 sm:p-10">
         <div className="space-y-6">
-          {/* STEP 0: Nama Lengkap & Panggilan + Avatar */}
+          {/* STEP 0: Nama Lengkap, Panggilan, Gender (Icon Besar), & Avatar */}
           {step === 0 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
@@ -268,7 +271,46 @@ export default function JoinSerawungPage() {
                   className="ksi-input py-4 text-base"
                 />
               </div>
-              <AvatarPreview nickname={form.nama_panggilan} />
+
+              {/* Pilihan Besar Laki-laki atau Perempuan */}
+              <div className="grid grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => updateField('jenis_kelamin', 'Laki-laki')}
+                  className={`group flex flex-col items-center justify-center gap-2 rounded-2xl border-2 p-5 transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] ${
+                    form.jenis_kelamin === 'Laki-laki'
+                      ? 'border-ksi-gold bg-ksi-ocean text-white shadow-lg shadow-ksi-navy/20'
+                      : 'border-white/70 bg-white/75 text-ksi-navy hover:border-ksi-royal/40 dark:border-white/15 dark:bg-white/5 dark:text-white'
+                  }`}
+                >
+                  <svg viewBox="0 0 64 64" className="h-14 w-14 transition-transform group-hover:scale-110" aria-hidden="true">
+                    <circle cx="32" cy="32" r="30" fill={form.jenis_kelamin === 'Laki-laki' ? '#FFB61B' : '#EAF1F8'} />
+                    <circle cx="32" cy="24" r="10" fill="#103C6F" />
+                    <path d="M16 52 C16 39, 48 39, 48 52 Z" fill="#103C6F" />
+                  </svg>
+                  <span className="font-heading text-base font-bold">Laki-laki</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => updateField('jenis_kelamin', 'Perempuan')}
+                  className={`group flex flex-col items-center justify-center gap-2 rounded-2xl border-2 p-5 transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] ${
+                    form.jenis_kelamin === 'Perempuan'
+                      ? 'border-ksi-gold bg-ksi-ocean text-white shadow-lg shadow-ksi-navy/20'
+                      : 'border-white/70 bg-white/75 text-ksi-navy hover:border-ksi-royal/40 dark:border-white/15 dark:bg-white/5 dark:text-white'
+                  }`}
+                >
+                  <svg viewBox="0 0 64 64" className="h-14 w-14 transition-transform group-hover:scale-110" aria-hidden="true">
+                    <circle cx="32" cy="32" r="30" fill={form.jenis_kelamin === 'Perempuan' ? '#FFB61B' : '#FFF0CC'} />
+                    <path d="M20 26 C20 14, 44 14, 44 26 L46 42 C38 46, 26 46, 18 42 Z" fill="#103C6F" />
+                    <circle cx="32" cy="25" r="9" fill="#f6c8a8" />
+                    <path d="M16 52 C16 40, 48 40, 48 52 Z" fill="#2866A6" />
+                  </svg>
+                  <span className="font-heading text-base font-bold">Perempuan</span>
+                </button>
+              </div>
+
+              <AvatarPreview nickname={form.nama_panggilan} gender={form.jenis_kelamin} />
             </>
           )}
 
@@ -666,7 +708,7 @@ export default function JoinSerawungPage() {
             <button
               type="button"
               onClick={nextStep}
-              className="inline-flex items-center gap-2 rounded-xl bg-ksi-navy px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95 dark:bg-ksi-gold dark:text-ksi-deep"
+              className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold dark:bg-ksi-gold-grad dark:text-ksi-deep"
             >
               <span>Lanjut</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -676,7 +718,7 @@ export default function JoinSerawungPage() {
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-ksi-gold px-6 py-2.5 text-sm font-bold text-ksi-deep shadow-sm hover:opacity-95 disabled:opacity-60"
+              className="ksi-btn-gold inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm disabled:opacity-60"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{submitting ? 'Mengirim Journey...' : 'Submit & Buat Kartu'}</span>
