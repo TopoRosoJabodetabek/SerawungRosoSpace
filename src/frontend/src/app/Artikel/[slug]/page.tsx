@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { ArrowLeft, Calendar, ExternalLink, FileText, User } from 'lucide-react';
 import { fetchArticles } from '@/lib/api';
 
+export const runtime = 'edge';
+
 export default async function ArtikelDetailPage({
   params,
 }: {

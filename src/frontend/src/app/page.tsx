@@ -11,6 +11,8 @@ import {
 import { fetchArticles } from '@/lib/api';
 import { VisitorStatsWidget } from '@/components/layout/VisitorStatsWidget';
 
+export const runtime = 'edge';
+
 export default async function HomePage() {
   const articles = await fetchArticles();
 

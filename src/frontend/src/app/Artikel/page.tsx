@@ -1,6 +1,8 @@
 import { fetchArticles } from '@/lib/api';
 import { ArticlesCatalog } from '@/components/article/ArticlesCatalog';
 
+export const runtime = 'edge';
+
 export default async function ArtikelPage() {
   const articles = await fetchArticles();
 
