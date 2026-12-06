@@ -39,10 +39,10 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
   return (
     <div className="space-y-8">
       {/* Search & Tag Filter */}
-      <div className="glass-panel rounded-2xl p-5 space-y-4">
+      <div className="ksi-soft-section p-5 space-y-4">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-slate"
             aria-hidden="true"
           />
           <input
@@ -50,7 +50,7 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari judul artikel, penulis, atau topik..."
-            className="w-full rounded-xl border border-white/15 bg-white/5 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            className="ksi-input pl-10"
           />
         </div>
 
@@ -60,8 +60,8 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
             onClick={() => setActiveTag('')}
             className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
               !activeTag
-                ? 'bg-emerald-400 text-slate-950'
-                : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
+                ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+                : 'border border-slate-200 bg-white text-ksi-charcoal hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-200'
             }`}
           >
             Semua Topik
@@ -73,8 +73,8 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
               onClick={() => setActiveTag(activeTag === tag ? '' : tag)}
               className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
                 activeTag === tag
-                  ? 'bg-emerald-400 text-slate-950'
-                  : 'border border-white/15 bg-white/5 text-emerald-300 hover:bg-white/10'
+                  ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+                  : 'border border-slate-200 bg-white text-ksi-navy hover:bg-ksi-softGold/50 dark:border-white/15 dark:bg-white/5 dark:text-ksi-gold'
               }`}
             >
               {tag}
@@ -85,7 +85,7 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
 
       {/* Article Grid */}
       {filtered.length === 0 ? (
-        <div className="glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">
+        <div className="ksi-card p-10 text-center text-sm text-ksi-slate dark:text-slate-300">
           Tidak ada artikel yang cocok dengan filter saat ini.
         </div>
       ) : (
@@ -99,10 +99,10 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
             return (
               <article
                 key={article.id}
-                className="glass-panel-hover flex flex-col justify-between overflow-hidden rounded-2xl"
+                className="ksi-card-hover flex flex-col justify-between overflow-hidden"
               >
                 <div>
-                  <div className="relative h-44 w-full bg-gradient-to-br from-emerald-900/50 via-slate-900 to-sky-900/50">
+                  <div className="relative h-44 w-full bg-ksi-softBlue dark:bg-ksi-deep">
                     {article.livery_url || article.foto_1_url ? (
                       <img
                         src={article.livery_url || article.foto_1_url}
@@ -110,8 +110,8 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-slate-500">
-                        <BookOpen className="h-10 w-10 opacity-40" aria-hidden="true" />
+                      <div className="flex h-full items-center justify-center text-ksi-navy/30 dark:text-white/25">
+                        <BookOpen className="h-10 w-10" aria-hidden="true" />
                       </div>
                     )}
                   </div>
@@ -121,29 +121,34 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
                       {tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-md bg-emerald-400/10 px-2 py-0.5 text-[11px] font-medium text-emerald-300"
+                          className="rounded-md bg-ksi-softGold px-2 py-0.5 text-[11px] font-semibold text-ksi-navy dark:bg-ksi-gold/20 dark:text-ksi-gold"
                         >
                           {tag.startsWith('#') ? tag : `#${tag}`}
                         </span>
                       ))}
                     </div>
 
-                    <h2 className="text-lg font-bold leading-snug text-white">
-                      <Link href={`/Artikel/${article.slug}`} className="hover:text-emerald-300">
+                    <h2 className="font-heading text-lg font-bold leading-snug text-ksi-charcoal dark:text-white">
+                      <Link
+                        href={`/Artikel/${article.slug}`}
+                        className="hover:text-ksi-navy dark:hover:text-ksi-gold"
+                      >
                         {article.judul}
                       </Link>
                     </h2>
-                    <p className="mt-2 line-clamp-3 text-sm text-slate-300">{article.ringkasan}</p>
+                    <p className="mt-2 line-clamp-3 text-sm text-ksi-slate dark:text-slate-300">
+                      {article.ringkasan}
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-xs text-slate-400">
+                <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-ksi-slate dark:border-white/10 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                    <User className="h-3.5 w-3.5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
                     {article.penulis || 'Admin Toporoso'}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    <Calendar className="h-3.5 w-3.5 text-ksi-teal dark:text-emerald-400" aria-hidden="true" />
                     {new Date(article.published_at).toLocaleDateString('id-ID', {
                       day: 'numeric',
                       month: 'short',

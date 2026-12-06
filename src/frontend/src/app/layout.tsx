@@ -1,31 +1,41 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { LenisProvider } from '@/components/layout/LenisProvider';
+import { UiControlsProvider } from '@/components/layout/UiControlsProvider';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
+  variable: '--font-jakarta',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
 });
 
 export const metadata: Metadata = {
-  title: 'Serawung Roso Space | Komunitas Serawung Indonesia & Toporoso',
+  title: 'Komunitas Serawung Indonesia (KSI) | Connect. Grow. Belong.',
   description:
-    'Webpage unifikasi dan ruang kolaborasi para pejalan Komunitas Serawung Indonesia / Toporoso.',
+    'A Community That Grows Together. Ruang unifikasi digital untuk para pejalan Komunitas Serawung Indonesia / Toporoso.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={jakarta.className}>
-      <body className="min-h-screen bg-roso-ink bg-roso-radial bg-fixed">
+    <html lang="id" className={`${jakarta.variable} ${inter.variable}`}>
+      <body className="min-h-screen font-sans">
         <LenisProvider>
-          <div className="flex min-h-screen flex-col">
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
+          <UiControlsProvider>
+            <div className="flex min-h-screen flex-col">
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
+          </UiControlsProvider>
         </LenisProvider>
       </body>
     </html>

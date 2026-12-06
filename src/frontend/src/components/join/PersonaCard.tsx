@@ -16,10 +16,6 @@ export interface PersonaCardProps {
   email?: string;
 }
 
-/**
- * Menghasilkan PNG Base64 Kartu Anggota secara langsung via HTML5 Canvas
- * untuk kebutuhan Download & Auto-Email attachment.
- */
 export function generatePersonaCardPngBase64(props: PersonaCardProps): string {
   const canvas = document.createElement('canvas');
   canvas.width = 900;
@@ -27,39 +23,38 @@ export function generatePersonaCardPngBase64(props: PersonaCardProps): string {
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  // Background gradient
+  // KSI Deep Navy & Primary Navy background
   const grad = ctx.createLinearGradient(0, 0, 900, 540);
-  grad.addColorStop(0, '#0b1120');
-  grad.addColorStop(0.55, '#0f2937');
-  grad.addColorStop(1, '#064e3b');
+  grad.addColorStop(0, '#0B2746');
+  grad.addColorStop(1, '#103C6F');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 900, 540);
 
-  // Decorative glass border
-  ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+  // Gold accent border
+  ctx.strokeStyle = '#FFB61B';
   ctx.lineWidth = 3;
   ctx.strokeRect(24, 24, 852, 492);
 
   // Header
-  ctx.fillStyle = '#34d399';
+  ctx.fillStyle = '#FFB61B';
   ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('SERAWUNG ROSO SPACE  •  KARTU SAHABAT ROSO', 56, 76);
+  ctx.fillText('KOMUNITAS SERAWUNG INDONESIA  •  KARTU SAHABAT ROSO', 56, 76);
 
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#EAF1F8';
   ctx.font = '15px monospace';
   ctx.fillText(`ID: ${props.memberId}`, 56, 104);
 
   // Nama & Panggilan
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 40px sans-serif';
   ctx.fillText(props.namaLengkap || 'Sahabat Roso', 56, 180);
 
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = '#FFB61B';
   ctx.font = 'bold 22px sans-serif';
   ctx.fillText(`"${props.namaPanggilan || '-'}"`, 56, 218);
 
   // Info Fields
-  ctx.fillStyle = '#e2e8f0';
+  ctx.fillStyle = '#EAF1F8';
   ctx.font = '20px sans-serif';
   ctx.fillText(`Asal Daerah : ${props.asalDaerah || '-'}`, 56, 290);
   ctx.fillText(`WhatsApp    : ${props.noWhatsapp || '-'}`, 56, 330);
@@ -70,9 +65,9 @@ export function generatePersonaCardPngBase64(props: PersonaCardProps): string {
   );
 
   // Footer
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#FFF0CC';
   ctx.font = '15px sans-serif';
-  ctx.fillText('Komunitas Serawung Indonesia / Toporoso • serawungrosospace.dev', 56, 480);
+  ctx.fillText('Connect. Grow. Belong. • A Community That Grows Together.', 56, 480);
 
   return canvas.toDataURL('image/png');
 }
@@ -82,7 +77,7 @@ export function PersonaCard(props: PersonaCardProps) {
 
   const cleanWa = props.noWhatsapp.replace(/[^0-9]/g, '');
   const inquiryUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-    `Salam Roso ${props.namaPanggilan || props.namaLengkap}, saya terhubung lewat Kartu Sahabat Roso (${props.memberId}).`
+    `Salam Roso ${props.namaPanggilan || props.namaLengkap}, saya terhubung lewat Kartu Sahabat Roso KSI (${props.memberId}).`
   )}`;
 
   function handleDownloadPng() {
@@ -96,55 +91,54 @@ export function PersonaCard(props: PersonaCardProps) {
 
   function handleShareWhatsApp() {
     const text =
-      `Salam Roso! Saya baru saja bergabung di *Serawung Roso Space (Toporoso)* ✨\n\n` +
+      `Salam Roso! Saya baru saja bergabung di *Komunitas Serawung Indonesia (KSI) / Toporoso* ✨\n\n` +
       `👤 Nama: ${props.namaLengkap} (${props.namaPanggilan})\n` +
       `📍 Asal Daerah: ${props.asalDaerah || '-'}\n` +
       `💼 Aktivitas / Inquiry: ${props.kategoriKegiatan}${props.namaWadah ? ` — ${props.namaWadah}` : ''}\n` +
       `🆔 ID Anggota: ${props.memberId}\n\n` +
-      `Yuk kenalan dan ikut Journey Roso juga di: https://serawungrosospace.dev/JoinSerawung`;
+      `Connect. Grow. Belong. Yuk gabung juga di /JoinSerawung!`;
 
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
 
   return (
     <div className="space-y-6">
-      {/* Mockup Kartu Anggota Glassmorphism */}
+      {/* Mockup Kartu Anggota KSI Navy & Gold */}
       <div
         ref={cardRef}
-        className="relative overflow-hidden rounded-3xl border border-emerald-400/35 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-emerald-950/90 p-6 sm:p-8 shadow-2xl shadow-emerald-950/50"
+        className="relative overflow-hidden rounded-2xl border-2 border-ksi-gold/70 bg-gradient-to-br from-ksi-deep to-ksi-navy p-6 sm:p-8 text-white shadow-lg"
       >
-        {/* Ambient glow */}
-        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-400/15 blur-3xl" />
-
         <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div className="space-y-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                Kartu Anggota Sahabat Roso
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ksi-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ksi-deep">
+                Kartu Anggota KSI • Sahabat Roso
               </span>
-              <p className="mt-2 font-mono text-xs text-slate-400">ID: {props.memberId}</p>
+              <p className="mt-2 font-mono text-xs text-ksi-softBlue">ID: {props.memberId}</p>
             </div>
 
             <div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-white sm:text-3xl">
                 {props.namaLengkap}
               </h2>
-              <p className="text-sm font-semibold text-sky-300">&ldquo;{props.namaPanggilan}&rdquo;</p>
+              <p className="text-sm font-semibold text-ksi-gold">
+                &ldquo;{props.namaPanggilan}&rdquo;
+              </p>
             </div>
 
-            <dl className="space-y-2 text-sm text-slate-200">
+            <dl className="space-y-2 text-sm text-ksi-softBlue">
               <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-emerald-400 shrink-0" aria-hidden="true" />
+                <MapPin className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
                 <dt className="sr-only">Asal Daerah</dt>
                 <dd>{props.asalDaerah || 'Nusantara'}</dd>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-sky-400 shrink-0" aria-hidden="true" />
+                <Phone className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
                 <dt className="sr-only">WhatsApp</dt>
                 <dd>{props.noWhatsapp}</dd>
               </div>
               <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-amber-300 shrink-0" aria-hidden="true" />
+                <Briefcase className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
                 <dt className="sr-only">Inquiry</dt>
                 <dd>
                   Inquiry: {props.kategoriKegiatan}
@@ -158,7 +152,7 @@ export function PersonaCard(props: PersonaCardProps) {
                 {props.interestTags.slice(0, 4).map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-slate-200"
+                    className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-ksi-softGold"
                   >
                     #{tag}
                   </span>
@@ -167,10 +161,9 @@ export function PersonaCard(props: PersonaCardProps) {
             )}
           </div>
 
-          {/* QR Code Inquiry */}
-          <div className="flex flex-col items-center rounded-2xl border border-white/15 bg-white p-3.5 text-slate-900 shrink-0 self-start sm:self-center">
-            <QRCodeSVG value={inquiryUrl} size={116} level="M" />
-            <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-700">
+          <div className="flex flex-col items-center rounded-2xl bg-white p-3.5 text-ksi-deep shrink-0 self-start sm:self-center shadow-md">
+            <QRCodeSVG value={inquiryUrl} size={116} level="M" fgColor="#0B2746" />
+            <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-ksi-navy">
               <QrCode className="h-3 w-3" aria-hidden="true" />
               Scan Inquiry WA
             </span>
@@ -178,21 +171,20 @@ export function PersonaCard(props: PersonaCardProps) {
         </div>
       </div>
 
-      {/* Action Buttons: Download & Share WA */}
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
           onClick={handleDownloadPng}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15"
+          className="inline-flex items-center gap-2 rounded-xl border border-ksi-navy/25 bg-white px-5 py-3 text-sm font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/20 dark:bg-white/10 dark:text-white"
         >
-          <Download className="h-4 w-4 text-sky-300" aria-hidden="true" />
+          <Download className="h-4 w-4" aria-hidden="true" />
           <span>Unduh Kartu (.PNG)</span>
         </button>
 
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-300"
+          className="inline-flex items-center gap-2 rounded-xl bg-ksi-gold px-6 py-3 text-sm font-bold text-ksi-deep shadow-sm hover:opacity-95"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           <span>Bagikan ke WhatsApp</span>

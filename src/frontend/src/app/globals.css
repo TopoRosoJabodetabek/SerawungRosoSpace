@@ -5,25 +5,37 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
     color-scheme: dark;
   }
 
   body {
-    @apply bg-roso-ink text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200;
+    @apply bg-white text-ksi-charcoal antialiased selection:bg-ksi-gold/30 selection:text-ksi-deep dark:bg-ksi-deep dark:text-slate-100;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
   }
 }
 
 @layer components {
-  .glass-panel {
-    @apply bg-white/[0.06] backdrop-blur-md border border-white/15 shadow-xl shadow-black/20;
+  .ksi-card {
+    @apply rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-white/10 dark:bg-ksi-navy/60;
   }
 
-  .glass-panel-hover {
-    @apply glass-panel transition-transform duration-300 ease-out hover:-translate-y-1 hover:bg-white/[0.09] hover:border-white/25;
+  .ksi-card-hover {
+    @apply ksi-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-ksi-navy/25 hover:shadow-md dark:hover:border-ksi-gold/40;
   }
 
-  .glass-pill {
-    @apply bg-white/10 backdrop-blur-sm border border-white/15 rounded-full;
+  .ksi-soft-section {
+    @apply rounded-2xl border border-ksi-navy/10 bg-ksi-softBlue/70 dark:border-white/10 dark:bg-white/5;
+  }
+
+  .ksi-input {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-ksi-charcoal placeholder:text-ksi-slate/70 focus:border-ksi-navy focus:outline-none dark:border-white/15 dark:bg-ksi-deep/80 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-ksi-gold;
   }
 }
 
@@ -31,7 +43,7 @@
   html {
     scroll-behavior: auto;
   }
-  .glass-panel-hover {
+  .ksi-card-hover {
     @apply transition-none hover:translate-y-0;
   }
 }

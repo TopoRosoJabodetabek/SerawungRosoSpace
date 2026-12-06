@@ -9,7 +9,7 @@ interface DoodleCanvasProps {
   onSave: (webpBase64: string) => void;
 }
 
-const BRUSH_COLORS = ['#34d399', '#38bdf8', '#fbbf24', '#f8fafc', '#fb7185'];
+const BRUSH_COLORS = ['#FFB61B', '#FFFFFF', '#EAF1F8', '#3F7D68', '#FFF0CC'];
 
 export function DoodleCanvas({
   label = 'Tuangkan ekspresimu di kanvas ini',
@@ -28,8 +28,7 @@ export function DoodleCanvas({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Background gelap agar warna neon/pastel kontras saat diekspor ke WebP
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#0B2746';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     if (initialDataUrl) {
@@ -92,17 +91,17 @@ export function DoodleCanvas({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#0B2746';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     onSave('');
     setSaved(false);
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4">
+    <div className="ksi-soft-section space-y-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-          <PenTool className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ksi-navy dark:text-slate-200">
+          <PenTool className="h-3.5 w-3.5 text-ksi-gold" aria-hidden="true" />
           {label}
         </span>
 
@@ -114,7 +113,7 @@ export function DoodleCanvas({
               onClick={() => setColor(c)}
               aria-label={`Pilih warna ${c}`}
               className={`h-5 w-5 rounded-full border transition-transform ${
-                color === c ? 'scale-125 border-white' : 'border-white/25'
+                color === c ? 'scale-125 border-ksi-navy ring-2 ring-ksi-gold' : 'border-slate-300'
               }`}
               style={{ backgroundColor: c }}
             />
@@ -122,14 +121,14 @@ export function DoodleCanvas({
           <button
             type="button"
             onClick={() => setLineWidth((w) => (w === 4 ? 8 : 4))}
-            className="rounded-lg border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-slate-300 hover:bg-white/10"
+            className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-ksi-navy hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
           >
             {lineWidth === 4 ? 'Tipis' : 'Tebal'}
           </button>
           <button
             type="button"
             onClick={handleClear}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-ksi-navy hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             <span>Reset</span>
@@ -145,20 +144,20 @@ export function DoodleCanvas({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="w-full touch-none cursor-crosshair rounded-xl border border-white/15 bg-slate-900"
+        className="w-full touch-none cursor-crosshair rounded-xl border border-ksi-navy/20 bg-ksi-deep"
       />
 
       <div className="flex items-center justify-between text-xs">
-        <span className="text-slate-400">
+        <span className="text-ksi-slate dark:text-slate-300">
           Otomatis diekspor ke format <code>.webp</code> untuk Drive.
         </span>
         {saved ? (
-          <span className="inline-flex items-center gap-1 font-semibold text-emerald-300">
+          <span className="inline-flex items-center gap-1 font-semibold text-ksi-teal dark:text-emerald-300">
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
             WebP Siap
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-slate-500">
+          <span className="inline-flex items-center gap-1 text-ksi-slate dark:text-slate-400">
             <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
             Belum digambar
           </span>

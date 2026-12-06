@@ -13,7 +13,6 @@ import {
   Mail,
   MapPin,
   Mic,
-  PenTool,
   Phone,
   Send,
   Share2,
@@ -63,7 +62,6 @@ export interface JourneyFormData {
   usaha_shopee: string;
   usaha_web: string;
   usaha_alamat_toko: string;
-  // Media base64 (akan diisi oleh MOD-05)
   doodle_kesan_base64: string;
   doodle_tujuan_base64: string;
   voice_audio_base64: string;
@@ -170,7 +168,7 @@ export default function JoinSerawungPage() {
       if (!res.ok || !json.ok) {
         setSubmitError(json.error || 'Gagal mengirim formulir.');
       } else {
-        setSubmittedId(json.data?.id || 'SRW-MEMBER');
+        setSubmittedId(json.data?.id || tempId);
       }
     } catch {
       setSubmitError('Koneksi ke server API gagal. Pastikan backend aktif.');
@@ -195,13 +193,13 @@ export default function JoinSerawungPage() {
 
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 space-y-6">
-        <div className="glass-panel rounded-2xl p-5 flex items-center gap-3">
-          <CheckCircle2 className="h-8 w-8 shrink-0 text-emerald-400" aria-hidden="true" />
+        <div className="ksi-card p-5 flex items-center gap-3">
+          <CheckCircle2 className="h-8 w-8 shrink-0 text-ksi-teal dark:text-emerald-400" aria-hidden="true" />
           <div>
-            <h1 className="text-xl font-extrabold text-white">
-              Selamat Datang di Serawung Roso Space, {form.nama_panggilan || form.nama_lengkap}!
+            <h1 className="font-heading text-xl font-extrabold text-ksi-navy dark:text-white">
+              Selamat Datang di Ruang Serawung, {form.nama_panggilan || form.nama_lengkap}!
             </h1>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-ksi-slate dark:text-slate-300">
               Data Journey Roso tersimpan ke Google Sheets &amp; Drive.
               {form.email && ` Kartu keanggotaan juga dikirim otomatis ke ${form.email}.`}
             </p>
@@ -228,30 +226,30 @@ export default function JoinSerawungPage() {
       {/* Progress & Section Indicator */}
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-          <span className="text-emerald-300">{sectionLabel}</span>
-          <span className="text-slate-400">
+          <span className="text-ksi-navy dark:text-ksi-gold">{sectionLabel}</span>
+          <span className="text-ksi-slate dark:text-slate-300">
             Langkah {step + 1} / {TOTAL_STEPS}
           </span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-ksi-softBlue dark:bg-white/10">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-300"
+            className="h-full rounded-full bg-ksi-navy transition-all duration-300 dark:bg-ksi-gold"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </div>
 
       {/* Typeform Slide Card */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-10 min-h-[420px] flex flex-col justify-between">
+      <div className="ksi-card min-h-[420px] flex flex-col justify-between p-6 sm:p-10">
         <div className="space-y-6">
           {/* STEP 0: Nama Lengkap & Panggilan + Avatar */}
           {step === 0 && (
             <>
-              <div className="flex items-center gap-3 text-emerald-300">
-                <User className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <User className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Kenalan Yuk</span>
               </div>
-              <h1 className="text-2xl font-extrabold text-white sm:text-4xl">
+              <h1 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-4xl">
                 Siapa nama lengkap &amp; panggilan akrabmu?
               </h1>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -260,14 +258,14 @@ export default function JoinSerawungPage() {
                   value={form.nama_lengkap}
                   onChange={(e) => updateField('nama_lengkap', e.target.value)}
                   placeholder="Nama Lengkap"
-                  className="w-full rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-lg text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input py-4 text-base"
                 />
                 <input
                   type="text"
                   value={form.nama_panggilan}
                   onChange={(e) => updateField('nama_panggilan', e.target.value)}
                   placeholder="Nama Panggilan"
-                  className="w-full rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-lg text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input py-4 text-base"
                 />
               </div>
               <AvatarPreview nickname={form.nama_panggilan} />
@@ -277,11 +275,11 @@ export default function JoinSerawungPage() {
           {/* STEP 1: Usia */}
           {step === 1 && (
             <>
-              <div className="flex items-center gap-3 text-sky-300">
-                <Smile className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Smile className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Usia</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-4xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-4xl">
                 Berapa usiamu saat ini?
               </h2>
               <input
@@ -291,7 +289,7 @@ export default function JoinSerawungPage() {
                 value={form.usia}
                 onChange={(e) => updateField('usia', e.target.value)}
                 placeholder="Contoh: 27"
-                className="w-full max-w-xs rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-2xl font-bold text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                className="ksi-input max-w-xs py-4 text-2xl font-bold"
               />
             </>
           )}
@@ -299,11 +297,11 @@ export default function JoinSerawungPage() {
           {/* STEP 2: Asal Daerah + HUD Map */}
           {step === 2 && (
             <>
-              <div className="flex items-center gap-3 text-emerald-300">
-                <MapPin className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <MapPin className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Lokasi</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Dari daerah mana kamu berasal?
               </h2>
               <HudMapNavigator
@@ -319,16 +317,16 @@ export default function JoinSerawungPage() {
           {/* STEP 3: WhatsApp & Email */}
           {step === 3 && (
             <>
-              <div className="flex items-center gap-3 text-emerald-300">
-                <Phone className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Phone className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Kontak</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Nomor WhatsApp &amp; Alamat Email aktifmu?
               </h2>
               <div className="space-y-4">
-                <div className="flex items-center overflow-hidden rounded-2xl border border-white/15 bg-white/5">
-                  <span className="border-r border-white/15 bg-white/10 px-4 py-4 text-base font-bold text-emerald-300">
+                <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/15 dark:bg-ksi-deep/80">
+                  <span className="border-r border-slate-200 bg-ksi-softBlue px-4 py-3.5 text-base font-bold text-ksi-navy dark:border-white/15 dark:bg-white/10 dark:text-ksi-gold">
                     +62
                   </span>
                   <input
@@ -336,13 +334,13 @@ export default function JoinSerawungPage() {
                     value={form.no_whatsapp}
                     onChange={(e) => updateField('no_whatsapp', e.target.value)}
                     placeholder="812-3456-7890"
-                    className="w-full bg-transparent px-4 py-4 text-lg text-white placeholder:text-slate-500 focus:outline-none"
+                    className="w-full bg-transparent px-4 py-3.5 text-base text-ksi-charcoal placeholder:text-ksi-slate/70 focus:outline-none dark:text-white"
                   />
                 </div>
 
                 <div className="relative">
                   <Mail
-                    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-sky-400"
+                    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ksi-navy dark:text-ksi-gold"
                     aria-hidden="true"
                   />
                   <input
@@ -350,7 +348,7 @@ export default function JoinSerawungPage() {
                     value={form.email}
                     onChange={(e) => updateField('email', e.target.value)}
                     placeholder="email@kamu.com (untuk auto-send kartu anggota)"
-                    className="w-full rounded-2xl border border-white/15 bg-white/5 py-4 pl-12 pr-4 text-base text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                    className="ksi-input py-3.5 pl-12"
                   />
                 </div>
               </div>
@@ -360,11 +358,11 @@ export default function JoinSerawungPage() {
           {/* STEP 4: Sosial Media Pribadi */}
           {step === 4 && (
             <>
-              <div className="flex items-center gap-3 text-sky-300">
-                <Share2 className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Share2 className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Jejak Digital</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Sosial Media &amp; Web Karya Pribadimu
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -373,35 +371,35 @@ export default function JoinSerawungPage() {
                   value={form.sosmed_ig}
                   onChange={(e) => updateField('sosmed_ig', e.target.value)}
                   placeholder="Instagram (@username)"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
                 <input
                   type="text"
                   value={form.sosmed_x}
                   onChange={(e) => updateField('sosmed_x', e.target.value)}
                   placeholder="X / Twitter (@username)"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
                 <input
                   type="text"
                   value={form.sosmed_fb}
                   onChange={(e) => updateField('sosmed_fb', e.target.value)}
                   placeholder="Facebook (URL / Nama)"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
                 <input
                   type="text"
                   value={form.sosmed_threads}
                   onChange={(e) => updateField('sosmed_threads', e.target.value)}
                   placeholder="Threads (@username)"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
                 <input
                   type="url"
                   value={form.web_karya}
                   onChange={(e) => updateField('web_karya', e.target.value)}
                   placeholder="Website / Portofolio Karya (https://...)"
-                  className="sm:col-span-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input sm:col-span-2"
                 />
               </div>
             </>
@@ -410,18 +408,18 @@ export default function JoinSerawungPage() {
           {/* STEP 5: Darimana Kenal Serawung Roso */}
           {step === 5 && (
             <>
-              <div className="flex items-center gap-3 text-amber-300">
-                <Compass className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Compass className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Awal Pertemuan</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Darimana kamu mengenal Serawung Roso / Toporoso?
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <select
                   value={form.sumber_kenal}
                   onChange={(e) => updateField('sumber_kenal', e.target.value)}
-                  className="rounded-xl border border-white/15 bg-slate-900/90 px-4 py-3.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 >
                   <option value="Instagram">Instagram</option>
                   <option value="Facebook">Facebook</option>
@@ -436,7 +434,7 @@ export default function JoinSerawungPage() {
                   value={form.tahun_gabung}
                   onChange={(e) => updateField('tahun_gabung', e.target.value)}
                   placeholder="Tahun Kenal / Gabung (mis. 2024)"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
 
                 <input
@@ -444,20 +442,20 @@ export default function JoinSerawungPage() {
                   value={form.referal_oleh}
                   onChange={(e) => updateField('referal_oleh', e.target.value)}
                   placeholder="Diajak oleh siapa? (Opsional)"
-                  className="sm:col-span-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input sm:col-span-2"
                 />
               </div>
             </>
           )}
 
-          {/* STEP 6: Kesan Mengenai Serawung Roso (Rich Text + Doodle WebP) */}
+          {/* STEP 6: Kesan Mengenai Serawung Roso */}
           {step === 6 && (
             <>
-              <div className="flex items-center gap-3 text-emerald-300">
-                <Heart className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Heart className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Kesan &amp; Rasa</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Apa kesanmu mengenai Serawung Roso &amp; Topo Roso?
               </h2>
               <RichTextEditor
@@ -472,16 +470,16 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 7: Perjalanan Spiritualmu (Teks + Voice Recording 2 Menit Waveform) */}
+          {/* STEP 7: Perjalanan Spiritualmu */}
           {step === 7 && (
             <>
-              <div className="flex items-center gap-3 text-sky-300">
-                <Mic className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Mic className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">
                   Kami Mau Mendengarkan
                 </span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Ceritakan Perjalanan Spiritualmu
               </h2>
               <textarea
@@ -489,7 +487,7 @@ export default function JoinSerawungPage() {
                 value={form.perjalanan_spiritual_teks}
                 onChange={(e) => updateField('perjalanan_spiritual_teks', e.target.value)}
                 placeholder="Tuliskan perjalanan spiritualmu di sini (opsional jika menggunakan rekaman suara)..."
-                className="w-full rounded-2xl border border-white/15 bg-white/5 p-4 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                className="ksi-input"
               />
               <VoiceRecorderWaveform
                 maxSeconds={120}
@@ -501,14 +499,14 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 8: Ke TopoRoso Apa Yang Kamu Cari? (Doodle + Teks) */}
+          {/* STEP 8: Ke TopoRoso Apa Yang Kamu Cari? */}
           {step === 8 && (
             <>
-              <div className="flex items-center gap-3 text-amber-300">
-                <Sparkles className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Sparkles className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Harapan</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Ke TopoRoso, apa yang kamu cari?
               </h2>
               <DoodleCanvas
@@ -521,7 +519,7 @@ export default function JoinSerawungPage() {
                 value={form.doodle_tujuan_teks}
                 onChange={(e) => updateField('doodle_tujuan_teks', e.target.value)}
                 placeholder="Tambahkan keterangan teks untuk harapanmu..."
-                className="w-full rounded-2xl border border-white/15 bg-white/5 p-4 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                className="ksi-input"
               />
             </>
           )}
@@ -529,11 +527,11 @@ export default function JoinSerawungPage() {
           {/* STEP 9: Interest Tagger */}
           {step === 9 && (
             <>
-              <div className="flex items-center gap-3 text-emerald-300">
-                <Hash className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Hash className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Minat &amp; Ketertarikan</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Sebutkan hal yang paling kamu tertarik
               </h2>
               <InterestTagger
@@ -546,18 +544,18 @@ export default function JoinSerawungPage() {
           {/* STEP 10: Kegiatan Produktivitasmu */}
           {step === 10 && (
             <>
-              <div className="flex items-center gap-3 text-sky-300">
-                <Briefcase className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Briefcase className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Produktivitas</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Share kegiatan produktivitasmu saat ini
               </h2>
               <div className="space-y-4">
                 <select
                   value={form.kategori_kegiatan}
                   onChange={(e) => updateField('kategori_kegiatan', e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-slate-900/90 px-4 py-3.5 text-sm text-white focus:border-sky-400 focus:outline-none"
+                  className="ksi-input"
                 >
                   <option value="Bisnis / Berwirausaha">Bisnis, Berwirausaha</option>
                   <option value="Bekerja">Bekerja</option>
@@ -572,7 +570,7 @@ export default function JoinSerawungPage() {
                   value={form.nama_wadah}
                   onChange={(e) => updateField('nama_wadah', e.target.value)}
                   placeholder="Apa nama wadah / usaha / tempat kegiatanmu?"
-                  className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                  className="ksi-input"
                 />
 
                 <textarea
@@ -580,7 +578,7 @@ export default function JoinSerawungPage() {
                   value={form.tujuan_goals}
                   onChange={(e) => updateField('tujuan_goals', e.target.value)}
                   placeholder="Ceritakan tujuan dan goalsmu di aktivitas ini..."
-                  className="w-full rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+                  className="ksi-input"
                 />
               </div>
             </>
@@ -589,11 +587,11 @@ export default function JoinSerawungPage() {
           {/* STEP 11: Sosial Media Usaha & Submit */}
           {step === 11 && (
             <>
-              <div className="flex items-center gap-3 text-emerald-300">
-                <Store className="h-7 w-7" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Store className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Etalase Karya</span>
               </div>
-              <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Sosial Media Kegiatan / Usaha &amp; Karya
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -602,25 +600,25 @@ export default function JoinSerawungPage() {
                   value={form.usaha_ig}
                   onChange={(e) => updateField('usaha_ig', e.target.value)}
                   placeholder="Instagram Usaha"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
                 <input
                   type="text"
                   value={form.usaha_tokped}
                   onChange={(e) => updateField('usaha_tokped', e.target.value)}
                   placeholder="Tokopedia (Link / Nama Toko)"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
                 <input
                   type="text"
                   value={form.usaha_shopee}
                   onChange={(e) => updateField('usaha_shopee', e.target.value)}
                   placeholder="Shopee (Link / Nama Toko)"
-                  className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input"
                 />
                 <div className="relative">
                   <Globe
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-slate"
                     aria-hidden="true"
                   />
                   <input
@@ -628,7 +626,7 @@ export default function JoinSerawungPage() {
                     value={form.usaha_web}
                     onChange={(e) => updateField('usaha_web', e.target.value)}
                     placeholder="Website Usaha"
-                    className="w-full rounded-xl border border-white/15 bg-white/5 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                    className="ksi-input pl-10"
                   />
                 </div>
                 <input
@@ -636,14 +634,14 @@ export default function JoinSerawungPage() {
                   value={form.usaha_alamat_toko}
                   onChange={(e) => updateField('usaha_alamat_toko', e.target.value)}
                   placeholder="Alamat Toko / Studio (Opsional)"
-                  className="sm:col-span-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                  className="ksi-input sm:col-span-2"
                 />
               </div>
 
               {submitError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-400/30 bg-rose-500/15 px-4 py-3 text-sm text-rose-200"
+                  className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
                 >
                   {submitError}
                 </div>
@@ -653,12 +651,12 @@ export default function JoinSerawungPage() {
         </div>
 
         {/* Navigation Footer */}
-        <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-5">
+        <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 dark:border-white/10">
           <button
             type="button"
             onClick={prevStep}
             disabled={step === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-30"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ksi-navy hover:bg-ksi-softBlue disabled:opacity-30 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
             <span>Sebelumnya</span>
@@ -668,7 +666,7 @@ export default function JoinSerawungPage() {
             <button
               type="button"
               onClick={nextStep}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:opacity-95"
+              className="inline-flex items-center gap-2 rounded-xl bg-ksi-navy px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95 dark:bg-ksi-gold dark:text-ksi-deep"
             >
               <span>Lanjut</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -678,7 +676,7 @@ export default function JoinSerawungPage() {
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-emerald-400 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:opacity-95 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-ksi-gold px-6 py-2.5 text-sm font-bold text-ksi-deep shadow-sm hover:opacity-95 disabled:opacity-60"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{submitting ? 'Mengirim Journey...' : 'Submit & Buat Kartu'}</span>

@@ -50,11 +50,11 @@ export function VoiceRecorderWaveform({
 
     const render = () => {
       analyser.getByteTimeDomainData(dataArray);
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#0B2746';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = '#FFB61B';
       ctx.beginPath();
 
       const sliceWidth = canvas.width / bufferLength;
@@ -150,13 +150,13 @@ export function VoiceRecorderWaveform({
   const ss = String(seconds % 60).padStart(2, '0');
 
   return (
-    <div className="space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4">
+    <div className="ksi-soft-section space-y-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ksi-navy dark:text-ksi-gold">
           <Mic className="h-4 w-4" aria-hidden="true" />
           Rekam Suara (Maks. 2 Menit • Auto-Transcribe)
         </span>
-        <span className="font-mono text-xs font-bold text-slate-200">
+        <span className="font-mono text-xs font-bold text-ksi-charcoal dark:text-slate-200">
           {mm}:{ss} / 02:00
         </span>
       </div>
@@ -165,17 +165,17 @@ export function VoiceRecorderWaveform({
         ref={canvasRef}
         width={600}
         height={80}
-        className="h-20 w-full rounded-xl border border-white/10 bg-slate-900"
+        className="h-20 w-full rounded-xl border border-ksi-navy/20 bg-ksi-deep"
       />
 
-      {error && <p className="text-xs text-rose-300">{error}</p>}
+      {error && <p className="text-xs text-rose-600 dark:text-rose-300">{error}</p>}
 
       <div className="flex flex-wrap items-center gap-3">
         {!recording && !audioUrl && (
           <button
             type="button"
             onClick={startRecording}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-300"
+            className="inline-flex items-center gap-2 rounded-xl bg-ksi-navy px-4 py-2 text-xs font-bold text-white hover:opacity-95 dark:bg-ksi-gold dark:text-ksi-deep"
           >
             <Mic className="h-4 w-4" aria-hidden="true" />
             <span>Mulai Rekam</span>
@@ -186,7 +186,7 @@ export function VoiceRecorderWaveform({
           <button
             type="button"
             onClick={stopRecording}
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white animate-pulse"
+            className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white animate-pulse"
           >
             <Square className="h-4 w-4" aria-hidden="true" />
             <span>Hentikan Rekaman</span>
@@ -199,7 +199,7 @@ export function VoiceRecorderWaveform({
             <button
               type="button"
               onClick={resetRecording}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/30 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Hapus</span>

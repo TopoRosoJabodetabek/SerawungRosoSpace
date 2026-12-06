@@ -13,18 +13,10 @@ import {
   Users,
   Volume2,
 } from 'lucide-react';
-import {
-  fetchAdminMembers,
-  MemberRecord,
-  publishAdminArticle,
-} from '@/lib/api';
+import { fetchAdminMembers, MemberRecord, publishAdminArticle } from '@/lib/api';
 
 const TOKEN_KEY = 'serawung_admin_token';
 
-/**
- * Mengonversi File gambar menjadi WebP Base64 terkompresi (maks lebar 1200px)
- * agar ringan saat dikirim ke Backend & Google Drive.
- */
 async function fileToWebpBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -53,12 +45,10 @@ export default function AdminDashboardPage() {
   const [token, setToken] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'members' | 'cms'>('members');
 
-  // State Data Sahabat Roso
   const [members, setMembers] = useState<MemberRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loadingMembers, setLoadingMembers] = useState(true);
 
-  // State CMS Artikel
   const [judul, setJudul] = useState('');
   const [penulis, setPenulis] = useState('Admin Toporoso');
   const [ringkasan, setRingkasan] = useState('');
@@ -95,10 +85,7 @@ export default function AdminDashboardPage() {
     router.push('/Admin/login');
   }
 
-  async function handleImagePick(
-    e: ChangeEvent<HTMLInputElement>,
-    target: 'livery' | 0 | 1 | 2
-  ) {
+  async function handleImagePick(e: ChangeEvent<HTMLInputElement>, target: 'livery' | 0 | 1 | 2) {
     const file = e.target.files?.[0];
     if (!file) return;
     const b64 = await fileToWebpBase64(file);
@@ -178,11 +165,12 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Header Dashboard */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">Dashboard Admin Toporoso</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="font-heading text-2xl font-bold text-ksi-navy dark:text-white sm:text-3xl">
+            Dashboard Admin KSI
+          </h1>
+          <p className="mt-1 text-sm text-ksi-slate dark:text-slate-300">
             Kelola pendaftaran Sahabat Roso dan publikasi konten artikel + Google Docs.
           </p>
         </div>
@@ -190,22 +178,21 @@ export default function AdminDashboardPage() {
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/20"
+          className="inline-flex items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           <span>Keluar</span>
         </button>
       </div>
 
-      {/* Tab Switcher */}
       <div className="mb-6 flex flex-wrap gap-3">
         <button
           type="button"
           onClick={() => setActiveTab('members')}
           className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors ${
             activeTab === 'members'
-              ? 'bg-emerald-400 text-slate-950'
-              : 'glass-panel text-slate-300 hover:text-white'
+              ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+              : 'ksi-card text-ksi-charcoal hover:bg-ksi-softBlue dark:text-slate-200'
           }`}
         >
           <Users className="h-4 w-4" aria-hidden="true" />
@@ -217,8 +204,8 @@ export default function AdminDashboardPage() {
           onClick={() => setActiveTab('cms')}
           className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors ${
             activeTab === 'cms'
-              ? 'bg-sky-400 text-slate-950'
-              : 'glass-panel text-slate-300 hover:text-white'
+              ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+              : 'ksi-card text-ksi-charcoal hover:bg-ksi-softBlue dark:text-slate-200'
           }`}
         >
           <FilePlus2 className="h-4 w-4" aria-hidden="true" />
@@ -226,14 +213,15 @@ export default function AdminDashboardPage() {
         </button>
       </div>
 
-      {/* TAB 1: Data Pendaftaran Sahabat Roso */}
       {activeTab === 'members' && (
-        <section className="glass-panel rounded-2xl p-6">
+        <section className="ksi-card p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-white">Daftar Sahabat Roso</h2>
+            <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
+              Daftar Sahabat Roso
+            </h2>
             <div className="relative w-full sm:w-72">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-slate"
                 aria-hidden="true"
               />
               <input
@@ -241,15 +229,17 @@ export default function AdminDashboardPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama, daerah, kegiatan..."
-                className="w-full rounded-xl border border-white/15 bg-white/5 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                className="ksi-input py-2 pl-9"
               />
             </div>
           </div>
 
           {loadingMembers ? (
-            <p className="py-8 text-center text-sm text-slate-400">Memuat data dari Google Sheets...</p>
+            <p className="py-8 text-center text-sm text-ksi-slate dark:text-slate-300">
+              Memuat data dari Google Sheets...
+            </p>
           ) : filteredMembers.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400">
+            <p className="py-8 text-center text-sm text-ksi-slate dark:text-slate-300">
               Belum ada data pendaftar yang cocok.
             </p>
           ) : (
@@ -257,28 +247,28 @@ export default function AdminDashboardPage() {
               {filteredMembers.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-xl border border-white/10 bg-white/5 p-4 space-y-2"
+                  className="ksi-soft-section p-4 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-bold text-white">
+                      <h3 className="font-bold text-ksi-navy dark:text-white">
                         {m.nama_lengkap}{' '}
-                        <span className="text-xs font-normal text-emerald-300">
+                        <span className="text-xs font-normal text-ksi-teal dark:text-ksi-gold">
                           ({m.nama_panggilan})
                         </span>
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-ksi-slate dark:text-slate-300">
                         {m.asal_daerah} • WA: {m.no_whatsapp} {m.email ? `• ${m.email}` : ''}
                       </p>
                     </div>
-                    <span className="rounded-full bg-sky-400/15 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">
+                    <span className="rounded-full bg-ksi-softGold px-2.5 py-0.5 text-[11px] font-semibold text-ksi-navy dark:bg-ksi-gold/20 dark:text-ksi-gold">
                       {m.kategori_kegiatan}
                     </span>
                   </div>
 
                   {m.transkrip_audio && (
-                    <div className="rounded-lg bg-black/25 p-3 text-xs text-slate-300">
-                      <span className="mb-1 block font-semibold text-emerald-300">
+                    <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs text-ksi-charcoal dark:border-white/10 dark:bg-ksi-deep/60 dark:text-slate-200">
+                      <span className="mb-1 block font-semibold text-ksi-navy dark:text-ksi-gold">
                         Transkrip Suara:
                       </span>
                       {m.transkrip_audio}
@@ -291,7 +281,7 @@ export default function AdminDashboardPage() {
                         href={m.voice_audio_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-400/15 px-2.5 py-1 text-emerald-300 hover:bg-emerald-400/25"
+                        className="inline-flex items-center gap-1 rounded-lg bg-ksi-teal/15 px-2.5 py-1 font-semibold text-ksi-teal hover:bg-ksi-teal/25 dark:text-emerald-300"
                       >
                         <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Putar Audio</span>
@@ -302,7 +292,7 @@ export default function AdminDashboardPage() {
                         href={m.doodle_kesan_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-slate-200 hover:bg-white/20"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-ksi-navy hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
                       >
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Doodle Kesan</span>
@@ -313,7 +303,7 @@ export default function AdminDashboardPage() {
                         href={m.doodle_tujuan_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-slate-200 hover:bg-white/20"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-ksi-navy hover:bg-slate-50 dark:border-white/15 dark:bg-white/10 dark:text-slate-200"
                       >
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Doodle Tujuan</span>
@@ -327,12 +317,11 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {/* TAB 2: CMS Content (Artikel -> Auto-Publish & Auto-Save GDocs) */}
       {activeTab === 'cms' && (
-        <section className="glass-panel rounded-2xl p-6">
+        <section className="ksi-card p-6">
           <div className="mb-5 flex items-center gap-2">
-            <FileText className="h-5 w-5 text-sky-400" aria-hidden="true" />
-            <h2 className="text-lg font-bold text-white">
+            <FileText className="h-5 w-5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+            <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
               Buat Artikel Baru (Auto-Tayang &amp; Simpan ke Google Docs)
             </h2>
           </div>
@@ -342,8 +331,8 @@ export default function AdminDashboardPage() {
               role="status"
               className={`mb-5 rounded-xl border p-4 text-sm ${
                 publishResult.ok
-                  ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
-                  : 'border-rose-400/30 bg-rose-500/15 text-rose-200'
+                  ? 'border-ksi-teal/30 bg-ksi-teal/10 text-ksi-teal dark:text-emerald-200'
+                  : 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200'
               }`}
             >
               <p>{publishResult.msg}</p>
@@ -352,7 +341,7 @@ export default function AdminDashboardPage() {
                   href={publishResult.gdocsUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 inline-flex items-center gap-1.5 font-semibold text-white underline"
+                  className="mt-2 inline-flex items-center gap-1.5 font-semibold underline"
                 >
                   <span>Buka File Google Docs</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -364,7 +353,7 @@ export default function AdminDashboardPage() {
           <form onSubmit={handlePublishArticle} className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
                   Judul Artikel
                 </label>
                 <input
@@ -373,12 +362,12 @@ export default function AdminDashboardPage() {
                   value={judul}
                   onChange={(e) => setJudul(e.target.value)}
                   placeholder="Contoh: Gathering Serawung Roso Nusantara"
-                  className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none"
+                  className="ksi-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
                   Nama Penulis
                 </label>
                 <input
@@ -386,14 +375,14 @@ export default function AdminDashboardPage() {
                   required
                   value={penulis}
                   onChange={(e) => setPenulis(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none"
+                  className="ksi-input"
                 />
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
                   Tagging (#) — pisahkan dengan koma
                 </label>
                 <input
@@ -401,12 +390,12 @@ export default function AdminDashboardPage() {
                   value={tagsCsv}
                   onChange={(e) => setTagsCsv(e.target.value)}
                   placeholder="#SerawungRoso, #Toporoso, #Kabar"
-                  className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none"
+                  className="ksi-input"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
                   Ringkasan Singkat
                 </label>
                 <input
@@ -415,13 +404,13 @@ export default function AdminDashboardPage() {
                   value={ringkasan}
                   onChange={(e) => setRingkasan(e.target.value)}
                   placeholder="1-2 kalimat ringkasan artikel"
-                  className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none"
+                  className="ksi-input"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+              <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
                 Isi Artikel
               </label>
               <textarea
@@ -430,15 +419,14 @@ export default function AdminDashboardPage() {
                 value={kontenHtml}
                 onChange={(e) => setKontenHtml(e.target.value)}
                 placeholder="Tuliskan isi artikel lengkap di sini..."
-                className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white focus:border-sky-400 focus:outline-none"
+                className="ksi-input"
               />
             </div>
 
-            {/* Upload Header/Livery & 3 Foto */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/25 bg-white/5 p-4 text-center hover:bg-white/10">
-                <ImagePlus className="h-6 w-6 text-amber-300" aria-hidden="true" />
-                <span className="mt-2 text-xs font-semibold text-slate-200">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-ivory p-4 text-center hover:bg-ksi-softGold/40 dark:border-white/25 dark:bg-white/5">
+                <ImagePlus className="h-6 w-6 text-ksi-gold" aria-hidden="true" />
+                <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
                   {liveryB64 ? 'Livery Terpilih ✓' : 'Upload Header / Livery'}
                 </span>
                 <input
@@ -452,10 +440,10 @@ export default function AdminDashboardPage() {
               {[0, 1, 2].map((idx) => (
                 <label
                   key={idx}
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/25 bg-white/5 p-4 text-center hover:bg-white/10"
+                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-softBlue/50 p-4 text-center hover:bg-ksi-softBlue dark:border-white/25 dark:bg-white/5"
                 >
-                  <ImagePlus className="h-6 w-6 text-sky-300" aria-hidden="true" />
-                  <span className="mt-2 text-xs font-semibold text-slate-200">
+                  <ImagePlus className="h-6 w-6 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+                  <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
                     {fotosB64[idx] ? `Foto ${idx + 1} Terpilih ✓` : `Upload Foto ${idx + 1}`}
                   </span>
                   <input
@@ -471,7 +459,7 @@ export default function AdminDashboardPage() {
             <button
               type="submit"
               disabled={publishing}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 px-6 py-3 text-sm font-bold text-slate-950 transition-opacity hover:opacity-95 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-ksi-navy px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-95 disabled:opacity-60 dark:bg-ksi-gold dark:text-ksi-deep"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{publishing ? 'Mempublikasikan & Membuat GDocs...' : 'Publish Artikel Sekarang'}</span>

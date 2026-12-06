@@ -45,7 +45,7 @@ export function InterestTagger({ tags, onChange }: InterestTaggerProps) {
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Hash
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-navy dark:text-ksi-gold"
             aria-hidden="true"
           />
           <input
@@ -54,33 +54,32 @@ export function InterestTagger({ tags, onChange }: InterestTaggerProps) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ketik minat lalu tekan Enter..."
-            className="w-full rounded-xl border border-white/15 bg-white/5 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            className="ksi-input pl-10"
           />
         </div>
         <button
           type="button"
           onClick={() => addTag(input)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400/20 px-4 py-3 text-sm font-semibold text-emerald-200 hover:bg-emerald-400/30"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-ksi-navy px-4 py-3 text-sm font-semibold text-white hover:opacity-95 dark:bg-ksi-gold dark:text-ksi-deep"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Tambah</span>
         </button>
       </div>
 
-      {/* Selected Tags */}
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-200"
+              className="inline-flex items-center gap-1.5 rounded-full bg-ksi-softGold px-3 py-1 text-xs font-semibold text-ksi-navy dark:bg-ksi-gold/20 dark:text-ksi-gold"
             >
               #{tag}
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
                 aria-label={`Hapus ${tag}`}
-                className="rounded-full p-0.5 hover:bg-white/10"
+                className="rounded-full p-0.5 hover:bg-black/10"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -89,16 +88,15 @@ export function InterestTagger({ tags, onChange }: InterestTaggerProps) {
         </div>
       )}
 
-      {/* Suggestions */}
       <div>
-        <p className="mb-2 text-xs text-slate-400">Pilihan cepat:</p>
+        <p className="mb-2 text-xs text-ksi-slate dark:text-slate-300">Pilihan cepat:</p>
         <div className="flex flex-wrap gap-2">
           {SUGGESTIONS.filter((s) => !tags.includes(s)).map((sug) => (
             <button
               key={sug}
               type="button"
               onClick={() => addTag(sug)}
-              className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-slate-300 hover:bg-white/10 hover:text-white"
+              className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-ksi-charcoal hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
             >
               + {sug}
             </button>

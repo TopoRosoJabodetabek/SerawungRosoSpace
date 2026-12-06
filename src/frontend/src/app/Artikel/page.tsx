@@ -9,13 +9,13 @@ export default async function ArtikelPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <span className="inline-flex rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-semibold text-sky-300">
-          Portal Kabar &amp; Literasi
+        <span className="inline-flex rounded-full bg-ksi-softGold px-3 py-1 text-xs font-bold text-ksi-navy dark:bg-ksi-gold/20 dark:text-ksi-gold">
+          Portal Kabar &amp; Literasi KSI
         </span>
-        <h1 className="mt-3 text-3xl font-extrabold text-white sm:text-4xl">
+        <h1 className="mt-3 font-heading text-3xl font-extrabold text-ksi-navy dark:text-white sm:text-4xl">
           Artikel &amp; Blog Serawung Roso
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-400">
+        <p className="mt-2 max-w-2xl text-sm text-ksi-slate dark:text-slate-300">
           Kumpulan tulisan, liputan kegiatan, dan arsip pemikiran komunitas yang otomatis
           terdokumentasi di Google Docs Toporoso.
         </p>
