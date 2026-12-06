@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import {
   ArrowDown,
   ArrowUp,
@@ -225,26 +226,37 @@ export default function JoinSerawungPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      {/* Progress & Section Indicator */}
-      <div className="mb-8">
-        <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-          <span className="text-ksi-navy dark:text-ksi-gold">{sectionLabel}</span>
-          <span className="text-ksi-slate dark:text-slate-300">
-            Langkah {step + 1} / {TOTAL_STEPS}
-          </span>
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        {/* Progress & Section Indicator */}
+        <div className="mb-8">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold">
+            <span className="text-ksi-navy dark:text-ksi-gold">{sectionLabel}</span>
+            <span className="text-ksi-slate dark:text-slate-300">
+              Langkah {step + 1} / {TOTAL_STEPS}
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-ksi-softBlue dark:bg-white/10">
+            <motion.div
+              className="h-full rounded-full bg-ksi-ocean dark:bg-ksi-gold-grad"
+              initial={false}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+            />
+          </div>
         </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-ksi-softBlue dark:bg-white/10">
-          <div
-            className="h-full rounded-full bg-ksi-navy transition-all duration-300 dark:bg-ksi-gold"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-      </div>
 
-      {/* Typeform Slide Card */}
-      <div className="ksi-card min-h-[420px] flex flex-col justify-between p-6 sm:p-10">
-        <div className="space-y-6">
+        {/* Typeform Slide Card */}
+        <div className="ksi-card min-h-[420px] flex flex-col justify-between overflow-hidden p-6 sm:p-10">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -18 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="space-y-6"
+            >
           {/* STEP 0: Nama Lengkap, Panggilan, Gender (Icon Besar), & Avatar */}
           {step === 0 && (
             <>
@@ -690,9 +702,10 @@ export default function JoinSerawungPage() {
               )}
             </>
           )}
-        </div>
+            </motion.div>
+          </AnimatePresence>
 
-        {/* Navigation Footer */}
+          {/* Navigation Footer */}
         <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 dark:border-white/10">
           <button
             type="button"
@@ -726,6 +739,7 @@ export default function JoinSerawungPage() {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
