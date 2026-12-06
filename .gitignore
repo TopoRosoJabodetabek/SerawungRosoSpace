@@ -22,3 +22,4 @@ build/
 Thumbs.db
 *.log
 .agent/
+LOCAL_SECRETS_AND_DEPLOY.md
