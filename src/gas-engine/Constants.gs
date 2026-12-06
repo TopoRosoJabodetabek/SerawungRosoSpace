@@ -109,6 +109,15 @@ var SHEET_SCHEMAS = {
     'description',
     'updated_at'
   ],
+  Admin_Users: [
+    'id',
+    'username',
+    'password',
+    'nama_lengkap',
+    'role',
+    'status',
+    'created_at'
+  ],
   Changelog: [
     'version',
     'tanggal',
@@ -117,6 +126,10 @@ var SHEET_SCHEMAS = {
     'oleh'
   ]
 };
+
+var DEFAULT_ADMIN_USERS = [
+  ['USR-001', 'admin', 'toporoso2026', 'Super Admin Toporoso', 'super_admin', 'active', '2026-12-07']
+];
 
 var DEFAULT_CHANGELOG = [
   ['v0.1.0-plan', '2026-12-07', 'PLANNING', 'Inisiasi PRD, Feasibility Study, Blueprint, ERD, dan Folder Tree.', 'Antigravity'],

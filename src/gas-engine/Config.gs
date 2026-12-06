@@ -109,6 +109,11 @@ function setupMasterDatabase() {
     configSheet.getRange(2, 1, rows.length, 4).setValues(rows);
   }
 
+  var usersSheet = ss.getSheetByName('Admin_Users');
+  if (usersSheet && usersSheet.getLastRow() <= 1) {
+    usersSheet.getRange(2, 1, DEFAULT_ADMIN_USERS.length, 7).setValues(DEFAULT_ADMIN_USERS);
+  }
+
   var changelogSheet = ss.getSheetByName('Changelog');
   if (changelogSheet && changelogSheet.getLastRow() <= 1) {
     changelogSheet.getRange(2, 1, DEFAULT_CHANGELOG.length, 5).setValues(DEFAULT_CHANGELOG);

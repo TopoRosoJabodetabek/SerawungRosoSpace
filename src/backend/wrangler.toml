@@ -3,13 +3,13 @@ main = "src/index.ts"
 compatibility_date = "2025-02-01"
 
 [vars]
-ALLOWED_ORIGIN = "http://localhost:3000"
+ALLOWED_ORIGIN = "https://s-roso-space.pages.dev,http://localhost:3000"
 
 # Bind Cloudflare KV untuk Cache Artikel & Visitor Stats
 # Jalankan: npx wrangler kv namespace create SERAWUNG_KV
 [[kv_namespaces]]
 binding = "SERAWUNG_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "5087dbb5205b46519af4c8c198ce6380"
 
 # Bind Cloudflare Workers AI untuk transkripsi audio (@cf/openai/whisper)
 [ai]

@@ -194,6 +194,31 @@ function doPost(e) {
       return jsonResponse({ ok: true });
     }
 
+    if (action === 'verify_user') {
+      var uName = String(body.username || '').trim();
+      var uPass = String(body.password || '');
+      var users = readSheetAsObjects('Admin_Users');
+      for (var uIdx = 0; uIdx < users.length; uIdx++) {
+        var u = users[uIdx];
+        if (
+          String(u.username) === uName &&
+          String(u.password) === uPass &&
+          String(u.status || 'active').toLowerCase() === 'active'
+        ) {
+          return jsonResponse({
+            ok: true,
+            data: {
+              id: u.id,
+              username: u.username,
+              nama_lengkap: u.nama_lengkap,
+              role: u.role || 'editor'
+            }
+          });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'Username atau password tidak cocok' });
+    }
+
     return jsonResponse({ ok: false, error: 'Unknown POST action: ' + action });
   } catch (err) {
     return jsonResponse({ ok: false, error: err.message });
