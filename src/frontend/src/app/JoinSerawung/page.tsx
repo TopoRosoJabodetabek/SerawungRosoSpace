@@ -285,40 +285,43 @@ export default function JoinSerawungPage() {
 
               {/* Pilihan Besar Laki-laki atau Perempuan */}
               <div className="grid grid-cols-2 gap-4">
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ y: -4, scale: 1.02 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => updateField('jenis_kelamin', 'Laki-laki')}
-                  className={`group flex flex-col items-center justify-center gap-2 rounded-2xl border-2 p-5 transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] ${
+                  className={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border-2 p-4 transition-colors duration-200 ${
                     form.jenis_kelamin === 'Laki-laki'
-                      ? 'border-ksi-gold bg-ksi-ocean text-white shadow-lg shadow-ksi-navy/20'
-                      : 'border-white/70 bg-white/75 text-ksi-navy hover:border-ksi-royal/40 dark:border-white/15 dark:bg-white/5 dark:text-white'
+                      ? 'border-ksi-gold bg-ksi-ocean text-white shadow-lg shadow-ksi-navy/25'
+                      : 'border-white/70 bg-white/80 text-ksi-navy hover:border-ksi-royal/40 dark:border-white/15 dark:bg-white/5 dark:text-white'
                   }`}
                 >
-                  <svg viewBox="0 0 64 64" className="h-14 w-14 transition-transform group-hover:scale-110" aria-hidden="true">
-                    <circle cx="32" cy="32" r="30" fill={form.jenis_kelamin === 'Laki-laki' ? '#FFB61B' : '#EAF1F8'} />
-                    <circle cx="32" cy="24" r="10" fill="#103C6F" />
-                    <path d="M16 52 C16 39, 48 39, 48 52 Z" fill="#103C6F" />
-                  </svg>
+                  <img
+                    src="https://api.dicebear.com/9.x/adventurer/svg?seed=Laki-Raka&backgroundColor=ffb61b&radius=50"
+                    alt="Laki-laki"
+                    className="h-16 w-16 rounded-full border-2 border-white/60 shadow-sm transition-transform group-hover:scale-110"
+                  />
                   <span className="font-heading text-base font-bold">Laki-laki</span>
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ y: -4, scale: 1.02 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => updateField('jenis_kelamin', 'Perempuan')}
-                  className={`group flex flex-col items-center justify-center gap-2 rounded-2xl border-2 p-5 transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] ${
+                  className={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border-2 p-4 transition-colors duration-200 ${
                     form.jenis_kelamin === 'Perempuan'
-                      ? 'border-ksi-gold bg-ksi-ocean text-white shadow-lg shadow-ksi-navy/20'
-                      : 'border-white/70 bg-white/75 text-ksi-navy hover:border-ksi-royal/40 dark:border-white/15 dark:bg-white/5 dark:text-white'
+                      ? 'border-ksi-gold bg-ksi-ocean text-white shadow-lg shadow-ksi-navy/25'
+                      : 'border-white/70 bg-white/80 text-ksi-navy hover:border-ksi-royal/40 dark:border-white/15 dark:bg-white/5 dark:text-white'
                   }`}
                 >
-                  <svg viewBox="0 0 64 64" className="h-14 w-14 transition-transform group-hover:scale-110" aria-hidden="true">
-                    <circle cx="32" cy="32" r="30" fill={form.jenis_kelamin === 'Perempuan' ? '#FFB61B' : '#FFF0CC'} />
-                    <path d="M20 26 C20 14, 44 14, 44 26 L46 42 C38 46, 26 46, 18 42 Z" fill="#103C6F" />
-                    <circle cx="32" cy="25" r="9" fill="#f6c8a8" />
-                    <path d="M16 52 C16 40, 48 40, 48 52 Z" fill="#2866A6" />
-                  </svg>
+                  <img
+                    src="https://api.dicebear.com/9.x/adventurer/svg?seed=Perempuan-Nadia&backgroundColor=fff0cc&radius=50"
+                    alt="Perempuan"
+                    className="h-16 w-16 rounded-full border-2 border-white/60 shadow-sm transition-transform group-hover:scale-110"
+                  />
                   <span className="font-heading text-base font-bold">Perempuan</span>
-                </button>
+                </motion.button>
               </div>
 
               <AvatarPreview nickname={form.nama_panggilan} gender={form.jenis_kelamin} />
