@@ -520,7 +520,7 @@ export default function JoinSerawungPage() {
                 <span className="text-xs font-bold uppercase tracking-widest">Kesan &amp; Rasa</span>
               </div>
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
-                Apa kesanmu mengenai Serawung Roso &amp; Topo Roso?
+                Apa Pendapatmu mengenai Komunitas Serawung Roso &amp; Toporoso
               </h2>
               <RichTextEditor
                 value={form.kesan_html}
