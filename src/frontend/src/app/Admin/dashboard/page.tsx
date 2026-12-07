@@ -96,6 +96,7 @@ export default function AdminDashboardPage() {
   const [articleFilter, setArticleFilter] = useState<'all' | 'published' | 'hidden'>('all');
   const [articleSearch, setArticleSearch] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingSlug, setEditingSlug] = useState<string>('');
   const [editingGdocsUrl, setEditingGdocsUrl] = useState<string>('');
   const [judul, setJudul] = useState('');
   const [penulis, setPenulis] = useState('Admin Toporoso');
@@ -213,6 +214,7 @@ export default function AdminDashboardPage() {
 
   function resetArticleForm() {
     setEditingId(null);
+    setEditingSlug('');
     setEditingGdocsUrl('');
     setJudul('');
     setPenulis('Admin Toporoso');
@@ -226,6 +228,7 @@ export default function AdminDashboardPage() {
 
   function startEditArticle(art: ArticleItem) {
     setEditingId(art.id.startsWith('demo-') ? null : art.id);
+    setEditingSlug(art.id.startsWith('demo-') ? '' : art.slug || '');
     setEditingGdocsUrl(art.gdocs_url || '');
     setJudul(art.judul);
     setPenulis(art.penulis || 'Admin Toporoso');
@@ -251,7 +254,7 @@ export default function AdminDashboardPage() {
     const res = await publishAdminArticle(token, {
       article: {
         id: editingId || undefined,
-        slug: `${slug}-${Date.now().toString(36)}`,
+        slug: editingId && editingSlug ? editingSlug : `${slug}-${Date.now().toString(36)}`,
         judul,
         ringkasan,
         penulis,
@@ -295,13 +298,30 @@ export default function AdminDashboardPage() {
     if (!token || art.id.startsWith('demo-')) return;
     const nextStatus = art.status === 'hidden' ? 'published' : 'hidden';
     const res = await toggleArticleStatus(token, art.id, nextStatus);
-    if (res.ok) loadArticles(token);
+    if (res.ok) {
+      setPublishResult({
+        ok: true,
+        msg: `Status "${art.judul}" diubah menjadi ${nextStatus === 'published' ? 'Tayang' : 'Di-Hide'}.`,
+      });
+      loadArticles(token);
+    } else {
+      setPublishResult({ ok: false, msg: res.error || 'Gagal mengubah status artikel.' });
+    }
   }
 
   async function handleDeleteArticle(art: ArticleItem) {
     if (!token || art.id.startsWith('demo-')) return;
+    if (typeof window !== 'undefined' && !window.confirm(`Hapus artikel "${art.judul}" secara permanen?`)) {
+      return;
+    }
     const res = await deleteAdminArticle(token, art.id);
-    if (res.ok) loadArticles(token);
+    if (res.ok) {
+      if (editingId === art.id) resetArticleForm();
+      setPublishResult({ ok: true, msg: `Artikel "${art.judul}" berhasil dihapus.` });
+      loadArticles(token);
+    } else {
+      setPublishResult({ ok: false, msg: res.error || 'Gagal menghapus artikel.' });
+    }
   }
 
   async function handleSeedDummy() {
@@ -502,7 +522,18 @@ export default function AdminDashboardPage() {
 
       {/* TAB 1: Sahabat Roso */}
       {activeTab === 'members' && (
-        <MembersDirectoryTab members={members} loading={loadingMembers} />
+        <MembersDirectoryTab
+          members={members}
+          loading={loadingMembers}
+          token={token}
+          onMemberTranscriptUpdated={(memberId, newTranscript) => {
+            setMembers((prev) =>
+              prev.map((item) =>
+                item.id === memberId ? { ...item, transkrip_audio: newTranscript } : item
+              )
+            );
+          }}
+        />
       )}
 
       {/* TAB 2: CMS Content WordPress-Style */}

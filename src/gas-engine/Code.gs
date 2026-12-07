@@ -186,6 +186,25 @@ function doPost(e) {
       });
     }
 
+    if (action === 'update_member_transcript') {
+      var mId = String(body.id || '');
+      var newTranscript = String(body.transkrip_audio || '');
+      if (!mId) return jsonResponse({ ok: false, error: 'ID member wajib diisi' });
+      var ssMem = getMasterSpreadsheet();
+      var shMem = ssMem.getSheetByName('Members');
+      var mRows = shMem.getDataRange().getValues();
+      var mHeaders = mRows[0] || [];
+      var trCol = mHeaders.indexOf('transkrip_audio') + 1;
+      if (trCol <= 0) return jsonResponse({ ok: false, error: 'Kolom transkrip_audio tidak ditemukan' });
+      for (var mi = 1; mi < mRows.length; mi++) {
+        if (String(mRows[mi][0]) === mId) {
+          shMem.getRange(mi + 1, trCol).setValue(newTranscript);
+          return jsonResponse({ ok: true, data: { id: mId, transkrip_audio: newTranscript } });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'Member tidak ditemukan' });
+    }
+
     if (action === 'publish_article') {
       var art = body.article || {};
       var nowArt = new Date().toISOString();

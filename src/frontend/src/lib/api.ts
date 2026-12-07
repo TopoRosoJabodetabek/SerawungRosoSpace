@@ -408,6 +408,35 @@ export async function upsertAdminConfig(
   }
 }
 
+export async function retranscribeMemberAudio(
+  token: string,
+  memberId: string,
+  voiceAudioUrl: string
+): Promise<{ ok: boolean; transkrip_audio?: string; error?: string }> {
+  try {
+    const res = await fetch(
+      `${API_BASE}/api/admin/members/${encodeURIComponent(memberId)}/retranscribe`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ voice_audio_url: voiceAudioUrl }),
+      }
+    );
+    const json = (await res.json()) as {
+      ok?: boolean;
+      data?: { transkrip_audio?: string };
+      error?: string;
+    };
+    return {
+      ok: Boolean(res.ok && json.ok),
+      transkrip_audio: json.data?.transkrip_audio,
+      error: json.error,
+    };
+  } catch {
+    return { ok: false, error: 'Gagal menghubungi server untuk Re-Transcribe.' };
+  }
+}
+
 export async function recordArticleView(slug: string): Promise<void> {
   try {
     await fetch(`${API_BASE}/api/articles/${encodeURIComponent(slug)}/view`, {

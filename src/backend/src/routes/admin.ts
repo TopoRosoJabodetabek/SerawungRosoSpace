@@ -1,6 +1,11 @@
 import { Hono } from 'hono';
 import { Env } from '../types';
 import { gasGet, gasPost } from '../services/gasClient';
+import {
+  arrayBufferToBase64,
+  resolveGeminiApiKey,
+  transcribeWithGemini,
+} from '../services/geminiTranscribe';
 import { ARTICLES_CACHE_KEY } from './articles';
 
 const admin = new Hono<{ Bindings: Env }>();
@@ -11,6 +16,59 @@ admin.get('/members', async (c) => {
     return c.json({ ok: false, error: res.error || 'Gagal mengambil data Sahabat Roso' }, 502);
   }
   return c.json({ ok: true, data: res.data || [] });
+});
+
+admin.post('/members/:id/retranscribe', async (c) => {
+  const id = c.req.param('id');
+  const body = await c.req.json<{ voice_audio_url?: string }>().catch(() => ({ voice_audio_url: '' }));
+  const audioUrl = String(body.voice_audio_url || '').trim();
+  if (!audioUrl) {
+    return c.json({ ok: false, error: 'URL rekaman audio tidak ditemukan.' }, 400);
+  }
+
+  const geminiKey = await resolveGeminiApiKey(c.env);
+  if (!geminiKey) {
+    return c.json(
+      { ok: false, error: 'GEMINI_API_KEY belum diisi di Pengaturan / Google Sheets.' },
+      400
+    );
+  }
+
+  const match = audioUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/) || audioUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  const fetchUrl =
+    match && match[1]
+      ? `https://drive.google.com/uc?export=download&id=${match[1]}`
+      : audioUrl;
+
+  const audioRes = await fetch(fetchUrl, { redirect: 'follow' });
+  if (!audioRes.ok) {
+    return c.json({ ok: false, error: 'Gagal mengunduh file audio dari Google Drive.' }, 502);
+  }
+
+  const mimeType = audioRes.headers.get('content-type') || 'audio/webm';
+  const buf = await audioRes.arrayBuffer();
+  const base64Audio = arrayBufferToBase64(buf);
+
+  const transcript = await transcribeWithGemini(geminiKey, base64Audio, mimeType);
+  if (!transcript) {
+    return c.json(
+      { ok: false, error: 'Gemini tidak mendeteksi suara yang jelas pada rekaman ini.' },
+      422
+    );
+  }
+
+  const saveRes = await gasPost(c.env, 'update_member_transcript', {
+    id,
+    transkrip_audio: transcript,
+  });
+  if (!saveRes.ok) {
+    return c.json(
+      { ok: false, error: saveRes.error || 'Transkrip berhasil dibuat namun gagal disimpan ke GSheet.' },
+      502
+    );
+  }
+
+  return c.json({ ok: true, data: { id, transkrip_audio: transcript } });
 });
 
 admin.get('/articles', async (c) => {

@@ -10,12 +10,14 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
-import { MemberRecord } from '@/lib/api';
+import { MemberRecord, retranscribeMemberAudio } from '@/lib/api';
 import { MemberAudioPlayer } from './MemberAudioPlayer';
 
 interface MembersDirectoryTabProps {
   members: MemberRecord[];
   loading: boolean;
+  token: string;
+  onMemberTranscriptUpdated?: (memberId: string, transcript: string) => void;
 }
 
 type ViewMode = 'card' | 'list';
@@ -35,7 +37,12 @@ function formatTimestamp(raw?: string): string {
   });
 }
 
-export function MembersDirectoryTab({ members, loading }: MembersDirectoryTabProps) {
+export function MembersDirectoryTab({
+  members,
+  loading,
+  token,
+  onMemberTranscriptUpdated,
+}: MembersDirectoryTabProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('card');
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState('');
@@ -44,6 +51,28 @@ export function MembersDirectoryTab({ members, loading }: MembersDirectoryTabPro
   const [sortBy, setSortBy] = useState<SortBy>('newest');
   const [pageSize, setPageSize] = useState<number>(6);
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [retranscribingId, setRetranscribingId] = useState<string | null>(null);
+  const [retranscribeMsg, setRetranscribeMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function handleRetranscribe(member: MemberRecord) {
+    if (!token || !member.voice_audio_url) return;
+    setRetranscribingId(member.id);
+    setRetranscribeMsg(null);
+    const res = await retranscribeMemberAudio(token, member.id, member.voice_audio_url);
+    setRetranscribingId(null);
+    if (res.ok && res.transkrip_audio) {
+      onMemberTranscriptUpdated?.(member.id, res.transkrip_audio);
+      setRetranscribeMsg({
+        ok: true,
+        text: `Transkrip ${member.nama_panggilan || member.nama_lengkap} berhasil diperbarui & disimpan ke Google Sheets!`,
+      });
+    } else {
+      setRetranscribeMsg({
+        ok: false,
+        text: res.error || 'Gagal melakukan Re-Transcribe audio.',
+      });
+    }
+  }
 
   const uniqueRegions = useMemo(() => {
     const set = new Set<string>();
@@ -285,6 +314,18 @@ export function MembersDirectoryTab({ members, loading }: MembersDirectoryTabPro
         </div>
       </div>
 
+      {retranscribeMsg && (
+        <div
+          className={`rounded-xl px-4 py-2.5 text-xs font-semibold ${
+            retranscribeMsg.ok
+              ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-300'
+              : 'border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-300'
+          }`}
+        >
+          {retranscribeMsg.text}
+        </div>
+      )}
+
       {/* Content: Loading / Empty / Card / List */}
       {loading ? (
         <p className="py-8 text-center text-sm text-ksi-slate dark:text-slate-300">
@@ -329,7 +370,14 @@ export function MembersDirectoryTab({ members, loading }: MembersDirectoryTabPro
                 </div>
               )}
 
-              {m.voice_audio_url && <MemberAudioPlayer url={m.voice_audio_url} />}
+              {m.voice_audio_url && (
+                <MemberAudioPlayer
+                  url={m.voice_audio_url}
+                  transcript={m.transkrip_audio}
+                  retranscribing={retranscribingId === m.id}
+                  onRetranscribe={() => handleRetranscribe(m)}
+                />
+              )}
 
               <div className="flex flex-wrap gap-2 pt-1 text-xs">
                 {m.doodle_kesan_url && (
