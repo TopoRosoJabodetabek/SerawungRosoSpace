@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { Env } from '../types';
-import { gasGet } from '../services/gasClient';
+import { gasGet, gasPost } from '../services/gasClient';
 
 const articles = new Hono<{ Bindings: Env }>();
 
@@ -22,6 +22,16 @@ articles.get('/', async (c) => {
   });
 
   return c.json({ ok: true, source: 'gas', data: res.data || [] });
+});
+
+articles.post('/:slug/view', async (c) => {
+  const slug = c.req.param('slug');
+  c.executionCtx.waitUntil(
+    gasPost(c.env, 'increment_article_view', { slug }).then(() =>
+      c.env.SERAWUNG_KV.delete(ARTICLES_CACHE_KEY)
+    )
+  );
+  return c.json({ ok: true });
 });
 
 export default articles;

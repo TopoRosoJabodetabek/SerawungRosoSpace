@@ -13,6 +13,14 @@ admin.get('/members', async (c) => {
   return c.json({ ok: true, data: res.data || [] });
 });
 
+admin.get('/articles', async (c) => {
+  const res = await gasGet(c.env, 'get_all_articles');
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal mengambil daftar artikel' }, 502);
+  }
+  return c.json({ ok: true, data: res.data || [] });
+});
+
 admin.post('/articles/publish', async (c) => {
   const body = await c.req.json<Record<string, unknown>>();
   const res = await gasPost(c.env, 'publish_article', body);
@@ -23,6 +31,36 @@ admin.post('/articles/publish', async (c) => {
 
   await c.env.SERAWUNG_KV.delete(ARTICLES_CACHE_KEY);
   return c.json({ ok: true, data: res.data });
+});
+
+admin.post('/articles/toggle', async (c) => {
+  const body = await c.req.json<{ id: string; status: string }>();
+  const res = await gasPost(c.env, 'toggle_article_status', body);
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal mengubah status artikel' }, 502);
+  }
+  await c.env.SERAWUNG_KV.delete(ARTICLES_CACHE_KEY);
+  return c.json({ ok: true });
+});
+
+admin.delete('/articles/:id', async (c) => {
+  const id = c.req.param('id');
+  const res = await gasPost(c.env, 'delete_article', { id });
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal menghapus artikel' }, 502);
+  }
+  await c.env.SERAWUNG_KV.delete(ARTICLES_CACHE_KEY);
+  return c.json({ ok: true });
+});
+
+admin.post('/articles/seed-dummy', async (c) => {
+  const body = await c.req.json<{ articles: Record<string, unknown>[] }>();
+  const res = await gasPost(c.env, 'seed_dummy_articles', body);
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal import artikel dummy' }, 502);
+  }
+  await c.env.SERAWUNG_KV.delete(ARTICLES_CACHE_KEY);
+  return c.json({ ok: true, data: res });
 });
 
 admin.post('/setup-db', async (c) => {

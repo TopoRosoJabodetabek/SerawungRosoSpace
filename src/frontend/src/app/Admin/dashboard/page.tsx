@@ -1,11 +1,16 @@
 'use client';
 
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  BarChart3,
+  Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
   FilePlus2,
   FileText,
+  Hash,
   HeartHandshake,
   ImagePlus,
   KeyRound,
@@ -14,13 +19,18 @@ import {
   Search,
   Send,
   Shield,
+  Sparkles,
   Trash2,
   Users,
   Volume2,
 } from 'lucide-react';
 import {
   AdminUserItem,
+  ArticleItem,
+  deleteAdminArticle,
   deleteAdminUser,
+  FALLBACK_ARTICLES,
+  fetchAdminArticles,
   fetchAdminMembers,
   fetchRolesData,
   fetchRosofundingSummary,
@@ -30,6 +40,8 @@ import {
   RosofundingSummary,
   saveAdminUser,
   saveRolePolicy,
+  seedDummyArticles,
+  toggleArticleStatus,
 } from '@/lib/api';
 
 const TOKEN_KEY = 'serawung_admin_token';
@@ -71,15 +83,23 @@ export default function AdminDashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loadingMembers, setLoadingMembers] = useState(true);
 
-  // CMS Artikel
+  // CMS Artikel (WordPress-style)
+  const [articles, setArticles] = useState<ArticleItem[]>([]);
+  const [loadingArticles, setLoadingArticles] = useState(false);
+  const [articleFilter, setArticleFilter] = useState<'all' | 'published' | 'hidden'>('all');
+  const [articleSearch, setArticleSearch] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingGdocsUrl, setEditingGdocsUrl] = useState<string>('');
   const [judul, setJudul] = useState('');
   const [penulis, setPenulis] = useState('Admin Toporoso');
   const [ringkasan, setRingkasan] = useState('');
   const [tagsCsv, setTagsCsv] = useState('#SerawungRoso, #Toporoso');
+  const [articleStatus, setArticleStatus] = useState<'published' | 'hidden'>('published');
   const [kontenHtml, setKontenHtml] = useState('');
   const [liveryB64, setLiveryB64] = useState('');
   const [fotosB64, setFotosB64] = useState<[string, string, string]>(['', '', '']);
   const [publishing, setPublishing] = useState(false);
+  const [seedingDummy, setSeedingDummy] = useState(false);
   const [publishResult, setPublishResult] = useState<{ ok: boolean; msg: string; gdocsUrl?: string } | null>(null);
 
   // Role & Policy Manager
@@ -113,6 +133,17 @@ export default function AdminDashboardPage() {
     });
   }, [router]);
 
+  async function loadArticles(tk: string) {
+    setLoadingArticles(true);
+    const res = await fetchAdminArticles(tk);
+    if (res.ok && Array.isArray(res.data)) {
+      setArticles(res.data.length > 0 ? res.data : FALLBACK_ARTICLES);
+    } else {
+      setArticles(FALLBACK_ARTICLES);
+    }
+    setLoadingArticles(false);
+  }
+
   async function loadRoles(tk: string) {
     const res = await fetchRolesData(tk);
     if (res.ok && res.data) {
@@ -130,6 +161,7 @@ export default function AdminDashboardPage() {
 
   function switchTab(tab: 'members' | 'cms' | 'roles' | 'rosofunding') {
     setActiveTab(tab);
+    if (tab === 'cms' && token) loadArticles(token);
     if (tab === 'roles' && token) loadRoles(token);
     if (tab === 'rosofunding' && token) loadRosofunding(token);
   }
@@ -154,6 +186,31 @@ export default function AdminDashboardPage() {
     }
   }
 
+  function resetArticleForm() {
+    setEditingId(null);
+    setEditingGdocsUrl('');
+    setJudul('');
+    setPenulis('Admin Toporoso');
+    setRingkasan('');
+    setTagsCsv('#SerawungRoso, #Toporoso');
+    setArticleStatus('published');
+    setKontenHtml('');
+    setLiveryB64('');
+    setFotosB64(['', '', '']);
+  }
+
+  function startEditArticle(art: ArticleItem) {
+    setEditingId(art.id.startsWith('demo-') ? null : art.id);
+    setEditingGdocsUrl(art.gdocs_url || '');
+    setJudul(art.judul);
+    setPenulis(art.penulis || 'Admin Toporoso');
+    setRingkasan(art.ringkasan || '');
+    setTagsCsv(art.tags_csv || '');
+    setArticleStatus(art.status === 'hidden' ? 'hidden' : 'published');
+    setKontenHtml(art.konten_html || art.ringkasan || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   async function handlePublishArticle(e: FormEvent) {
     e.preventDefault();
     if (!token) return;
@@ -168,12 +225,15 @@ export default function AdminDashboardPage() {
 
     const res = await publishAdminArticle(token, {
       article: {
+        id: editingId || undefined,
         slug: `${slug}-${Date.now().toString(36)}`,
         judul,
         ringkasan,
         penulis,
         tags_csv: tagsCsv,
+        status: articleStatus,
         konten_html: kontenHtml,
+        gdocs_url: editingGdocsUrl || undefined,
       },
       livery_base64: liveryB64 || undefined,
       foto_1_base64: fotosB64[0] || undefined,
@@ -191,19 +251,45 @@ export default function AdminDashboardPage() {
     if (res.ok && res.data) {
       setPublishResult({
         ok: true,
-        msg: 'Artikel berhasil tayang dan tersimpan ke Google Docs!',
+        msg: editingId
+          ? 'Artikel berhasil diperbarui & tersinkron ke Google Docs!'
+          : 'Artikel berhasil tayang dan tersimpan ke Google Docs!',
         gdocsUrl: res.data.gdocs_url,
       });
-      setJudul('');
-      setRingkasan('');
-      setKontenHtml('');
-      setLiveryB64('');
-      setFotosB64(['', '', '']);
+      resetArticleForm();
+      loadArticles(token);
     } else {
       setPublishResult({
         ok: false,
         msg: res.error || 'Gagal mempublikasikan artikel.',
       });
+    }
+  }
+
+  async function handleToggleArticle(art: ArticleItem) {
+    if (!token || art.id.startsWith('demo-')) return;
+    const nextStatus = art.status === 'hidden' ? 'published' : 'hidden';
+    const res = await toggleArticleStatus(token, art.id, nextStatus);
+    if (res.ok) loadArticles(token);
+  }
+
+  async function handleDeleteArticle(art: ArticleItem) {
+    if (!token || art.id.startsWith('demo-')) return;
+    const res = await deleteAdminArticle(token, art.id);
+    if (res.ok) loadArticles(token);
+  }
+
+  async function handleSeedDummy() {
+    if (!token) return;
+    setSeedingDummy(true);
+    const res = await seedDummyArticles(token);
+    setSeedingDummy(false);
+    if (res.ok) {
+      setPublishResult({
+        ok: true,
+        msg: '3 Artikel Dummy berhasil diimpor ke Google Sheets & dibuatkan Google Docs!',
+      });
+      loadArticles(token);
     }
   }
 
@@ -260,6 +346,44 @@ export default function AdminDashboardPage() {
       (m.kategori_kegiatan || '').toLowerCase().includes(q)
     );
   });
+
+  // Statistik CMS Artikel
+  const articleStats = useMemo(() => {
+    let published = 0;
+    let hidden = 0;
+    let totalViews = 0;
+    const tagCount: Record<string, number> = {};
+
+    articles.forEach((a) => {
+      if (a.status === 'hidden') hidden++;
+      else published++;
+      totalViews += Number(a.views_count || 0);
+      (a.tags_csv || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .forEach((t) => {
+          const clean = t.startsWith('#') ? t : `#${t}`;
+          tagCount[clean] = (tagCount[clean] || 0) + 1;
+        });
+    });
+
+    return { total: articles.length, published, hidden, totalViews, tagCount };
+  }, [articles]);
+
+  const filteredArticles = useMemo(() => {
+    const q = articleSearch.toLowerCase();
+    return articles.filter((a) => {
+      const st = a.status === 'hidden' ? 'hidden' : 'published';
+      const matchFilter = articleFilter === 'all' || st === articleFilter;
+      const matchSearch =
+        !q ||
+        a.judul.toLowerCase().includes(q) ||
+        (a.penulis || '').toLowerCase().includes(q) ||
+        (a.tags_csv || '').toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+  }, [articles, articleFilter, articleSearch]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -440,156 +564,416 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
-      {/* TAB 2: CMS Content */}
+      {/* TAB 2: CMS Content WordPress-Style */}
       {activeTab === 'cms' && (
-        <section className="ksi-card p-6">
-          <div className="mb-5 flex items-center gap-2">
-            <FileText className="h-5 w-5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
-            <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
-              Buat Artikel Baru (Auto-Tayang &amp; Simpan ke Google Docs)
-            </h2>
+        <div className="space-y-6">
+          {/* 4 KPI Monitor Artikel + Daftar Tag */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="ksi-card p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-ksi-slate dark:text-slate-300">
+                <FileText className="h-4 w-4 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+                <span>Jumlah Artikel</span>
+              </div>
+              <p className="mt-2 font-heading text-2xl font-extrabold text-ksi-navy dark:text-white">
+                {articleStats.total}
+              </p>
+            </div>
+
+            <div className="ksi-card p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-ksi-teal dark:text-emerald-300">
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                <span>Artikel Tayang</span>
+              </div>
+              <p className="mt-2 font-heading text-2xl font-extrabold text-ksi-teal dark:text-emerald-300">
+                {articleStats.published}
+              </p>
+            </div>
+
+            <div className="ksi-card p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-ksi-gold">
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+                <span>Artikel Di-Hide</span>
+              </div>
+              <p className="mt-2 font-heading text-2xl font-extrabold text-amber-600 dark:text-ksi-gold">
+                {articleStats.hidden}
+              </p>
+            </div>
+
+            <div className="ksi-card p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold text-ksi-royal dark:text-sky-300">
+                <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                <span>Total Klik / Views</span>
+              </div>
+              <p className="mt-2 font-heading text-2xl font-extrabold text-ksi-navy dark:text-white">
+                {articleStats.totalViews.toLocaleString('id-ID')}
+              </p>
+            </div>
           </div>
 
-          {publishResult && (
-            <div
-              role="status"
-              className={`mb-5 rounded-xl border p-4 text-sm ${
-                publishResult.ok
-                  ? 'border-ksi-teal/30 bg-ksi-teal/10 text-ksi-teal dark:text-emerald-200'
-                  : 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200'
-              }`}
-            >
-              <p>{publishResult.msg}</p>
-              {publishResult.gdocsUrl && (
-                <a
-                  href={publishResult.gdocsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2 inline-flex items-center gap-1.5 font-semibold underline"
+          {/* Daftar Tag */}
+          <div className="ksi-soft-section p-4">
+            <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+              <Hash className="h-4 w-4" aria-hidden="true" />
+              <span>Daftar Tag Aktif ({Object.keys(articleStats.tagCount).length})</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(articleStats.tagCount).map(([tag, count]) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-ksi-navy shadow-sm dark:bg-ksi-deep/80 dark:text-ksi-gold"
                 >
-                  <span>Buka File Google Docs</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                  <span>{tag}</span>
+                  <span className="rounded-full bg-ksi-softGold px-1.5 py-0.5 text-[10px] text-ksi-deep">
+                    {count}
+                  </span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Form Create / Edit Artikel */}
+          <section className="ksi-card p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <FileText className="h-5 w-5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+                <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
+                  {editingId ? 'Edit Artikel (Auto-Sync Google Docs)' : 'Buat Artikel Baru (Auto-Tayang & Deploy Google Docs)'}
+                </h2>
+              </div>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetArticleForm}
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-ksi-slate hover:bg-slate-100 dark:border-white/15 dark:text-slate-300"
+                >
+                  Batal Edit (Buat Baru)
+                </button>
               )}
             </div>
-          )}
 
-          <form onSubmit={handlePublishArticle} className="space-y-5">
-            <div className="grid gap-4 md:grid-cols-2">
+            {publishResult && (
+              <div
+                role="status"
+                className={`mb-5 rounded-xl border p-4 text-sm ${
+                  publishResult.ok
+                    ? 'border-ksi-teal/30 bg-ksi-teal/10 text-ksi-teal dark:text-emerald-200'
+                    : 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200'
+                }`}
+              >
+                <p>{publishResult.msg}</p>
+                {publishResult.gdocsUrl && (
+                  <a
+                    href={publishResult.gdocsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-flex items-center gap-1.5 font-semibold underline"
+                  >
+                    <span>Buka File Google Docs</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            )}
+
+            <form onSubmit={handlePublishArticle} className="space-y-5">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="md:col-span-2">
+                  <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
+                    Judul Artikel
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={judul}
+                    onChange={(e) => setJudul(e.target.value)}
+                    placeholder="Contoh: Gathering Serawung Roso Nusantara"
+                    className="ksi-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
+                    Status Tayang
+                  </label>
+                  <select
+                    value={articleStatus}
+                    onChange={(e) => setArticleStatus(e.target.value as 'published' | 'hidden')}
+                    className="ksi-input"
+                  >
+                    <option value="published">Tayang (Published)</option>
+                    <option value="hidden">Sembunyikan (Hide / Draft)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
+                    Nama Penulis
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={penulis}
+                    onChange={(e) => setPenulis(e.target.value)}
+                    className="ksi-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
+                    Tagging (#) — pisahkan koma
+                  </label>
+                  <input
+                    type="text"
+                    value={tagsCsv}
+                    onChange={(e) => setTagsCsv(e.target.value)}
+                    placeholder="#SerawungRoso, #Toporoso"
+                    className="ksi-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
+                    Ringkasan Singkat
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={ringkasan}
+                    onChange={(e) => setRingkasan(e.target.value)}
+                    placeholder="1-2 kalimat ringkasan"
+                    className="ksi-input"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
-                  Judul Artikel
+                  Isi Artikel
                 </label>
-                <input
-                  type="text"
+                <textarea
                   required
-                  value={judul}
-                  onChange={(e) => setJudul(e.target.value)}
-                  placeholder="Contoh: Gathering Serawung Roso Nusantara"
+                  rows={6}
+                  value={kontenHtml}
+                  onChange={(e) => setKontenHtml(e.target.value)}
+                  placeholder="Tuliskan isi artikel lengkap di sini..."
                   className="ksi-input"
                 />
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
-                  Nama Penulis
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={penulis}
-                  onChange={(e) => setPenulis(e.target.value)}
-                  className="ksi-input"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
-                  Tagging (#) — pisahkan dengan koma
-                </label>
-                <input
-                  type="text"
-                  value={tagsCsv}
-                  onChange={(e) => setTagsCsv(e.target.value)}
-                  placeholder="#SerawungRoso, #Toporoso, #Kabar"
-                  className="ksi-input"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
-                  Ringkasan Singkat
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={ringkasan}
-                  onChange={(e) => setRingkasan(e.target.value)}
-                  placeholder="1-2 kalimat ringkasan artikel"
-                  className="ksi-input"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
-                Isi Artikel
-              </label>
-              <textarea
-                required
-                rows={7}
-                value={kontenHtml}
-                onChange={(e) => setKontenHtml(e.target.value)}
-                placeholder="Tuliskan isi artikel lengkap di sini..."
-                className="ksi-input"
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-ivory p-4 text-center hover:bg-ksi-softGold/40 dark:border-white/25 dark:bg-white/5">
-                <ImagePlus className="h-6 w-6 text-ksi-gold" aria-hidden="true" />
-                <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
-                  {liveryB64 ? 'Livery Terpilih ✓' : 'Upload Header / Livery'}
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleImagePick(e, 'livery')}
-                />
-              </label>
-
-              {[0, 1, 2].map((idx) => (
-                <label
-                  key={idx}
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-softBlue/50 p-4 text-center hover:bg-ksi-softBlue dark:border-white/25 dark:bg-white/5"
-                >
-                  <ImagePlus className="h-6 w-6 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-ivory p-4 text-center hover:bg-ksi-softGold/40 dark:border-white/25 dark:bg-white/5">
+                  <ImagePlus className="h-6 w-6 text-ksi-gold" aria-hidden="true" />
                   <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
-                    {fotosB64[idx] ? `Foto ${idx + 1} Terpilih ✓` : `Upload Foto ${idx + 1}`}
+                    {liveryB64 ? 'Livery Terpilih ✓' : 'Upload Header / Livery'}
                   </span>
                   <input
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => handleImagePick(e, idx as 0 | 1 | 2)}
+                    onChange={(e) => handleImagePick(e, 'livery')}
                   />
                 </label>
-              ))}
+
+                {[0, 1, 2].map((idx) => (
+                  <label
+                    key={idx}
+                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-softBlue/50 p-4 text-center hover:bg-ksi-softBlue dark:border-white/25 dark:bg-white/5"
+                  >
+                    <ImagePlus className="h-6 w-6 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+                    <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
+                      {fotosB64[idx] ? `Foto ${idx + 1} Terpilih ✓` : `Upload Foto ${idx + 1}`}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleImagePick(e, idx as 0 | 1 | 2)}
+                    />
+                  </label>
+                ))}
+              </div>
+
+              <button
+                type="submit"
+                disabled={publishing}
+                className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold disabled:opacity-60 dark:bg-ksi-gold-grad dark:text-ksi-deep"
+              >
+                <Send className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {publishing
+                    ? 'Menyimpan & Deploy Google Docs...'
+                    : editingId
+                      ? 'Simpan Perubahan Artikel'
+                      : 'Publish & Deploy Google Docs'}
+                </span>
+              </button>
+            </form>
+          </section>
+
+          {/* Tabel CRUD Daftar Artikel */}
+          <section className="ksi-card p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
+                  Daftar Artikel ({filteredArticles.length})
+                </h2>
+                <p className="text-xs text-ksi-slate dark:text-slate-300">
+                  Kelola status tayang/hide, edit, lihat arsip Google Docs, atau hapus artikel.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSeedDummy}
+                  disabled={seedingDummy}
+                  className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs disabled:opacity-60"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{seedingDummy ? 'Mengimpor...' : 'Import 3 Artikel Dummy ke GSheet & GDocs'}</span>
+                </button>
+              </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={publishing}
-              className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold disabled:opacity-60 dark:bg-ksi-gold-grad dark:text-ksi-deep"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-              <span>{publishing ? 'Mempublikasikan & Membuat GDocs...' : 'Publish Artikel Sekarang'}</span>
-            </button>
-          </form>
-        </section>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex gap-1.5">
+                {(['all', 'published', 'hidden'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setArticleFilter(f)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      articleFilter === f
+                        ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+                        : 'bg-ksi-softBlue/60 text-ksi-charcoal dark:bg-white/10 dark:text-slate-300'
+                    }`}
+                  >
+                    {f === 'all' ? 'Semua' : f === 'published' ? 'Tayang' : 'Di-Hide'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ksi-slate"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={articleSearch}
+                  onChange={(e) => setArticleSearch(e.target.value)}
+                  placeholder="Cari artikel / tag..."
+                  className="ksi-input py-1.5 pl-8 text-xs"
+                />
+              </div>
+            </div>
+
+            {loadingArticles ? (
+              <p className="py-6 text-center text-sm text-ksi-slate">Memuat daftar artikel...</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-xs uppercase text-ksi-slate dark:border-white/10">
+                      <th className="py-2.5 pr-3">Judul &amp; Tag</th>
+                      <th className="py-2.5 pr-3">Penulis</th>
+                      <th className="py-2.5 pr-3">Status</th>
+                      <th className="py-2.5 pr-3 text-center">Klik</th>
+                      <th className="py-2.5 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredArticles.map((art) => {
+                      const isDemo = art.id.startsWith('demo-');
+                      const isHidden = art.status === 'hidden';
+                      return (
+                        <tr key={art.id} className="border-b border-slate-100 dark:border-white/5">
+                          <td className="py-3 pr-3">
+                            <p className="font-bold text-ksi-navy dark:text-white">{art.judul}</p>
+                            <p className="mt-0.5 text-[11px] text-ksi-slate dark:text-slate-400">
+                              {art.tags_csv}
+                            </p>
+                          </td>
+                          <td className="py-3 pr-3 text-xs">{art.penulis || 'Admin Toporoso'}</td>
+                          <td className="py-3 pr-3">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                isDemo
+                                  ? 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                                  : isHidden
+                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                                    : 'bg-ksi-teal/15 text-ksi-teal dark:bg-emerald-500/20 dark:text-emerald-300'
+                              }`}
+                            >
+                              {isDemo ? 'Dummy Preview' : isHidden ? 'Di-Hide' : 'Tayang'}
+                            </span>
+                          </td>
+                          <td className="py-3 pr-3 text-center font-mono text-xs font-bold">
+                            {Number(art.views_count || 0)}
+                          </td>
+                          <td className="py-3 text-right">
+                            <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => startEditArticle(art)}
+                                title="Edit Artikel"
+                                className="inline-flex items-center gap-1 rounded-lg bg-ksi-softBlue px-2.5 py-1 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue/80 dark:bg-white/10 dark:text-white"
+                              >
+                                <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Edit</span>
+                              </button>
+
+                              {!isDemo && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleArticle(art)}
+                                    title={isHidden ? 'Tayangkan' : 'Sembunyikan'}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-ksi-ivory px-2.5 py-1 text-xs font-semibold text-ksi-navy hover:bg-ksi-softGold dark:bg-white/10 dark:text-ksi-gold"
+                                  >
+                                    {isHidden ? (
+                                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                    ) : (
+                                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                    )}
+                                    <span>{isHidden ? 'Tayang' : 'Hide'}</span>
+                                  </button>
+
+                                  {art.gdocs_url && (
+                                    <a
+                                      href={art.gdocs_url}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-ksi-royal hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-sky-300"
+                                    >
+                                      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>GDocs</span>
+                                    </a>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteArticle(art)}
+                                    title="Hapus Artikel"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
       )}
 
       {/* TAB 3: Role & Policy Manager */}
@@ -601,7 +985,6 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
-          {/* Add User */}
           <section className="ksi-card p-6 space-y-4">
             <div className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
@@ -655,7 +1038,6 @@ export default function AdminDashboardPage() {
               </button>
             </form>
 
-            {/* Daftar User */}
             <div className="overflow-x-auto pt-2">
               <table className="w-full text-left text-sm">
                 <thead>
@@ -699,7 +1081,6 @@ export default function AdminDashboardPage() {
             </div>
           </section>
 
-          {/* Policy Matrix & Add Role */}
           <section className="ksi-card p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">

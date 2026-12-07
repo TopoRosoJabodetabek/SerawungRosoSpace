@@ -12,6 +12,7 @@ export interface ArticleItem {
   konten_html?: string;
   gdocs_url?: string;
   views_count?: number;
+  status?: string;
   published_at: string;
 }
 
@@ -291,5 +292,78 @@ export async function fetchRosofundingSummary(token: string): Promise<{
     return (await res.json()) as { ok: boolean; data?: RosofundingSummary; error?: string };
   } catch {
     return { ok: false, error: 'Gagal memuat monitor Rosofunding.' };
+  }
+}
+
+export async function fetchAdminArticles(token: string): Promise<{
+  ok: boolean;
+  data?: ArticleItem[];
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/articles`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return (await res.json()) as { ok: boolean; data?: ArticleItem[]; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal memuat daftar artikel.' };
+  }
+}
+
+export async function toggleArticleStatus(
+  token: string,
+  id: string,
+  status: 'published' | 'hidden'
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/articles/toggle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ id, status }),
+    });
+    return (await res.json()) as { ok: boolean; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal mengubah status artikel.' };
+  }
+}
+
+export async function deleteAdminArticle(
+  token: string,
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/articles/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return (await res.json()) as { ok: boolean; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal menghapus artikel.' };
+  }
+}
+
+export async function seedDummyArticles(token: string): Promise<{
+  ok: boolean;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/articles/seed-dummy`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ articles: FALLBACK_ARTICLES }),
+    });
+    return (await res.json()) as { ok: boolean; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal mengimpor artikel dummy.' };
+  }
+}
+
+export async function recordArticleView(slug: string): Promise<void> {
+  try {
+    await fetch(`${API_BASE}/api/articles/${encodeURIComponent(slug)}/view`, {
+      method: 'POST',
+    });
+  } catch {
+    // Abaikan jika gagal
   }
 }

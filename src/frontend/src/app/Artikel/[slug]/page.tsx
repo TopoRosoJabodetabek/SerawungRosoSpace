@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft, Calendar, ExternalLink, FileText, User } from 'lucide-react';
 import { fetchArticles } from '@/lib/api';
+import { ArticleViewTracker } from '@/components/article/ArticleViewTracker';
 
 export const runtime = 'edge';
 
@@ -35,6 +36,7 @@ export default async function ArtikelDetailPage({
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <ArticleViewTracker slug={article.slug} />
       <Link
         href="/Artikel"
         className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-ksi-navy hover:underline dark:text-ksi-gold"

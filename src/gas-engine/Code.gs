@@ -39,6 +39,10 @@ function doGet(e) {
       });
       return jsonResponse({ ok: true, data: articles.reverse() });
     }
+    if (action === 'get_all_articles') {
+      var allArticles = readSheetAsObjects('Articles');
+      return jsonResponse({ ok: true, data: allArticles.reverse() });
+    }
     if (action === 'get_members') {
       var members = readSheetAsObjects('Members');
       return jsonResponse({ ok: true, data: members.reverse() });
@@ -171,6 +175,7 @@ function doPost(e) {
     if (action === 'publish_article') {
       var art = body.article || {};
       var nowArt = new Date().toISOString();
+      var isUpdate = Boolean(art.id);
       art.id = art.id || Utilities.getUuid();
       art.published_at = art.published_at || nowArt;
       art.updated_at = nowArt;
@@ -205,13 +210,108 @@ function doPost(e) {
         }
       });
 
-      var gdoc = createArticleGoogleDoc(art, imageFileIds);
-      art.gdocs_id = gdoc.gdocs_id;
-      art.gdocs_url = gdoc.gdocs_url;
+      // Selalu generate Google Docs jika belum ada (atau jika artikel baru)
+      if (!art.gdocs_url) {
+        var gdoc = createArticleGoogleDoc(art, imageFileIds);
+        art.gdocs_id = gdoc.gdocs_id;
+        art.gdocs_url = gdoc.gdocs_url;
+      }
 
-      appendRowBySchema('Articles', art);
+      var ssArt = getMasterSpreadsheet();
+      var shArt = ssArt.getSheetByName('Articles');
+      var artRows = shArt.getDataRange().getValues();
+      var updatedRow = false;
+
+      if (isUpdate) {
+        var schemaArt = SHEET_SCHEMAS['Articles'];
+        for (var ai = 1; ai < artRows.length; ai++) {
+          if (String(artRows[ai][0]) === String(art.id)) {
+            var newRow = schemaArt.map(function (col, cIdx) {
+              return art[col] !== undefined && art[col] !== null ? art[col] : artRows[ai][cIdx];
+            });
+            shArt.getRange(ai + 1, 1, 1, schemaArt.length).setValues([newRow]);
+            updatedRow = true;
+            break;
+          }
+        }
+      }
+
+      if (!updatedRow) {
+        appendRowBySchema('Articles', art);
+      }
 
       return jsonResponse({ ok: true, data: art });
+    }
+
+    if (action === 'toggle_article_status') {
+      var artId = String(body.id || '');
+      var nextStatus = String(body.status || 'hidden');
+      var ssTog = getMasterSpreadsheet();
+      var shTog = ssTog.getSheetByName('Articles');
+      var tRows = shTog.getDataRange().getValues();
+      var headersTog = tRows[0] || [];
+      var statusCol = headersTog.indexOf('status') + 1;
+      var updCol = headersTog.indexOf('updated_at') + 1;
+      for (var ti = 1; ti < tRows.length; ti++) {
+        if (String(tRows[ti][0]) === artId) {
+          if (statusCol > 0) shTog.getRange(ti + 1, statusCol).setValue(nextStatus);
+          if (updCol > 0) shTog.getRange(ti + 1, updCol).setValue(new Date().toISOString());
+          return jsonResponse({ ok: true });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'Artikel tidak ditemukan' });
+    }
+
+    if (action === 'delete_article') {
+      var delArtId = String(body.id || '');
+      var ssDelA = getMasterSpreadsheet();
+      var shDelA = ssDelA.getSheetByName('Articles');
+      var dArtRows = shDelA.getDataRange().getValues();
+      for (var dai = 1; dai < dArtRows.length; dai++) {
+        if (String(dArtRows[dai][0]) === delArtId) {
+          shDelA.deleteRow(dai + 1);
+          return jsonResponse({ ok: true });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'Artikel tidak ditemukan' });
+    }
+
+    if (action === 'increment_article_view') {
+      var vSlug = String(body.slug || '');
+      var ssV = getMasterSpreadsheet();
+      var shV = ssV.getSheetByName('Articles');
+      var vRows = shV.getDataRange().getValues();
+      var hV = vRows[0] || [];
+      var slugCol = hV.indexOf('slug');
+      var viewCol = hV.indexOf('views_count') + 1;
+      for (var vi = 1; vi < vRows.length; vi++) {
+        if (String(vRows[vi][slugCol]) === vSlug && viewCol > 0) {
+          var curViews = Number(vRows[vi][viewCol - 1] || 0);
+          shV.getRange(vi + 1, viewCol).setValue(curViews + 1);
+          return jsonResponse({ ok: true, views_count: curViews + 1 });
+        }
+      }
+      return jsonResponse({ ok: false });
+    }
+
+    if (action === 'seed_dummy_articles') {
+      var dummies = body.articles || [];
+      var existingSlugs = readSheetAsObjects('Articles').map(function (a) { return String(a.slug); });
+      var added = 0;
+      dummies.forEach(function (d) {
+        if (existingSlugs.indexOf(String(d.slug)) === -1) {
+          d.id = d.id || Utilities.getUuid();
+          d.status = d.status || 'published';
+          d.views_count = d.views_count || 0;
+          d.updated_at = new Date().toISOString();
+          var gdocD = createArticleGoogleDoc(d, {});
+          d.gdocs_id = gdocD.gdocs_id;
+          d.gdocs_url = gdocD.gdocs_url;
+          appendRowBySchema('Articles', d);
+          added++;
+        }
+      });
+      return jsonResponse({ ok: true, added: added });
     }
 
     if (action === 'sync_stats') {
