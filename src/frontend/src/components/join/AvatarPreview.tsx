@@ -16,6 +16,7 @@ const TOPS_MALE = ['shortFlat', 'shortCurly', 'shortRound', 'sides', 'theCaesar'
 const TOPS_FEMALE = ['hijab', 'straight01', 'bob', 'curvy', 'bun'];
 const ACCESSORIES = ['none', 'prescription02', 'round', 'sunglasses'] as const;
 const MOUTHS = ['smile', 'twinkle', 'default'] as const;
+const EYES = ['happy', 'wink', 'default'] as const;
 const CLOTHINGS = ['blazerAndShirt', 'hoodie', 'collarAndSweater'] as const;
 const SKIN_TONES = [
   { label: 'Cerah', hex: 'ffdbb4' },
@@ -39,6 +40,7 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
   const activeTop = topList[topIdx % topList.length];
   const activeAcc = ACCESSORIES[accIdx % ACCESSORIES.length];
   const activeMouth = MOUTHS[mouthIdx % MOUTHS.length];
+  const activeEye = EYES[mouthIdx % EYES.length];
   const activeCloth = CLOTHINGS[clothIdx % CLOTHINGS.length];
   const activeSkin = SKIN_TONES[skinIdx % SKIN_TONES.length];
 
@@ -50,13 +52,14 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
       top: [activeTop as never],
       accessories: activeAcc === 'none' ? [] : [activeAcc as never],
       accessoriesProbability: activeAcc === 'none' ? 0 : 100,
+      eyes: [activeEye as never],
       mouth: [activeMouth as never],
       clothing: [activeCloth as never],
       clothesColor: ['103c6f', '2866a6', '3f7d68'],
       skinColor: [activeSkin.hex],
     });
     return avatar.toString();
-  }, [clean, gender, seedSuffix, activeTop, activeAcc, activeMouth, activeCloth, activeSkin.hex]);
+  }, [clean, gender, seedSuffix, activeTop, activeAcc, activeEye, activeMouth, activeCloth, activeSkin.hex]);
 
   const svgDataUri = useMemo(
     () => `data:image/svg+xml;utf8,${encodeURIComponent(svgString)}`,

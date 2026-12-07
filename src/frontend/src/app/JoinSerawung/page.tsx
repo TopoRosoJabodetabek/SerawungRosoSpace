@@ -320,9 +320,9 @@ export default function JoinSerawungPage() {
                   }`}
                 >
                   <img
-                    src="https://static.vecteezy.com/system/resources/thumbnails/059/636/429/small/3d-cartoon-character-female-avatar-with-orange-hair-and-gray-shirt-on-transparent-background-png.png"
+                    src="https://api.dicebear.com/9.x/big-smile/svg?seed=PutriSmileyCute&backgroundColor=fff0cc&radius=50"
                     alt="Perempuan"
-                    className="h-20 w-20 object-contain transition-transform group-hover:scale-110"
+                    className="h-20 w-20 rounded-full object-contain shadow-sm transition-transform group-hover:scale-110"
                   />
                   <span className="font-heading text-base font-bold">Perempuan</span>
                 </motion.button>
