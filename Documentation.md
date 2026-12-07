@@ -27,6 +27,7 @@
 | `v0.1.0-plan` | 2026-12-07 | **Done** | Inisiasi PRD, Feasibility Study, Blueprint Arsitektur, ERD, Folder Tree (Drive & AppSrc), List Modul, dan Konfigurasi Coding. |
 | `v0.9.0-beta` | 2026-12-07 | **Implemented** | Seluruh 8 modul (`MOD-01` s/d `MOD-08`) selesai dibangun: GAS Engine + Auto-Email Kartu Anggota, Cloudflare Workers Backend, Landing Page, Admin Guard & CMS, Journey Roso (Typeform + Avatar + HUD Map + Doodle WebP + Voice 2 Menit Waveform + Persona Card), Artikel + Auto-GDocs, dan Rosofunding. |
 | `v0.9.1-gas` | 2026-12-07 | **Synced** | Penambahan `Constants.gs`, `setupAll()` (auto-bind Folder IDs & GSheet `1b21BteQ4g6hZwMY8BWo0SfNomzgSsSxSVwHaHA_Cdbs`), tab `Changelog` di GSheet, serta push via `clasp` (`1sEWFYEq_33C0-MbeCZPRXF__edvVH5cvn77_2_4DVJsiTUkhctvW5OsG`). |
+| `v1.0.0-rc` | 2026-12-07 | **Live** | UI KSI Gradient & Glassmorphism, Light/Dark & Desktop/Mobile Toggle, Avataaars `.webp` + Skin Tone, Doodle Cream Canvas, WordPress-style CMS + Auto-GDocs, Role & Policy Manager, Live Rosofunding KPI, & GAS Diagnostic Back Panel (lihat `Blueprint.md`). |
 | `v1.0.0-rc` | *TBD* | Next | Copy ke SSD lokal untuk `npm install` + `next build`, deploy ke Cloudflare Pages & Workers, serta aktivasi GAS Web App. |
 
 ---

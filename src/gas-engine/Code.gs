@@ -170,8 +170,9 @@ function doPost(e) {
       }
 
       appendRowBySchema('Members', m);
-      sendNewMemberNotification(m);
-      sendMemberWelcomeEmail(m, kartuBlob);
+
+      try { sendNewMemberNotification(m); } catch (mailErr1) { Logger.log('Admin mail skip: ' + mailErr1.message); }
+      try { sendMemberWelcomeEmail(m, kartuBlob); } catch (mailErr2) { Logger.log('Member mail skip: ' + mailErr2.message); }
 
       return jsonResponse({
         ok: true,
