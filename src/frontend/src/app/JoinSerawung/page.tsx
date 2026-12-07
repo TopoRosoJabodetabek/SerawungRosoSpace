@@ -30,6 +30,7 @@ import { DoodleCanvas } from '@/components/join/DoodleCanvas';
 import { VoiceRecorderWaveform } from '@/components/join/VoiceRecorderWaveform';
 import { API_BASE } from '@/lib/api';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
+import { AgeTallyGalaxy } from '@/components/join/AgeTallyGalaxy';
 import {
   generatePersonaCardPngBase64,
   PersonaCard,
@@ -341,24 +342,19 @@ export default function JoinSerawungPage() {
 
           {/* STEP 1: Usia */}
           {step === 1 && (
-            <>
-              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+            <div className="flex flex-col items-center text-center space-y-5 py-2">
+              <div className="inline-flex items-center gap-2 text-ksi-navy dark:text-ksi-gold">
                 <Smile className="h-6 w-6" aria-hidden="true" />
                 <span className="text-xs font-bold uppercase tracking-widest">Usia</span>
               </div>
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-4xl">
                 Berapa usiamu saat ini?
               </h2>
-              <input
-                type="number"
-                min={10}
-                max={100}
+              <AgeTallyGalaxy
                 value={form.usia}
-                onChange={(e) => updateField('usia', e.target.value)}
-                placeholder="Contoh: 27"
-                className="ksi-input max-w-xs py-4 text-2xl font-bold"
+                onChange={(val) => updateField('usia', val)}
               />
-            </>
+            </div>
           )}
 
           {/* STEP 2: Asal Daerah + HUD Map */}
