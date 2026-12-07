@@ -17,6 +17,13 @@ const TOPS_FEMALE = ['hijab', 'straight01', 'bob', 'curvy', 'bun'];
 const ACCESSORIES = ['none', 'prescription02', 'round', 'sunglasses'] as const;
 const MOUTHS = ['smile', 'twinkle', 'default'] as const;
 const CLOTHINGS = ['blazerAndShirt', 'hoodie', 'collarAndSweater'] as const;
+const SKIN_TONES = [
+  { label: 'Cerah', hex: 'ffdbb4' },
+  { label: 'Kuning Langsat', hex: 'edb98a' },
+  { label: 'Sawo Matang', hex: 'd08b5b' },
+  { label: 'Cokelat Hangat', hex: 'ae5d29' },
+  { label: 'Gelap', hex: '614335' },
+] as const;
 
 export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPreviewProps) {
   const clean = nickname.trim();
@@ -24,6 +31,7 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
   const [accIdx, setAccIdx] = useState(0);
   const [mouthIdx, setMouthIdx] = useState(0);
   const [clothIdx, setClothIdx] = useState(0);
+  const [skinIdx, setSkinIdx] = useState(1);
   const [seedSuffix, setSeedSuffix] = useState(0);
   const [webpUrl, setWebpUrl] = useState('');
 
@@ -32,6 +40,7 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
   const activeAcc = ACCESSORIES[accIdx % ACCESSORIES.length];
   const activeMouth = MOUTHS[mouthIdx % MOUTHS.length];
   const activeCloth = CLOTHINGS[clothIdx % CLOTHINGS.length];
+  const activeSkin = SKIN_TONES[skinIdx % SKIN_TONES.length];
 
   const svgString = useMemo(() => {
     const avatar = createAvatar(avataaars, {
@@ -44,9 +53,10 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
       mouth: [activeMouth as never],
       clothing: [activeCloth as never],
       clothesColor: ['103c6f', '2866a6', '3f7d68'],
+      skinColor: [activeSkin.hex],
     });
     return avatar.toString();
-  }, [clean, gender, seedSuffix, activeTop, activeAcc, activeMouth, activeCloth]);
+  }, [clean, gender, seedSuffix, activeTop, activeAcc, activeMouth, activeCloth, activeSkin.hex]);
 
   const svgDataUri = useMemo(
     () => `data:image/svg+xml;utf8,${encodeURIComponent(svgString)}`,
@@ -91,7 +101,7 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
       <div className="ksi-soft-section p-4 space-y-4">
         <div className="flex flex-wrap items-center gap-4">
           <motion.div
-            key={`${activeTop}-${activeAcc}-${activeMouth}-${seedSuffix}`}
+            key={`${activeTop}-${activeAcc}-${activeMouth}-${activeSkin.hex}-${seedSuffix}`}
             initial={{ scale: 0.88, rotate: -4 }}
             animate={{ scale: 1, rotate: 0 }}
             whileHover={{ scale: 1.06 }}
@@ -124,6 +134,28 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
               Otomatis tersimpan ke Drive sebagai foto profil `.webp` saat submit.
             </p>
           </div>
+        </div>
+
+        {/* Skin Tone Picker */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-ksi-navy dark:text-slate-300">
+            Skin Tone:
+          </span>
+          {SKIN_TONES.map((tone, idx) => (
+            <button
+              key={tone.hex}
+              type="button"
+              title={tone.label}
+              aria-label={`Pilih warna kulit ${tone.label}`}
+              onClick={() => setSkinIdx(idx)}
+              className={`h-6 w-6 rounded-full border-2 transition-transform ${
+                skinIdx === idx
+                  ? 'scale-125 border-ksi-navy ring-2 ring-ksi-gold dark:border-white'
+                  : 'border-white/80 hover:scale-110'
+              }`}
+              style={{ backgroundColor: `#${tone.hex}` }}
+            />
+          ))}
         </div>
 
         {/* Tombol Kustomisasi Avataaars */}
