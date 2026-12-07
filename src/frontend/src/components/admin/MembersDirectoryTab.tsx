@@ -9,9 +9,9 @@ import {
   List,
   RotateCcw,
   Search,
-  Volume2,
 } from 'lucide-react';
 import { MemberRecord } from '@/lib/api';
+import { MemberAudioPlayer } from './MemberAudioPlayer';
 
 interface MembersDirectoryTabProps {
   members: MemberRecord[];
@@ -329,18 +329,9 @@ export function MembersDirectoryTab({ members, loading }: MembersDirectoryTabPro
                 </div>
               )}
 
+              {m.voice_audio_url && <MemberAudioPlayer url={m.voice_audio_url} />}
+
               <div className="flex flex-wrap gap-2 pt-1 text-xs">
-                {m.voice_audio_url && (
-                  <a
-                    href={m.voice_audio_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg bg-ksi-teal/15 px-2.5 py-1 font-semibold text-ksi-teal hover:bg-ksi-teal/25 dark:text-emerald-300"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Putar Audio</span>
-                  </a>
-                )}
                 {m.doodle_kesan_url && (
                   <a
                     href={m.doodle_kesan_url}
@@ -402,37 +393,30 @@ export function MembersDirectoryTab({ members, loading }: MembersDirectoryTabPro
                     {formatTimestamp(m.created_at)}
                   </td>
                   <td className="py-3 text-right">
-                    <div className="inline-flex flex-wrap justify-end gap-1">
-                      {m.voice_audio_url && (
-                        <a
-                          href={m.voice_audio_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded bg-ksi-teal/15 px-2 py-0.5 font-semibold text-ksi-teal dark:text-emerald-300"
-                        >
-                          Audio
-                        </a>
-                      )}
-                      {m.doodle_kesan_url && (
-                        <a
-                          href={m.doodle_kesan_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded bg-ksi-softBlue px-2 py-0.5 font-medium text-ksi-navy dark:bg-white/10 dark:text-white"
-                        >
-                          Doodle 1
-                        </a>
-                      )}
-                      {m.doodle_tujuan_url && (
-                        <a
-                          href={m.doodle_tujuan_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded bg-ksi-softBlue px-2 py-0.5 font-medium text-ksi-navy dark:bg-white/10 dark:text-white"
-                        >
-                          Doodle 2
-                        </a>
-                      )}
+                    <div className="inline-flex flex-col items-end gap-1.5">
+                      {m.voice_audio_url && <MemberAudioPlayer url={m.voice_audio_url} compact />}
+                      <div className="inline-flex flex-wrap justify-end gap-1">
+                        {m.doodle_kesan_url && (
+                          <a
+                            href={m.doodle_kesan_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded bg-ksi-softBlue px-2 py-0.5 font-medium text-ksi-navy dark:bg-white/10 dark:text-white"
+                          >
+                            Doodle 1
+                          </a>
+                        )}
+                        {m.doodle_tujuan_url && (
+                          <a
+                            href={m.doodle_tujuan_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded bg-ksi-softBlue px-2 py-0.5 font-medium text-ksi-navy dark:bg-white/10 dark:text-white"
+                          >
+                            Doodle 2
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </td>
                 </tr>

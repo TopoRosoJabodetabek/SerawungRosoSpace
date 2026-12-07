@@ -7,6 +7,7 @@ export interface Env {
   ADMIN_PASSWORD: string;
   GAS_WEBHOOK_URL: string;
   GAS_SECRET_TOKEN: string;
+  GEMINI_API_KEY?: string;
 }
 
 export interface GasResponse<T = unknown> {
