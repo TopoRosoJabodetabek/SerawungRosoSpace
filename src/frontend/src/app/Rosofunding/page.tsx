@@ -10,6 +10,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { fetchRosofundingKpi } from '@/lib/api';
+import { DonationCharityIcon } from '@/components/ui/DonationCharityIcon';
 
 export const runtime = 'edge';
 
@@ -96,9 +97,7 @@ export default async function RosofundingPage() {
       {/* CTA Card Rosofunding */}
       <div className="ksi-card overflow-hidden p-8 sm:p-10">
         <div className="flex flex-col items-center text-center space-y-5">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-ksi-gold-grad text-ksi-deep shadow-md">
-            <HeartHandshake className="h-8 w-8" aria-hidden="true" />
-          </div>
+          <DonationCharityIcon />
 
           <span className="inline-flex items-center gap-1.5 rounded-full bg-ksi-softGold px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:bg-ksi-gold/20 dark:text-ksi-gold">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
