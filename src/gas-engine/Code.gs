@@ -65,41 +65,8 @@ function doGet(e) {
       var policiesList = readSheetAsObjects('Role_Policies');
       return jsonResponse({ ok: true, data: { users: usersList, policies: policiesList } });
     }
-    if (action === 'get_rosofunding_summary') {
-      var rfSheetId = getConfigProp('ROSOFUNDING_SHEET_ID');
-      if (!rfSheetId) {
-        return jsonResponse({
-          ok: true,
-          data: {
-            connected: false,
-            message: 'ROSOFUNDING_SHEET_ID belum diset di Script Properties GAS.',
-            totalSaldo: 0,
-            totalTransaksi: 0,
-            recentRows: []
-          }
-        });
-      }
-      var rfSs = SpreadsheetApp.openById(rfSheetId);
-      var firstSheet = rfSs.getSheets()[0];
-      var vals = firstSheet ? firstSheet.getDataRange().getValues() : [];
-      var headers = vals.length > 0 ? vals[0] : [];
-      var rows = [];
-      for (var r = 1; r < vals.length; r++) {
-        var obj = {};
-        for (var c = 0; c < headers.length; c++) {
-          obj[headers[c]] = vals[r][c];
-        }
-        rows.push(obj);
-      }
-      return jsonResponse({
-        ok: true,
-        data: {
-          connected: true,
-          sheetName: firstSheet ? firstSheet.getName() : '-',
-          totalTransaksi: rows.length,
-          recentRows: rows.slice(-20).reverse()
-        }
-      });
+    if (action === 'get_rosofunding_summary' || action === 'get_rosofunding_kpi') {
+      return jsonResponse({ ok: true, data: readRosofundingKpiAndRows() });
     }
 
     return jsonResponse({ ok: false, error: 'Unknown GET action: ' + action });
@@ -481,4 +448,88 @@ function appendBacklogEntry(modul, perubahan, oleh) {
 
 function runSetupAllFromPanel() {
   return setupAll();
+}
+
+function parseNumericIdr(val) {
+  if (typeof val === 'number') return val;
+  var cleaned = String(val || '').replace(/[^0-9,-]/g, '').replace(',', '.');
+  var num = parseFloat(cleaned);
+  return isNaN(num) ? 0 : num;
+}
+
+function getRosofundingSheetIdFromConfig() {
+  var configs = readSheetAsObjects('Admin_Config');
+  for (var i = 0; i < configs.length; i++) {
+    if (String(configs[i].config_key) === 'Rosofunding_Dbase' && configs[i].config_value) {
+      var raw = String(configs[i].config_value);
+      var m = raw.match(/\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : raw;
+    }
+  }
+  return getConfigProp('ROSOFUNDING_SHEET_ID') || '1SI8ZrOj9gdY5qrhTohzu0kyFb6VO5k4c5KpTxhWV7YM';
+}
+
+function readRosofundingKpiAndRows() {
+  var rfId = getRosofundingSheetIdFromConfig();
+  var rfSs = SpreadsheetApp.openById(rfId);
+  var allSheets = rfSs.getSheets();
+  var cashflowSheet = rfSs.getSheetByName('Cashflow') || allSheets[0];
+  var journalSheet = rfSs.getSheetByName('Main_Journal');
+
+  for (var s = 0; s < allSheets.length; s++) {
+    if (String(allSheets[s].getSheetId()) === '1740867194') {
+      cashflowSheet = allSheets[s];
+      break;
+    }
+  }
+
+  var vals = cashflowSheet ? cashflowSheet.getDataRange().getValues() : [];
+  var headers = vals.length > 0 ? vals[0] : [];
+  var rows = [];
+  var totalDonasi = 0;
+  var saldoKas = 0;
+
+  for (var r = 1; r < vals.length; r++) {
+    var obj = {};
+    var rowHasData = false;
+    for (var c = 0; c < headers.length; c++) {
+      var h = String(headers[c] || 'col_' + c).trim();
+      var cellVal = vals[r][c];
+      if (cellVal !== '' && cellVal !== null && cellVal !== undefined) rowHasData = true;
+      obj[h] = cellVal;
+    }
+    if (!rowHasData) continue;
+    rows.push(obj);
+
+    var kat = String(obj['Kategori'] || '').toLowerCase();
+    var nom = parseNumericIdr(obj['Nominal']);
+    if (kat.indexOf('pemasukan') !== -1 && nom > 0) {
+      totalDonasi += nom;
+    }
+    if (obj['Saldo'] !== '' && obj['Saldo'] !== null && obj['Saldo'] !== undefined) {
+      saldoKas = parseNumericIdr(obj['Saldo']);
+    }
+  }
+
+  // Hitung jumlah donatur dari tab Main_Journal (baris data non-kosong)
+  var jumlahDonatur = 0;
+  if (journalSheet) {
+    var jVals = journalSheet.getDataRange().getValues();
+    for (var jr = 1; jr < jVals.length; jr++) {
+      if (jVals[jr][0] !== '' && jVals[jr][0] !== null) {
+        jumlahDonatur++;
+      }
+    }
+  }
+
+  return {
+    connected: true,
+    sheetId: rfId,
+    sheetName: cashflowSheet ? cashflowSheet.getName() : '-',
+    totalDonasi: totalDonasi,
+    saldoKas: saldoKas,
+    jumlahDonatur: jumlahDonatur || rows.length,
+    totalTransaksi: rows.length,
+    recentRows: rows.slice(-20).reverse()
+  };
 }

@@ -156,6 +156,7 @@ var DEFAULT_ADMIN_CONFIG = [
   ['site_title', 'Serawung Roso Space', 'Judul utama portal'],
   ['site_tagline', 'Ruang Unifikasi Para Pejalan Komunitas Serawung Indonesia / Toporoso', 'Tagline hero landing page'],
   ['rosofunding_url', 'https://rosofunding.toporoso-jabodetabek-hq.workers.dev/', 'URL tujuan tombol donasi Rosofunding'],
+  ['Rosofunding_Dbase', 'https://docs.google.com/spreadsheets/d/1SI8ZrOj9gdY5qrhTohzu0kyFb6VO5k4c5KpTxhWV7YM/edit?gid=1740867194#gid=1740867194', 'URL Google Sheets Database Rosofunding'],
   ['maintenance_mode', 'false', 'Aktifkan mode maintenance (true/false)'],
   ['banner_announcement', 'Selamat datang di Serawung Roso Space — Mari bertumbuh dan berbagi rasa bersama.', 'Teks pengumuman top bar'],
   ['sumber_kenal_options', 'Instagram,Facebook,YouTube,WhatsApp,Teman dan Sanak Saudara,Referal / Diajak', 'Opsi dropdown sumber kenal'],

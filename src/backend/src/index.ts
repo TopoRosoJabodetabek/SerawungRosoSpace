@@ -7,6 +7,7 @@ import statsRoutes from './routes/stats';
 import articleRoutes from './routes/articles';
 import registrationRoutes from './routes/registration';
 import adminRoutes from './routes/admin';
+import rosofundingRoutes from './routes/rosofunding';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -44,6 +45,7 @@ app.use('/api/admin/*', authGuard);
 app.route('/api/auth', authRoutes);
 app.route('/api/stats', statsRoutes);
 app.route('/api/articles', articleRoutes);
+app.route('/api/rosofunding', rosofundingRoutes);
 app.route('/api', registrationRoutes);
 app.route('/api/admin', adminRoutes);
 

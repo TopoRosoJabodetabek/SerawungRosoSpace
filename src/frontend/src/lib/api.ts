@@ -193,8 +193,22 @@ export interface RosofundingSummary {
   connected: boolean;
   message?: string;
   sheetName?: string;
+  totalDonasi?: number;
+  saldoKas?: number;
+  jumlahDonatur?: number;
   totalTransaksi?: number;
   recentRows?: Record<string, unknown>[];
+}
+
+export async function fetchRosofundingKpi(): Promise<RosofundingSummary | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/rosofunding/kpi`, { next: { revalidate: 120 } });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { ok?: boolean; data?: RosofundingSummary };
+    return json.ok && json.data ? json.data : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchRolesData(token: string): Promise<{

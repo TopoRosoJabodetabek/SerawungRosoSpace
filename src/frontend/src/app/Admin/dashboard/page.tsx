@@ -795,17 +795,23 @@ export default function AdminDashboardPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div className="ksi-soft-section p-4">
-                  <p className="text-xs text-ksi-slate dark:text-slate-300">Sheet Sumber</p>
+                  <p className="text-xs text-ksi-slate dark:text-slate-300">Jumlah Donasi</p>
                   <p className="mt-1 font-heading text-xl font-bold text-ksi-navy dark:text-white">
-                    {rosoSummary.sheetName}
+                    Rp {Number(rosoSummary.totalDonasi || 0).toLocaleString('id-ID')}
+                  </p>
+                </div>
+                <div className="ksi-soft-section bg-ksi-ivory p-4">
+                  <p className="text-xs text-ksi-goldDeep dark:text-ksi-gold">Saldo Kas Saat Ini</p>
+                  <p className="mt-1 font-heading text-xl font-bold text-ksi-navy dark:text-ksi-gold">
+                    Rp {Number(rosoSummary.saldoKas || 0).toLocaleString('id-ID')}
                   </p>
                 </div>
                 <div className="ksi-soft-section p-4">
-                  <p className="text-xs text-ksi-slate dark:text-slate-300">Total Baris Tercatat</p>
-                  <p className="mt-1 font-heading text-xl font-bold text-ksi-navy dark:text-ksi-gold">
-                    {rosoSummary.totalTransaksi}
+                  <p className="text-xs text-ksi-slate dark:text-slate-300">Jumlah Donatur</p>
+                  <p className="mt-1 font-heading text-xl font-bold text-ksi-teal dark:text-emerald-300">
+                    {rosoSummary.jumlahDonatur || 0} Orang
                   </p>
                 </div>
               </div>

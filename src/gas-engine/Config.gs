@@ -107,6 +107,16 @@ function setupMasterDatabase() {
       return [item[0], item[1], item[2], now];
     });
     configSheet.getRange(2, 1, rows.length, 4).setValues(rows);
+  } else {
+    // Pastikan key baru seperti Rosofunding_Dbase ikut ditambahkan jika belum ada
+    var existingKeys = configSheet.getRange(2, 1, configSheet.getLastRow() - 1, 1).getValues().map(function (r) {
+      return String(r[0]);
+    });
+    DEFAULT_ADMIN_CONFIG.forEach(function (item) {
+      if (existingKeys.indexOf(item[0]) === -1) {
+        configSheet.appendRow([item[0], item[1], item[2], now]);
+      }
+    });
   }
 
   var usersSheet = ss.getSheetByName('Admin_Users');
