@@ -333,6 +333,31 @@ function doPost(e) {
       return jsonResponse({ ok: true });
     }
 
+    if (action === 'upsert_admin_config') {
+      var cfgKey = String(body.config_key || '').trim();
+      var cfgVal = String(body.config_value || '');
+      var cfgDesc = String(body.description || '');
+      if (!cfgKey) return jsonResponse({ ok: false, error: 'config_key wajib diisi' });
+
+      var ssCfg = getMasterSpreadsheet();
+      var shCfg = ssCfg.getSheetByName('Admin_Config');
+      var cfgRows = shCfg.getDataRange().getValues();
+      var nowCfg = new Date().toISOString();
+      var foundCfg = false;
+
+      for (var ci = 1; ci < cfgRows.length; ci++) {
+        if (String(cfgRows[ci][0]) === cfgKey) {
+          shCfg.getRange(ci + 1, 2, 1, 3).setValues([[cfgVal, cfgDesc || cfgRows[ci][2], nowCfg]]);
+          foundCfg = true;
+          break;
+        }
+      }
+      if (!foundCfg) {
+        shCfg.appendRow([cfgKey, cfgVal, cfgDesc || 'Konfigurasi sistem', nowCfg]);
+      }
+      return jsonResponse({ ok: true });
+    }
+
     if (action === 'verify_user') {
       var uName = String(body.username || '').trim();
       var uPass = String(body.password || '');
@@ -444,6 +469,31 @@ function doPost(e) {
           String(Boolean(pol.can_view_rosofunding)),
           nowP
         ]);
+      }
+      return jsonResponse({ ok: true });
+    }
+
+    if (action === 'upsert_admin_config') {
+      var cfgKey = String(body.config_key || '').trim();
+      var cfgVal = String(body.config_value || '');
+      var cfgDesc = String(body.description || '');
+      if (!cfgKey) return jsonResponse({ ok: false, error: 'config_key wajib diisi' });
+
+      var ssCfg = getMasterSpreadsheet();
+      var shCfg = ssCfg.getSheetByName('Admin_Config');
+      var cfgRows = shCfg.getDataRange().getValues();
+      var nowCfg = new Date().toISOString();
+      var foundCfg = false;
+
+      for (var ci = 1; ci < cfgRows.length; ci++) {
+        if (String(cfgRows[ci][0]) === cfgKey) {
+          shCfg.getRange(ci + 1, 2, 1, 3).setValues([[cfgVal, cfgDesc || cfgRows[ci][2], nowCfg]]);
+          foundCfg = true;
+          break;
+        }
+      }
+      if (!foundCfg) {
+        shCfg.appendRow([cfgKey, cfgVal, cfgDesc || 'Konfigurasi sistem', nowCfg]);
       }
       return jsonResponse({ ok: true });
     }
