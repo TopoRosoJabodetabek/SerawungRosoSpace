@@ -22,8 +22,6 @@ async function transcribeAudioWithAI(ai: Ai, base64Audio: string): Promise<strin
     const audioBytes = decodeBase64ToUint8Array(base64Audio);
     const result = await ai.run('@cf/openai/whisper', {
       audio: [...audioBytes],
-      language: 'id',
-      initial_prompt: 'Bahasa Indonesia, Komunitas Serawung Roso, Toporoso.',
     });
     return (result as { text?: string })?.text?.trim() || '';
   } catch {
