@@ -9,7 +9,14 @@ interface DoodleCanvasProps {
   onSave: (webpBase64: string) => void;
 }
 
-const BRUSH_COLORS = ['#FFB61B', '#FFFFFF', '#EAF1F8', '#3F7D68', '#FFF0CC'];
+const BRUSH_COLORS = ['#103C6F', '#FFB61B', '#263548', '#3F7D68', '#e11d48', '#FFFFFF'];
+const BG_COLORS = [
+  { label: 'Krem', hex: '#FFF9ED' },
+  { label: 'Putih', hex: '#FFFFFF' },
+  { label: 'Soft Blue', hex: '#EAF1F8' },
+  { label: 'Soft Gold', hex: '#FFF0CC' },
+  { label: 'Navy', hex: '#0B2746' },
+];
 
 export function DoodleCanvas({
   label = 'Tuangkan ekspresimu di kanvas ini',
@@ -18,7 +25,8 @@ export function DoodleCanvas({
 }: DoodleCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [drawing, setDrawing] = useState(false);
-  const [color, setColor] = useState(BRUSH_COLORS[0]);
+  const [bgColor, setBgColor] = useState(BG_COLORS[0].hex); // Default Krem (#FFF9ED)
+  const [color, setColor] = useState(BRUSH_COLORS[0]); // Default Navy (#103C6F)
   const [lineWidth, setLineWidth] = useState(4);
   const [saved, setSaved] = useState(Boolean(initialDataUrl));
 
@@ -28,7 +36,7 @@ export function DoodleCanvas({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#0B2746';
+    ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     if (initialDataUrl) {
@@ -37,6 +45,17 @@ export function DoodleCanvas({
       img.src = initialDataUrl;
     }
   }, [initialDataUrl]);
+
+  function changeBgColor(nextBg: string) {
+    setBgColor(nextBg);
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    ctx.fillStyle = nextBg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    onSave('');
+    setSaved(false);
+  }
 
   function getPoint(e: PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -91,7 +110,7 @@ export function DoodleCanvas({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    ctx.fillStyle = '#0B2746';
+    ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     onSave('');
     setSaved(false);
@@ -105,13 +124,14 @@ export function DoodleCanvas({
           {label}
         </span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium text-ksi-slate dark:text-slate-300">Kuas:</span>
           {BRUSH_COLORS.map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => setColor(c)}
-              aria-label={`Pilih warna ${c}`}
+              aria-label={`Pilih warna kuas ${c}`}
               className={`h-5 w-5 rounded-full border transition-transform ${
                 color === c ? 'scale-125 border-ksi-navy ring-2 ring-ksi-gold' : 'border-slate-300'
               }`}
@@ -136,6 +156,32 @@ export function DoodleCanvas({
         </div>
       </div>
 
+      {/* Pilihan Warna Dasar Kanvas (Default Krem) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[11px] font-medium text-ksi-slate dark:text-slate-300">
+          Warna Dasar:
+        </span>
+        {BG_COLORS.map((bg) => (
+          <button
+            key={bg.hex}
+            type="button"
+            title={bg.label}
+            onClick={() => changeBgColor(bg.hex)}
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-all ${
+              bgColor === bg.hex
+                ? 'border-ksi-navy bg-white text-ksi-navy ring-1 ring-ksi-gold dark:border-ksi-gold'
+                : 'border-slate-200 bg-white/70 text-ksi-slate hover:bg-white dark:border-white/15 dark:bg-white/10 dark:text-slate-300'
+            }`}
+          >
+            <span
+              className="h-3 w-3 rounded-full border border-slate-300"
+              style={{ backgroundColor: bg.hex }}
+            />
+            <span>{bg.label}</span>
+          </button>
+        ))}
+      </div>
+
       <canvas
         ref={canvasRef}
         width={640}
@@ -144,7 +190,8 @@ export function DoodleCanvas({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="w-full touch-none cursor-crosshair rounded-xl border border-ksi-navy/20 bg-ksi-deep"
+        className="w-full touch-none cursor-crosshair rounded-xl border border-ksi-navy/20"
+        style={{ backgroundColor: bgColor }}
       />
 
       <div className="flex items-center justify-between text-xs">
