@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, MotionConfig } from 'framer-motion';
-import { Lock, LogIn, ShieldCheck, User } from 'lucide-react';
+import { Lock, LogIn, User } from 'lucide-react';
 import { adminLogin } from '@/lib/api';
 
 const TOKEN_KEY = 'serawung_admin_token';
@@ -54,12 +54,16 @@ export default function AdminLoginPage() {
               className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-ksi-gold/25 blur-2xl"
             />
             <motion.div
-              whileHover={{ scale: 1.12, rotate: [0, -6, 6, 0] }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 16 }}
-              className="relative mx-auto flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl bg-ksi-gold-grad text-ksi-deep shadow-lg shadow-ksi-gold/30"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+              className="relative mx-auto flex h-16 w-16 cursor-pointer items-center justify-center"
             >
-              <ShieldCheck className="h-7 w-7" aria-hidden="true" />
+              <img
+                src="/favicon-emblem.webp"
+                alt="Logo KSI"
+                className="h-full w-full object-contain drop-shadow-[0_6px_16px_rgba(255,184,0,0.3)]"
+              />
             </motion.div>
             <h1 className="relative mt-4 font-heading text-2xl font-extrabold tracking-tight">
               Portal Admin KSI

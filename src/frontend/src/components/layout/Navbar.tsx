@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Compass,
   HeartHandshake,
   Menu,
   Monitor,
@@ -33,9 +32,11 @@ export function Navbar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand Identity KSI */}
         <Link href="/" className="group flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ksi-ocean text-ksi-gold shadow-md shadow-ksi-navy/20 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105">
-            <Compass className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <img
+            src="/favicon-emblem.webp"
+            alt="Logo KSI"
+            className="h-10 w-10 shrink-0 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105"
+          />
           <div>
             <span className="block font-heading text-sm font-bold tracking-tight text-ksi-navy dark:text-white sm:text-base">
               Serawung Roso Space

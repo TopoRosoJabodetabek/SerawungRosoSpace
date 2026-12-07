@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Compass, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -11,9 +11,11 @@ export function Footer() {
       <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ksi-gold-grad text-ksi-deep shadow-md">
-              <Compass className="h-4 w-4" aria-hidden="true" />
-            </div>
+            <img
+              src="/favicon-emblem.webp"
+              alt="Logo KSI"
+              className="h-10 w-10 shrink-0 object-contain drop-shadow-md"
+            />
             <span className="font-heading text-base font-bold text-white">
               Komunitas Serawung Indonesia
             </span>
