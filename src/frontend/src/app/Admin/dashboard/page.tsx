@@ -30,6 +30,7 @@ import {
 import {
   AdminConfigItem,
   AdminUserItem,
+  API_BASE,
   ArticleItem,
   deleteAdminArticle,
   deleteAdminUser,
@@ -64,6 +65,16 @@ function parseJwtRole(token: string): string {
   } catch {
     return '';
   }
+}
+
+function resolveMediaThumb(rawUrl?: string): string {
+  if (!rawUrl) return '';
+  if (rawUrl.startsWith('data:')) return rawUrl;
+  const match = rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/) || rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `${API_BASE}/api/media/drive/${match[1]}`;
+  }
+  return rawUrl;
 }
 
 async function fileToWebpBase64(file: File): Promise<string> {
@@ -112,6 +123,11 @@ export default function AdminDashboardPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingSlug, setEditingSlug] = useState<string>('');
   const [editingGdocsUrl, setEditingGdocsUrl] = useState<string>('');
+  const [editingImages, setEditingImages] = useState<{
+    livery?: string;
+    fotos: [string, string, string];
+  }>({ livery: '', fotos: ['', '', ''] });
+  const [togglingArticleId, setTogglingArticleId] = useState<string | null>(null);
   const [judul, setJudul] = useState('');
   const [penulis, setPenulis] = useState('Admin Toporoso');
   const [ringkasan, setRingkasan] = useState('');
@@ -231,6 +247,7 @@ export default function AdminDashboardPage() {
     setEditingId(null);
     setEditingSlug('');
     setEditingGdocsUrl('');
+    setEditingImages({ livery: '', fotos: ['', '', ''] });
     setJudul('');
     setPenulis('Admin Toporoso');
     setRingkasan('');
@@ -245,6 +262,12 @@ export default function AdminDashboardPage() {
     setEditingId(art.id.startsWith('demo-') ? null : art.id);
     setEditingSlug(art.id.startsWith('demo-') ? '' : art.slug || '');
     setEditingGdocsUrl(art.gdocs_url || '');
+    setEditingImages({
+      livery: art.livery_url || '',
+      fotos: [art.foto_1_url || '', art.foto_2_url || '', art.foto_3_url || ''],
+    });
+    setLiveryB64('');
+    setFotosB64(['', '', '']);
     setJudul(art.judul);
     setPenulis(art.penulis || 'Admin Toporoso');
     setRingkasan(art.ringkasan || '');
@@ -310,15 +333,19 @@ export default function AdminDashboardPage() {
   }
 
   async function handleToggleArticle(art: ArticleItem) {
-    if (!token || art.id.startsWith('demo-')) return;
+    if (!token || art.id.startsWith('demo-') || !isSuperAdmin) return;
     const nextStatus = art.status === 'hidden' ? 'published' : 'hidden';
+    setTogglingArticleId(art.id);
     const res = await toggleArticleStatus(token, art.id, nextStatus);
+    setTogglingArticleId(null);
     if (res.ok) {
+      setArticles((prev) =>
+        prev.map((item) => (item.id === art.id ? { ...item, status: nextStatus } : item))
+      );
       setPublishResult({
         ok: true,
-        msg: `Status "${art.judul}" diubah menjadi ${nextStatus === 'published' ? 'Tayang' : 'Di-Hide'}.`,
+        msg: `Status "${art.judul}" diubah menjadi ${nextStatus === 'published' ? 'Tayang (Publik)' : 'Di-Hide'}.`,
       });
-      loadArticles(token);
     } else {
       setPublishResult({ ok: false, msg: res.error || 'Gagal mengubah status artikel.' });
     }
@@ -430,6 +457,8 @@ export default function AdminDashboardPage() {
 
     return { total: articles.length, published, hidden, totalViews, tagCount };
   }, [articles]);
+
+  const isSuperAdmin = userRole === 'super_admin' || userRole === 'superadmin';
 
   const filteredArticles = useMemo(() => {
     const q = articleSearch.toLowerCase();
@@ -630,7 +659,8 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Form Create / Edit Artikel */}
+          {/* Form Create / Edit Artikel (Khusus Superadmin) */}
+          {isSuperAdmin ? (
           <section className="ksi-card p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -763,9 +793,21 @@ export default function AdminDashboardPage() {
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-ivory p-4 text-center hover:bg-ksi-softGold/40 dark:border-white/25 dark:bg-white/5">
-                  <ImagePlus className="h-6 w-6 text-ksi-gold" aria-hidden="true" />
+                  {(liveryB64 || editingImages.livery) ? (
+                    <img
+                      src={resolveMediaThumb(liveryB64 || editingImages.livery)}
+                      alt="Preview Livery"
+                      className="h-16 w-full rounded-lg object-cover shadow-sm"
+                    />
+                  ) : (
+                    <ImagePlus className="h-6 w-6 text-ksi-gold" aria-hidden="true" />
+                  )}
                   <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
-                    {liveryB64 ? 'Livery Terpilih ✓' : 'Upload Header / Livery'}
+                    {liveryB64
+                      ? 'Livery Baru Terpilih ✓'
+                      : editingImages.livery
+                        ? 'Ganti Header / Livery'
+                        : 'Upload Header / Livery'}
                   </span>
                   <input
                     type="file"
@@ -775,23 +817,38 @@ export default function AdminDashboardPage() {
                   />
                 </label>
 
-                {[0, 1, 2].map((idx) => (
-                  <label
-                    key={idx}
-                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-softBlue/50 p-4 text-center hover:bg-ksi-softBlue dark:border-white/25 dark:bg-white/5"
-                  >
-                    <ImagePlus className="h-6 w-6 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
-                    <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
-                      {fotosB64[idx] ? `Foto ${idx + 1} Terpilih ✓` : `Upload Foto ${idx + 1}`}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handleImagePick(e, idx as 0 | 1 | 2)}
-                    />
-                  </label>
-                ))}
+                {[0, 1, 2].map((idx) => {
+                  const previewSrc = fotosB64[idx] || editingImages.fotos[idx];
+                  return (
+                    <label
+                      key={idx}
+                      className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-ksi-navy/30 bg-ksi-softBlue/50 p-4 text-center hover:bg-ksi-softBlue dark:border-white/25 dark:bg-white/5"
+                    >
+                      {previewSrc ? (
+                        <img
+                          src={resolveMediaThumb(previewSrc)}
+                          alt={`Preview Foto ${idx + 1}`}
+                          className="h-16 w-full rounded-lg object-cover shadow-sm"
+                        />
+                      ) : (
+                        <ImagePlus className="h-6 w-6 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+                      )}
+                      <span className="mt-2 text-xs font-semibold text-ksi-navy dark:text-slate-200">
+                        {fotosB64[idx]
+                          ? `Foto ${idx + 1} Baru Terpilih ✓`
+                          : editingImages.fotos[idx]
+                            ? `Ganti Foto ${idx + 1}`
+                            : `Upload Foto ${idx + 1}`}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleImagePick(e, idx as 0 | 1 | 2)}
+                      />
+                    </label>
+                  );
+                })}
               </div>
 
               <button
@@ -810,6 +867,11 @@ export default function AdminDashboardPage() {
               </button>
             </form>
           </section>
+          ) : (
+            <div className="ksi-soft-section border border-amber-300/60 px-5 py-4 text-xs font-semibold text-amber-800 dark:border-ksi-gold/30 dark:text-ksi-gold">
+              Mode Baca: Fitur tambah, edit berita/gambar, switch publikasi/hide, dan hapus artikel hanya tersedia untuk role <strong>Superadmin</strong>.
+            </div>
+          )}
 
           {/* Tabel CRUD Daftar Artikel */}
           <section className="ksi-card p-6 space-y-4">
@@ -824,15 +886,17 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSeedDummy}
-                  disabled={seedingDummy}
-                  className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs disabled:opacity-60"
-                >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{seedingDummy ? 'Mengimpor...' : 'Import 3 Artikel Dummy ke GSheet & GDocs'}</span>
-                </button>
+                {isSuperAdmin && (
+                  <button
+                    type="button"
+                    onClick={handleSeedDummy}
+                    disabled={seedingDummy}
+                    className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs disabled:opacity-60"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{seedingDummy ? 'Mengimpor...' : 'Import 3 Artikel Dummy ke GSheet & GDocs'}</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -897,49 +961,76 @@ export default function AdminDashboardPage() {
                           </td>
                           <td className="py-3 pr-3 text-xs">{art.penulis || 'Admin Toporoso'}</td>
                           <td className="py-3 pr-3">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                isDemo
-                                  ? 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
-                                  : isHidden
+                            {isDemo ? (
+                              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                                Dummy Preview
+                              </span>
+                            ) : isSuperAdmin ? (
+                              <div className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={!isHidden}
+                                  disabled={togglingArticleId === art.id}
+                                  onClick={() => handleToggleArticle(art)}
+                                  title={isHidden ? 'Klik untuk Publikasikan (Tayang)' : 'Klik untuk Hide Artikel'}
+                                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 disabled:opacity-50 ${
+                                    !isHidden
+                                      ? 'bg-gradient-to-r from-emerald-500 to-teal-500 shadow-sm shadow-emerald-500/40'
+                                      : 'bg-slate-300 dark:bg-white/20'
+                                  }`}
+                                >
+                                  <span
+                                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                                      !isHidden ? 'translate-x-5' : 'translate-x-0'
+                                    }`}
+                                  />
+                                </button>
+                                <span
+                                  className={`text-[11px] font-bold ${
+                                    isHidden
+                                      ? 'text-amber-700 dark:text-amber-300'
+                                      : 'text-ksi-teal dark:text-emerald-300'
+                                  }`}
+                                >
+                                  {togglingArticleId === art.id
+                                    ? 'Proses...'
+                                    : isHidden
+                                      ? 'Di-Hide'
+                                      : 'Tayang'}
+                                </span>
+                              </div>
+                            ) : (
+                              <span
+                                className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                  isHidden
                                     ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
                                     : 'bg-ksi-teal/15 text-ksi-teal dark:bg-emerald-500/20 dark:text-emerald-300'
-                              }`}
-                            >
-                              {isDemo ? 'Dummy Preview' : isHidden ? 'Di-Hide' : 'Tayang'}
-                            </span>
+                                }`}
+                              >
+                                {isHidden ? 'Di-Hide' : 'Tayang'}
+                              </span>
+                            )}
                           </td>
                           <td className="py-3 pr-3 text-center font-mono text-xs font-bold">
                             {Number(art.views_count || 0)}
                           </td>
                           <td className="py-3 text-right">
                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => startEditArticle(art)}
-                                title="Edit Artikel"
-                                className="inline-flex items-center gap-1 rounded-lg bg-ksi-softBlue px-2.5 py-1 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue/80 dark:bg-white/10 dark:text-white"
-                              >
-                                <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>Edit</span>
-                              </button>
+                              {isSuperAdmin && (
+                                <button
+                                  type="button"
+                                  onClick={() => startEditArticle(art)}
+                                  title="Edit Artikel & Gambar"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-ksi-softBlue px-2.5 py-1 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue/80 dark:bg-white/10 dark:text-white"
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Edit</span>
+                                </button>
+                              )}
 
                               {!isDemo && (
                                 <>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleToggleArticle(art)}
-                                    title={isHidden ? 'Tayangkan' : 'Sembunyikan'}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-ksi-ivory px-2.5 py-1 text-xs font-semibold text-ksi-navy hover:bg-ksi-softGold dark:bg-white/10 dark:text-ksi-gold"
-                                  >
-                                    {isHidden ? (
-                                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                                    ) : (
-                                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                                    )}
-                                    <span>{isHidden ? 'Tayang' : 'Hide'}</span>
-                                  </button>
-
                                   {art.gdocs_url && (
                                     <a
                                       href={art.gdocs_url}
@@ -952,14 +1043,16 @@ export default function AdminDashboardPage() {
                                     </a>
                                   )}
 
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteArticle(art)}
-                                    title="Hapus Artikel"
-                                    className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                  </button>
+                                  {isSuperAdmin && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteArticle(art)}
+                                      title="Hapus Artikel"
+                                      className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                    </button>
+                                  )}
                                 </>
                               )}
                             </div>

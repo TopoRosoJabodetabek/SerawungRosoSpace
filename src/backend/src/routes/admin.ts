@@ -123,6 +123,9 @@ admin.get('/articles', async (c) => {
 });
 
 admin.post('/articles/publish', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: CMS Artikel hanya untuk Superadmin.' }, 403);
+  }
   const body = await c.req.json<Record<string, unknown>>();
   const res = await gasPost(c.env, 'publish_article', body);
 
@@ -135,6 +138,9 @@ admin.post('/articles/publish', async (c) => {
 });
 
 admin.post('/articles/toggle', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: Publikasi artikel hanya untuk Superadmin.' }, 403);
+  }
   const body = await c.req.json<{ id: string; status: string }>();
   const res = await gasPost(c.env, 'toggle_article_status', body);
   if (!res.ok) {
@@ -145,6 +151,9 @@ admin.post('/articles/toggle', async (c) => {
 });
 
 admin.delete('/articles/:id', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: Hapus artikel hanya untuk Superadmin.' }, 403);
+  }
   const id = c.req.param('id');
   const res = await gasPost(c.env, 'delete_article', { id });
   if (!res.ok) {
@@ -155,6 +164,9 @@ admin.delete('/articles/:id', async (c) => {
 });
 
 admin.post('/articles/seed-dummy', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: CMS Artikel hanya untuk Superadmin.' }, 403);
+  }
   const body = await c.req.json<{ articles: Record<string, unknown>[] }>();
   const res = await gasPost(c.env, 'seed_dummy_articles', body);
   if (!res.ok) {
