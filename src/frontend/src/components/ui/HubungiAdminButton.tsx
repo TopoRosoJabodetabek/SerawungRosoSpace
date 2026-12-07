@@ -39,13 +39,27 @@ export function HubungiAdminButton({
 
   const waHref = `https://wa.me/${adminWa}?text=${encodeURIComponent(WA_MESSAGE_TEMPLATE)}`;
 
+  if (variant === 'floating') {
+    return (
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noreferrer"
+        title="Hubungi Admin Serawung Roso"
+        aria-label="Hubungi Admin Serawung Roso via WhatsApp"
+        className={`fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full shadow-[0_0_24px_rgba(37,211,102,0.55)] transition-all duration-300 hover:scale-110 hover:shadow-[0_0_32px_rgba(37,211,102,0.85)] active:scale-95 ${className}`}
+      >
+        <img
+          src="https://www.svgrepo.com/show/303150/whatsapp-symbol-logo.svg"
+          alt="Hubungi Admin Serawung Roso"
+          className="h-14 w-14 object-contain drop-shadow-md"
+        />
+      </a>
+    );
+  }
+
   const baseStyles =
     'inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#25D366] via-[#1EBE5D] to-[#128C7E] font-heading font-bold text-white shadow-[0_0_24px_rgba(37,211,102,0.55)] transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_32px_rgba(37,211,102,0.85)] hover:brightness-105 active:scale-[0.98]';
-
-  const variantStyles =
-    variant === 'floating'
-      ? 'fixed bottom-5 right-5 z-40 px-4 py-3 text-xs sm:px-5 sm:py-3.5 sm:text-sm'
-      : 'px-5 py-3 text-sm';
 
   return (
     <a
@@ -53,7 +67,7 @@ export function HubungiAdminButton({
       target="_blank"
       rel="noreferrer"
       aria-label="Hubungi Admin Serawung Roso via WhatsApp"
-      className={`${baseStyles} ${variantStyles} ${className}`}
+      className={`${baseStyles} px-5 py-3 text-sm ${className}`}
     >
       <svg
         viewBox="0 0 24 24"
