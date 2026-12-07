@@ -109,16 +109,20 @@ export interface MemberRecord {
   id: string;
   nama_lengkap: string;
   nama_panggilan: string;
+  usia?: string;
   email?: string;
   asal_daerah: string;
   no_whatsapp: string;
   kategori_kegiatan: string;
   nama_wadah?: string;
+  tujuan_goals?: string;
+  interest_tags_csv?: string;
   sumber_kenal?: string;
   transkrip_audio?: string;
   voice_audio_url?: string;
   doodle_kesan_url?: string;
   doodle_tujuan_url?: string;
+  status_verifikasi?: string;
   created_at: string;
 }
 
@@ -434,6 +438,47 @@ export async function retranscribeMemberAudio(
     };
   } catch {
     return { ok: false, error: 'Gagal menghubungi server untuk Re-Transcribe.' };
+  }
+}
+
+export async function saveAdminMember(
+  token: string,
+  member: Partial<MemberRecord>
+): Promise<{ ok: boolean; data?: MemberRecord; error?: string }> {
+  try {
+    const isEdit = Boolean(member.id);
+    const url = isEdit
+      ? `${API_BASE}/api/admin/members/${encodeURIComponent(member.id as string)}`
+      : `${API_BASE}/api/admin/members`;
+    const res = await fetch(url, {
+      method: isEdit ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(member),
+    });
+    const json = (await res.json()) as { ok?: boolean; data?: MemberRecord; error?: string };
+    return {
+      ok: Boolean(res.ok && json.ok),
+      data: json.data,
+      error: json.error,
+    };
+  } catch {
+    return { ok: false, error: 'Gagal menyimpan data Sahabat Roso.' };
+  }
+}
+
+export async function deleteAdminMember(
+  token: string,
+  memberId: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/members/${encodeURIComponent(memberId)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const json = (await res.json()) as { ok?: boolean; error?: string };
+    return { ok: Boolean(res.ok && json.ok), error: json.error };
+  } catch {
+    return { ok: false, error: 'Gagal menghapus data Sahabat Roso.' };
   }
 }
 

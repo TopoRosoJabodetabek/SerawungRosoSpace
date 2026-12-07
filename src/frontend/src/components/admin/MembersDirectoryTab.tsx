@@ -1,23 +1,36 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 import {
   Clock,
+  Edit3,
   ExternalLink,
   Filter,
   LayoutGrid,
   List,
+  Plus,
   RotateCcw,
+  Save,
   Search,
+  Trash2,
+  X,
 } from 'lucide-react';
-import { MemberRecord, retranscribeMemberAudio } from '@/lib/api';
+import {
+  deleteAdminMember,
+  MemberRecord,
+  retranscribeMemberAudio,
+  saveAdminMember,
+} from '@/lib/api';
 import { MemberAudioPlayer } from './MemberAudioPlayer';
 
 interface MembersDirectoryTabProps {
   members: MemberRecord[];
   loading: boolean;
   token: string;
+  isSuperAdmin?: boolean;
   onMemberTranscriptUpdated?: (memberId: string, transcript: string) => void;
+  onMemberSaved?: (member: MemberRecord) => void;
+  onMemberDeleted?: (memberId: string) => void;
 }
 
 type ViewMode = 'card' | 'list';
@@ -41,7 +54,10 @@ export function MembersDirectoryTab({
   members,
   loading,
   token,
+  isSuperAdmin = false,
   onMemberTranscriptUpdated,
+  onMemberSaved,
+  onMemberDeleted,
 }: MembersDirectoryTabProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('card');
   const [searchQuery, setSearchQuery] = useState('');
@@ -53,6 +69,45 @@ export function MembersDirectoryTab({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [retranscribingId, setRetranscribingId] = useState<string | null>(null);
   const [retranscribeMsg, setRetranscribeMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [editingMember, setEditingMember] = useState<Partial<MemberRecord> | null>(null);
+  const [savingMember, setSavingMember] = useState(false);
+
+  async function handleSaveMember(e: FormEvent) {
+    e.preventDefault();
+    if (!token || !isSuperAdmin || !editingMember) return;
+    setSavingMember(true);
+    setRetranscribeMsg(null);
+    const res = await saveAdminMember(token, editingMember);
+    setSavingMember(false);
+    if (res.ok && res.data) {
+      onMemberSaved?.(res.data);
+      setRetranscribeMsg({
+        ok: true,
+        text: editingMember.id
+          ? `Data "${res.data.nama_lengkap}" berhasil diperbarui di Google Sheets!`
+          : `Sahabat Roso "${res.data.nama_lengkap}" berhasil ditambahkan ke Google Sheets!`,
+      });
+      setEditingMember(null);
+    } else {
+      setRetranscribeMsg({ ok: false, text: res.error || 'Gagal menyimpan data Sahabat Roso.' });
+    }
+  }
+
+  async function handleDeleteMember(member: MemberRecord) {
+    if (!token || !isSuperAdmin) return;
+    if (typeof window !== 'undefined' && !window.confirm(`Hapus Sahabat Roso "${member.nama_lengkap}" secara permanen?`)) {
+      return;
+    }
+    setRetranscribeMsg(null);
+    const res = await deleteAdminMember(token, member.id);
+    if (res.ok) {
+      onMemberDeleted?.(member.id);
+      if (editingMember?.id === member.id) setEditingMember(null);
+      setRetranscribeMsg({ ok: true, text: `Data "${member.nama_lengkap}" berhasil dihapus.` });
+    } else {
+      setRetranscribeMsg({ ok: false, text: res.error || 'Gagal menghapus data Sahabat Roso.' });
+    }
+  }
 
   async function handleRetranscribe(member: MemberRecord) {
     if (!token || !member.voice_audio_url) return;
@@ -212,6 +267,30 @@ export function MembersDirectoryTab({
               <span>List</span>
             </button>
           </div>
+
+          {isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() =>
+                setEditingMember({
+                  nama_lengkap: '',
+                  nama_panggilan: '',
+                  usia: '',
+                  asal_daerah: 'DKI Jakarta',
+                  no_whatsapp: '+62',
+                  email: '',
+                  kategori_kegiatan: 'Bisnis / Berwirausaha',
+                  nama_wadah: '',
+                  tujuan_goals: '',
+                  transkrip_audio: '',
+                })
+              }
+              className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tambah Sahabat Roso</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -326,6 +405,112 @@ export function MembersDirectoryTab({
         </div>
       )}
 
+      {/* Modal/Panel CRUD Superadmin */}
+      {isSuperAdmin && editingMember && (
+        <form
+          onSubmit={handleSaveMember}
+          className="ksi-soft-section border border-ksi-gold/40 p-5 space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="font-heading text-sm font-bold text-ksi-navy dark:text-ksi-gold">
+              {editingMember.id ? `Edit Sahabat Roso: ${editingMember.nama_lengkap}` : 'Tambah Sahabat Roso Baru'}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setEditingMember(null)}
+              className="rounded-lg p-1 text-ksi-slate hover:bg-slate-200/60 dark:hover:bg-white/10"
+              aria-label="Tutup form"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <input
+              type="text"
+              required
+              placeholder="Nama Lengkap *"
+              value={editingMember.nama_lengkap || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, nama_lengkap: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Nama Panggilan *"
+              value={editingMember.nama_panggilan || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, nama_panggilan: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Usia (Tahun)"
+              value={editingMember.usia || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, usia: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Asal Daerah"
+              value={editingMember.asal_daerah || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, asal_daerah: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Nomor WhatsApp"
+              value={editingMember.no_whatsapp || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, no_whatsapp: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="email"
+              placeholder="Email"
+              value={editingMember.email || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, email: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Kategori Kegiatan"
+              value={editingMember.kategori_kegiatan || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, kategori_kegiatan: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Nama Wadah / Usaha"
+              value={editingMember.nama_wadah || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, nama_wadah: e.target.value })}
+              className="ksi-input text-xs"
+            />
+            <input
+              type="text"
+              placeholder="Transkrip Audio"
+              value={editingMember.transkrip_audio || ''}
+              onChange={(e) => setEditingMember({ ...editingMember, transkrip_audio: e.target.value })}
+              className="ksi-input text-xs"
+            />
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditingMember(null)}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-ksi-charcoal hover:bg-slate-100 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/10"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={savingMember}
+              className="ksi-btn-ocean inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs"
+            >
+              <Save className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{savingMember ? 'Menyimpan...' : editingMember.id ? 'Simpan Perubahan' : 'Simpan Sahabat Roso'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Content: Loading / Empty / Card / List */}
       {loading ? (
         <p className="py-8 text-center text-sm text-ksi-slate dark:text-slate-300">
@@ -402,6 +587,26 @@ export function MembersDirectoryTab({
                     <span>Doodle Tujuan</span>
                   </a>
                 )}
+                {isSuperAdmin && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setEditingMember({ ...m })}
+                      className="inline-flex items-center gap-1 rounded-lg bg-ksi-softBlue px-2.5 py-1 font-semibold text-ksi-navy hover:bg-ksi-softBlue/80 dark:bg-white/10 dark:text-white"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMember(m)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Hapus</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ))}
@@ -463,6 +668,26 @@ export function MembersDirectoryTab({
                           >
                             Doodle 2
                           </a>
+                        )}
+                        {isSuperAdmin && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setEditingMember({ ...m })}
+                              className="inline-flex items-center gap-1 rounded bg-ksi-softBlue px-2 py-0.5 font-semibold text-ksi-navy dark:bg-white/10 dark:text-white"
+                            >
+                              <Edit3 className="h-3 w-3" aria-hidden="true" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMember(m)}
+                              className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 font-semibold text-rose-700 dark:bg-rose-500/15 dark:text-rose-200"
+                            >
+                              <Trash2 className="h-3 w-3" aria-hidden="true" />
+                              <span>Hapus</span>
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>

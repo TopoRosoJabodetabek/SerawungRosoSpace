@@ -10,6 +10,12 @@ import { ARTICLES_CACHE_KEY } from './articles';
 
 const admin = new Hono<{ Bindings: Env }>();
 
+function isSuperAdminRole(c: { get: (k: string) => unknown }): boolean {
+  const payload = c.get('jwtPayload') as { role?: string } | undefined;
+  const role = String(payload?.role || '').toLowerCase();
+  return role === 'super_admin' || role === 'superadmin';
+}
+
 admin.get('/members', async (c) => {
   const res = await gasGet(c.env, 'get_members');
   if (!res.ok) {
@@ -69,6 +75,43 @@ admin.post('/members/:id/retranscribe', async (c) => {
   }
 
   return c.json({ ok: true, data: { id, transkrip_audio: transcript } });
+});
+
+admin.post('/members', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: CRUD Sahabat Roso hanya untuk Superadmin.' }, 403);
+  }
+  const body = await c.req.json<Record<string, unknown>>();
+  const res = await gasPost(c.env, 'upsert_member', { member: body });
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal menyimpan data Sahabat Roso' }, 502);
+  }
+  return c.json({ ok: true, data: res.data });
+});
+
+admin.put('/members/:id', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: CRUD Sahabat Roso hanya untuk Superadmin.' }, 403);
+  }
+  const id = c.req.param('id');
+  const body = await c.req.json<Record<string, unknown>>();
+  const res = await gasPost(c.env, 'upsert_member', { member: { ...body, id } });
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal memperbarui data Sahabat Roso' }, 502);
+  }
+  return c.json({ ok: true, data: res.data });
+});
+
+admin.delete('/members/:id', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: CRUD Sahabat Roso hanya untuk Superadmin.' }, 403);
+  }
+  const id = c.req.param('id');
+  const res = await gasPost(c.env, 'delete_member', { id });
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal menghapus data Sahabat Roso' }, 502);
+  }
+  return c.json({ ok: true });
 });
 
 admin.get('/articles', async (c) => {

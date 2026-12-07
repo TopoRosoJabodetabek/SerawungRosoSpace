@@ -205,6 +205,55 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'Member tidak ditemukan' });
     }
 
+    if (action === 'upsert_member') {
+      var mem = body.member || {};
+      var nowMem = new Date().toISOString();
+      var isMemUpdate = Boolean(mem.id);
+      mem.id = mem.id || 'SRW-' + Date.now().toString(36).toUpperCase();
+      mem.created_at = mem.created_at || nowMem;
+      mem.status_verifikasi = mem.status_verifikasi || 'TERDATA';
+
+      var ssUm = getMasterSpreadsheet();
+      var shUm = ssUm.getSheetByName('Members');
+      var umRows = shUm.getDataRange().getValues();
+      var schemaMem = SHEET_SCHEMAS['Members'];
+      var updatedMem = false;
+
+      if (isMemUpdate) {
+        for (var umi = 1; umi < umRows.length; umi++) {
+          if (String(umRows[umi][0]) === String(mem.id)) {
+            var newMemRow = schemaMem.map(function (col, cIdx) {
+              return mem[col] !== undefined && mem[col] !== null ? mem[col] : umRows[umi][cIdx];
+            });
+            shUm.getRange(umi + 1, 1, 1, schemaMem.length).setValues([newMemRow]);
+            updatedMem = true;
+            break;
+          }
+        }
+      }
+
+      if (!updatedMem) {
+        appendRowBySchema('Members', mem);
+      }
+
+      return jsonResponse({ ok: true, data: mem });
+    }
+
+    if (action === 'delete_member') {
+      var delMemId = String(body.id || '');
+      if (!delMemId) return jsonResponse({ ok: false, error: 'ID member wajib diisi' });
+      var ssDm = getMasterSpreadsheet();
+      var shDm = ssDm.getSheetByName('Members');
+      var dmRows = shDm.getDataRange().getValues();
+      for (var dmi = 1; dmi < dmRows.length; dmi++) {
+        if (String(dmRows[dmi][0]) === delMemId) {
+          shDm.deleteRow(dmi + 1);
+          return jsonResponse({ ok: true });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'Sahabat Roso tidak ditemukan' });
+    }
+
     if (action === 'publish_article') {
       var art = body.article || {};
       var nowArt = new Date().toISOString();

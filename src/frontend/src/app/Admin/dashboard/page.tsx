@@ -53,6 +53,19 @@ import { MembersDirectoryTab } from '@/components/admin/MembersDirectoryTab';
 
 const TOKEN_KEY = 'serawung_admin_token';
 
+function parseJwtRole(token: string): string {
+  try {
+    const payloadPart = token.split('.')[1];
+    if (!payloadPart) return '';
+    const json = JSON.parse(atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      role?: string;
+    };
+    return String(json.role || '').toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
 async function fileToWebpBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -83,6 +96,7 @@ function isTrue(val: string | boolean | undefined): boolean {
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [token, setToken] = useState<string>('');
+  const [userRole, setUserRole] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'members' | 'cms' | 'roles' | 'rosofunding' | 'settings'>('members');
 
   // Data Sahabat Roso
@@ -134,6 +148,7 @@ export default function AdminDashboardPage() {
       return;
     }
     setToken(saved);
+    setUserRole(parseJwtRole(saved));
 
     fetchAdminMembers(saved).then((res) => {
       if (res.status === 401) {
@@ -526,12 +541,24 @@ export default function AdminDashboardPage() {
           members={members}
           loading={loadingMembers}
           token={token}
+          isSuperAdmin={userRole === 'super_admin' || userRole === 'superadmin'}
           onMemberTranscriptUpdated={(memberId, newTranscript) => {
             setMembers((prev) =>
               prev.map((item) =>
                 item.id === memberId ? { ...item, transkrip_audio: newTranscript } : item
               )
             );
+          }}
+          onMemberSaved={(savedMember) => {
+            setMembers((prev) => {
+              const exists = prev.some((m) => m.id === savedMember.id);
+              return exists
+                ? prev.map((m) => (m.id === savedMember.id ? { ...m, ...savedMember } : m))
+                : [savedMember, ...prev];
+            });
+          }}
+          onMemberDeleted={(memberId) => {
+            setMembers((prev) => prev.filter((m) => m.id !== memberId));
           }}
         />
       )}
