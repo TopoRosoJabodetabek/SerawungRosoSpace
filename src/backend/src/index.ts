@@ -9,6 +9,7 @@ import registrationRoutes from './routes/registration';
 import adminRoutes from './routes/admin';
 import rosofundingRoutes from './routes/rosofunding';
 import mediaRoutes from './routes/media';
+import { gasGet } from './services/gasClient';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -38,6 +39,35 @@ app.get('/', (c) => {
     service: 'Serawung Roso Space API',
     version: '0.1.0',
   });
+});
+
+app.get('/api/config/public', async (c) => {
+  const cacheKey = 'cache:admin_config:public';
+  const cached = await c.env.SERAWUNG_KV.get<{ admin_whatsapp: string }>(cacheKey, 'json');
+  if (cached?.admin_whatsapp) {
+    return c.json({ ok: true, data: cached });
+  }
+
+  let adminWhatsapp = '6285772653454';
+  try {
+    const cfgRes = await gasGet<Array<{ config_key: string; config_value: string }>>(
+      c.env,
+      'get_config'
+    );
+    if (cfgRes.ok && Array.isArray(cfgRes.data)) {
+      const found = cfgRes.data.find((item) => item.config_key === 'admin_whatsapp');
+      const raw = String(found?.config_value || '').replace(/\D/g, '');
+      if (raw) {
+        adminWhatsapp = raw.startsWith('0') ? `62${raw.slice(1)}` : raw;
+      }
+    }
+  } catch {
+    // Fallback ke default jika GAS belum merespons
+  }
+
+  const data = { admin_whatsapp: adminWhatsapp };
+  await c.env.SERAWUNG_KV.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
+  return c.json({ ok: true, data });
 });
 
 // Proteksi seluruh route admin dengan Login Guard JWT

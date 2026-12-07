@@ -15,9 +15,12 @@ import {
   ImagePlus,
   KeyRound,
   LogOut,
+  Phone,
   Plus,
+  Save,
   Search,
   Send,
+  Settings,
   Shield,
   Sparkles,
   Trash2,
@@ -25,12 +28,14 @@ import {
   Volume2,
 } from 'lucide-react';
 import {
+  AdminConfigItem,
   AdminUserItem,
   ArticleItem,
   deleteAdminArticle,
   deleteAdminUser,
   FALLBACK_ARTICLES,
   fetchAdminArticles,
+  fetchAdminConfig,
   fetchAdminMembers,
   fetchRolesData,
   fetchRosofundingSummary,
@@ -42,6 +47,7 @@ import {
   saveRolePolicy,
   seedDummyArticles,
   toggleArticleStatus,
+  upsertAdminConfig,
 } from '@/lib/api';
 import { MembersDirectoryTab } from '@/components/admin/MembersDirectoryTab';
 
@@ -77,7 +83,7 @@ function isTrue(val: string | boolean | undefined): boolean {
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [token, setToken] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'members' | 'cms' | 'roles' | 'rosofunding'>('members');
+  const [activeTab, setActiveTab] = useState<'members' | 'cms' | 'roles' | 'rosofunding' | 'settings'>('members');
 
   // Data Sahabat Roso
   const [members, setMembers] = useState<MemberRecord[]>([]);
@@ -112,6 +118,13 @@ export default function AdminDashboardPage() {
 
   // Monitor Rosofunding
   const [rosoSummary, setRosoSummary] = useState<RosofundingSummary | null>(null);
+
+  // Pengaturan Global (GSheet Admin_Config)
+  const [adminWaInput, setAdminWaInput] = useState('6285772653454');
+  const [geminiKeyInput, setGeminiKeyInput] = useState('');
+  const [loadingConfig, setLoadingConfig] = useState(false);
+  const [savingConfig, setSavingConfig] = useState(false);
+  const [configMsg, setConfigMsg] = useState('');
 
   useEffect(() => {
     const saved = localStorage.getItem(TOKEN_KEY);
@@ -160,11 +173,22 @@ export default function AdminDashboardPage() {
     }
   }
 
-  function switchTab(tab: 'members' | 'cms' | 'roles' | 'rosofunding') {
+  async function loadConfig(tk: string) {
+    setLoadingConfig(true);
+    const items: AdminConfigItem[] = await fetchAdminConfig(tk);
+    const waItem = items.find((i) => i.config_key === 'admin_whatsapp');
+    const geminiItem = items.find((i) => i.config_key === 'GEMINI_API_KEY');
+    if (waItem?.config_value) setAdminWaInput(String(waItem.config_value));
+    if (geminiItem?.config_value !== undefined) setGeminiKeyInput(String(geminiItem.config_value));
+    setLoadingConfig(false);
+  }
+
+  function switchTab(tab: 'members' | 'cms' | 'roles' | 'rosofunding' | 'settings') {
     setActiveTab(tab);
     if (tab === 'cms' && token) loadArticles(token);
     if (tab === 'roles' && token) loadRoles(token);
     if (tab === 'rosofunding' && token) loadRosofunding(token);
+    if (tab === 'settings' && token) loadConfig(token);
   }
 
   function handleLogout() {
@@ -460,6 +484,19 @@ export default function AdminDashboardPage() {
         >
           <HeartHandshake className="h-4 w-4" aria-hidden="true" />
           <span>Monitor Rosofunding</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => switchTab('settings')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+            activeTab === 'settings'
+              ? 'ksi-btn-ocean dark:bg-ksi-gold-grad dark:text-ksi-deep'
+              : 'ksi-card text-ksi-charcoal hover:bg-ksi-softBlue dark:text-slate-200'
+          }`}
+        >
+          <Settings className="h-4 w-4" aria-hidden="true" />
+          <span>Pengaturan</span>
         </button>
       </div>
 
@@ -1123,6 +1160,128 @@ export default function AdminDashboardPage() {
                   </table>
                 </div>
               )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* TAB 5: Pengaturan Global (GSheet Admin_Config) */}
+      {activeTab === 'settings' && (
+        <section className="ksi-card p-6 space-y-6">
+          <div>
+            <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
+              Pengaturan Variabel Google Sheets (Admin_Config)
+            </h2>
+            <p className="text-xs text-ksi-slate dark:text-slate-300">
+              Seluruh variabel ini disimpan langsung ke tab <code>Admin_Config</code> di Google Sheets tanpa hardcode di kode aplikasi.
+            </p>
+          </div>
+
+          {configMsg && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-300">
+              {configMsg}
+            </div>
+          )}
+
+          {loadingConfig ? (
+            <p className="text-sm text-ksi-slate dark:text-slate-300">Memuat variabel dari Google Sheets...</p>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2">
+              <div className="ksi-soft-section p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <h3 className="font-heading text-sm font-bold text-ksi-navy dark:text-white">
+                    Nomor WhatsApp Admin Serawung Roso
+                  </h3>
+                </div>
+                <p className="text-xs text-ksi-slate dark:text-slate-300">
+                  Digunakan oleh tombol <strong>Hubungi Admin Serawung Roso</strong>. Masukkan format internasional (misal: <code>6285772653454</code>).
+                </p>
+                <input
+                  type="text"
+                  value={adminWaInput}
+                  onChange={(e) => setAdminWaInput(e.target.value)}
+                  placeholder="6285772653454"
+                  className="ksi-input"
+                />
+                <p className="text-[11px] text-ksi-slate dark:text-slate-400">
+                  Preview link: <code>https://wa.me/{adminWaInput.replace(/\D/g, '') || '6285772653454'}</code>
+                </p>
+                <button
+                  type="button"
+                  disabled={savingConfig}
+                  onClick={async () => {
+                    const cleanDigits = adminWaInput.replace(/\D/g, '');
+                    const normalized = cleanDigits.startsWith('0')
+                      ? `62${cleanDigits.slice(1)}`
+                      : cleanDigits;
+                    if (!normalized) {
+                      setConfigMsg('Nomor WhatsApp Admin tidak boleh kosong.');
+                      return;
+                    }
+                    setSavingConfig(true);
+                    setConfigMsg('');
+                    const res = await upsertAdminConfig(token, {
+                      config_key: 'admin_whatsapp',
+                      config_value: normalized,
+                      description: 'Nomor WhatsApp Admin Serawung Roso untuk tombol Hubungi Admin',
+                    });
+                    setSavingConfig(false);
+                    if (res.ok) {
+                      setAdminWaInput(normalized);
+                      setConfigMsg('Nomor WhatsApp Admin berhasil disimpan ke Google Sheets!');
+                    } else {
+                      setConfigMsg(res.error || 'Gagal menyimpan nomor WhatsApp Admin.');
+                    }
+                  }}
+                  className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs"
+                >
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  <span>{savingConfig ? 'Menyimpan...' : 'Simpan Nomor Admin'}</span>
+                </button>
+              </div>
+
+              <div className="ksi-soft-section p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="h-4 w-4 text-ksi-goldDeep dark:text-ksi-gold" aria-hidden="true" />
+                  <h3 className="font-heading text-sm font-bold text-ksi-navy dark:text-white">
+                    API Key Gemini (Transkripsi Audio)
+                  </h3>
+                </div>
+                <p className="text-xs text-ksi-slate dark:text-slate-300">
+                  Kunci API Gemini yang tersimpan di tab <code>Admin_Config</code> untuk transkripsi rekaman suara Sahabat Roso.
+                </p>
+                <input
+                  type="password"
+                  value={geminiKeyInput}
+                  onChange={(e) => setGeminiKeyInput(e.target.value)}
+                  placeholder="AIza... / AQ..."
+                  className="ksi-input"
+                />
+                <button
+                  type="button"
+                  disabled={savingConfig}
+                  onClick={async () => {
+                    setSavingConfig(true);
+                    setConfigMsg('');
+                    const res = await upsertAdminConfig(token, {
+                      config_key: 'GEMINI_API_KEY',
+                      config_value: geminiKeyInput.trim(),
+                      description: 'API Key Gemini untuk transkripsi audio Bahasa Indonesia (isi di GSheet)',
+                    });
+                    setSavingConfig(false);
+                    setConfigMsg(
+                      res.ok
+                        ? 'GEMINI_API_KEY berhasil diperbarui di Google Sheets!'
+                        : res.error || 'Gagal menyimpan GEMINI_API_KEY.'
+                    );
+                  }}
+                  className="ksi-btn-gold inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs"
+                >
+                  <Save className="h-4 w-4" aria-hidden="true" />
+                  <span>{savingConfig ? 'Menyimpan...' : 'Simpan API Key'}</span>
+                </button>
+              </div>
             </div>
           )}
         </section>

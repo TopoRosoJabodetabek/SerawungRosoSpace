@@ -358,6 +358,56 @@ export async function seedDummyArticles(token: string): Promise<{
   }
 }
 
+export interface AdminConfigItem {
+  config_key: string;
+  config_value: string;
+  description?: string;
+  updated_at?: string;
+}
+
+export async function fetchPublicConfig(): Promise<{ admin_whatsapp: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/config/public`, { cache: 'no-store' });
+    if (!res.ok) return { admin_whatsapp: '6285772653454' };
+    const json = (await res.json()) as { ok?: boolean; data?: { admin_whatsapp?: string } };
+    return {
+      admin_whatsapp: json.data?.admin_whatsapp || '6285772653454',
+    };
+  } catch {
+    return { admin_whatsapp: '6285772653454' };
+  }
+}
+
+export async function fetchAdminConfig(token: string): Promise<AdminConfigItem[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/config`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { ok?: boolean; data?: AdminConfigItem[] };
+    return Array.isArray(json.data) ? json.data : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function upsertAdminConfig(
+  token: string,
+  payload: { config_key: string; config_value: string; description?: string }
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+    return (await res.json()) as { ok: boolean; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal menyimpan konfigurasi ke Google Sheets.' };
+  }
+}
+
 export async function recordArticleView(slug: string): Promise<void> {
   try {
     await fetch(`${API_BASE}/api/articles/${encodeURIComponent(slug)}/view`, {

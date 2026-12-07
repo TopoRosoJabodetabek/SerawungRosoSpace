@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
+import { HubungiAdminButton } from '@/components/ui/HubungiAdminButton';
 
 export function Footer() {
   return (
@@ -65,6 +66,9 @@ export function Footer() {
             <Mail className="h-4 w-4 text-ksi-gold" aria-hidden="true" />
             <span>Terhubung dengan Google Workspace Toporoso</span>
           </p>
+          <div className="mt-4">
+            <HubungiAdminButton variant="inline" className="w-full sm:w-auto text-xs px-4 py-2.5" />
+          </div>
           <p className="mt-4 text-xs text-ksi-softBlue/70">
             &copy; {new Date().getFullYear()} Komunitas Serawung Indonesia (KSI) • Toporoso.
           </p>

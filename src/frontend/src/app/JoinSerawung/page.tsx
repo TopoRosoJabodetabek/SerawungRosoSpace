@@ -29,6 +29,7 @@ import { InterestTagger } from '@/components/join/InterestTagger';
 import { DoodleCanvas } from '@/components/join/DoodleCanvas';
 import { VoiceRecorderWaveform } from '@/components/join/VoiceRecorderWaveform';
 import { API_BASE } from '@/lib/api';
+import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
 import {
   generatePersonaCardPngBase64,
   PersonaCard,
@@ -108,9 +109,15 @@ const INITIAL_DATA: JourneyFormData = {
 
 const TOTAL_STEPS = 12;
 
+function buildNormalizedWhatsapp(dial: string, rawLocal: string): string {
+  const digits = rawLocal.replace(/\D/g, '').replace(/^0+/, '');
+  return digits ? `${dial}${digits}` : '';
+}
+
 export default function JoinSerawungPage() {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<JourneyFormData>(INITIAL_DATA);
+  const [countryDial, setCountryDial] = useState('+62');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedId, setSubmittedId] = useState<string | null>(null);
@@ -137,9 +144,7 @@ export default function JoinSerawungPage() {
     setSubmitError('');
 
     try {
-      const normalizedWa = form.no_whatsapp.startsWith('+62')
-        ? form.no_whatsapp
-        : `+62${form.no_whatsapp.replace(/^0+/, '')}`;
+      const normalizedWa = buildNormalizedWhatsapp(countryDial, form.no_whatsapp);
       const tempId = `SRW-${Date.now().toString(36).toUpperCase()}`;
       const kartuPngBase64 = generatePersonaCardPngBase64({
         memberId: tempId,
@@ -193,9 +198,7 @@ export default function JoinSerawungPage() {
   const progressPct = Math.round(((step + 1) / TOTAL_STEPS) * 100);
 
   if (submittedId) {
-    const normalizedWa = form.no_whatsapp.startsWith('+62')
-      ? form.no_whatsapp
-      : `+62${form.no_whatsapp.replace(/^0+/, '')}`;
+    const normalizedWa = buildNormalizedWhatsapp(countryDial, form.no_whatsapp);
 
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 space-y-6">
@@ -389,18 +392,13 @@ export default function JoinSerawungPage() {
                 Nomor WhatsApp &amp; Alamat Email aktifmu?
               </h2>
               <div className="space-y-4">
-                <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/15 dark:bg-ksi-deep/80">
-                  <span className="border-r border-slate-200 bg-ksi-softBlue px-4 py-3.5 text-base font-bold text-ksi-navy dark:border-white/15 dark:bg-white/10 dark:text-ksi-gold">
-                    +62
-                  </span>
-                  <input
-                    type="tel"
-                    value={form.no_whatsapp}
-                    onChange={(e) => updateField('no_whatsapp', e.target.value)}
-                    placeholder="812-3456-7890"
-                    className="w-full bg-transparent px-4 py-3.5 text-base text-ksi-charcoal placeholder:text-ksi-slate/70 focus:outline-none dark:text-white"
-                  />
-                </div>
+                <PhoneInputWithCountry
+                  countryDial={countryDial}
+                  onCountryDialChange={setCountryDial}
+                  value={form.no_whatsapp}
+                  onChange={(val) => updateField('no_whatsapp', val)}
+                  placeholder="812-4567-890"
+                />
 
                 <div className="relative">
                   <Mail
