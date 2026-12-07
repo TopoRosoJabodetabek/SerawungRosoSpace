@@ -90,14 +90,54 @@ export function PersonaCard(props: PersonaCardProps) {
     link.click();
   }
 
-  function handleShareWhatsApp() {
+  async function handleShareWhatsApp() {
     const text =
       `Salam Roso! Saya baru saja bergabung di *Komunitas Serawung Indonesia (KSI) / Toporoso* ✨\n\n` +
       `👤 Nama: ${props.namaLengkap} (${props.namaPanggilan})\n` +
       `📍 Asal Daerah: ${props.asalDaerah || '-'}\n` +
       `💼 Aktivitas / Inquiry: ${props.kategoriKegiatan}${props.namaWadah ? ` — ${props.namaWadah}` : ''}\n` +
       `🆔 ID Anggota: ${props.memberId}\n\n` +
-      `Connect. Grow. Belong. Yuk gabung juga di /JoinSerawung!`;
+      `Connect. Grow. Belong. Yuk gabung juga di https://s-roso-space.pages.dev/JoinSerawung`;
+
+    try {
+      const dataUrl = generatePersonaCardPngBase64(props);
+      if (dataUrl) {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File(
+          [blob],
+          `Kartu_Sahabat_Roso_${props.namaPanggilan || props.memberId}.png`,
+          { type: 'image/png' }
+        );
+
+        // Mobile / Browser yang mendukung Web Share Files: langsung kirim PNG + teks ke WhatsApp
+        if (
+          typeof navigator !== 'undefined' &&
+          navigator.canShare &&
+          navigator.canShare({ files: [file] })
+        ) {
+          await navigator.share({
+            title: 'Kartu Anggota KSI • Sahabat Roso',
+            text,
+            files: [file],
+          });
+          return;
+        }
+
+        // Fallback Desktop: salin Blob PNG ke Clipboard (siap Ctrl+V di WA Web) + unduh PNG
+        if (typeof navigator !== 'undefined' && navigator.clipboard && 'ClipboardItem' in window) {
+          await navigator.clipboard
+            .write([new ClipboardItem({ 'image/png': blob })])
+            .catch(() => {});
+        }
+        const link = document.createElement('a');
+        link.download = `Kartu_Sahabat_Roso_${props.namaPanggilan || props.memberId}.png`;
+        link.href = dataUrl;
+        link.click();
+      }
+    } catch {
+      // Abaikan jika user membatalkan share dialog
+    }
 
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   }
