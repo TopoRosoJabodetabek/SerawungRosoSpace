@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { ArrowUpRight, Coins, HandHeart, HeartHandshake, ShieldCheck, Sparkles } from 'lucide-react';
 
 const ROSOFUNDING_URL =
-  process.env.NEXT_PUBLIC_ROSOFUNDING_URL || 'https://rosofunding.serawungrosospace.dev';
+  process.env.NEXT_PUBLIC_ROSOFUNDING_URL ||
+  'https://rosofunding.toporoso-jabodetabek-hq.workers.dev/';
 
 export default function RosofundingPage() {
   return (

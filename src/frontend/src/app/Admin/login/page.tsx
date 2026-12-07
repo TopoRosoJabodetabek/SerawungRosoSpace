@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion, MotionConfig } from 'framer-motion';
 import { Lock, LogIn, ShieldCheck, User } from 'lucide-react';
 import { adminLogin } from '@/lib/api';
 
@@ -38,90 +39,112 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
-      <div className="ksi-card w-full overflow-hidden">
-        <div className="bg-ksi-navy px-8 py-6 text-center text-white">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-ksi-gold text-ksi-deep">
-            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-3 font-heading text-xl font-bold">Portal Admin KSI</h1>
-          <p className="mt-1 text-xs text-slate-300">
-            Komunitas Serawung Indonesia • Connect. Grow. Belong.
-          </p>
-        </div>
-
-        <div className="p-8">
-          {error && (
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto flex min-h-[78vh] max-w-md items-center px-4 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
+          className="ksi-card w-full overflow-hidden text-center"
+        >
+          {/* Header Gradasi Ocean + Floating Glow + Interactive Icon */}
+          <div className="relative overflow-hidden bg-ksi-ocean px-8 py-8 text-center text-white">
             <div
-              role="alert"
-              className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-ksi-gold/25 blur-2xl"
+            />
+            <motion.div
+              whileHover={{ scale: 1.12, rotate: [0, -6, 6, 0] }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+              className="relative mx-auto flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl bg-ksi-gold-grad text-ksi-deep shadow-lg shadow-ksi-gold/30"
             >
-              {error}
-            </div>
-          )}
+              <ShieldCheck className="h-7 w-7" aria-hidden="true" />
+            </motion.div>
+            <h1 className="relative mt-4 font-heading text-2xl font-extrabold tracking-tight">
+              Portal Admin KSI
+            </h1>
+            <p className="relative mt-1 text-xs text-ksi-softBlue/90">
+              Komunitas Serawung Indonesia • Connect. Grow. Belong.
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label
-                htmlFor="admin-username"
-                className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300"
+          {/* Form Rata Tengah */}
+          <div className="bg-ksi-ambient/70 p-8 dark:bg-transparent">
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-center text-sm text-rose-700 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
               >
-                Username Admin
-              </label>
-              <div className="relative">
-                <User
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-slate"
-                  aria-hidden="true"
-                />
-                <input
-                  id="admin-username"
-                  type="text"
-                  required
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Masukkan username"
-                  className="ksi-input pl-10"
-                />
+                {error}
               </div>
-            </div>
+            )}
 
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300"
+            <form onSubmit={handleSubmit} className="space-y-4 text-center">
+              <div>
+                <label
+                  htmlFor="admin-username"
+                  className="mb-1.5 block text-center text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-slate-300"
+                >
+                  Username Admin
+                </label>
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-royal dark:text-ksi-gold"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="admin-username"
+                    type="text"
+                    required
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Masukkan username"
+                    className="ksi-input pl-10 pr-10 text-center font-medium"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="mb-1.5 block text-center text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-slate-300"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-royal dark:text-ksi-gold"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="admin-password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="ksi-input pl-10 pr-10 text-center font-medium"
+                  />
+                </div>
+              </div>
+
+              <motion.button
+                type="submit"
+                disabled={loading}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="ksi-btn-ocean mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold disabled:opacity-60 dark:bg-ksi-gold-grad dark:text-ksi-deep"
               >
-                Password
-              </label>
-              <div className="relative">
-                <Lock
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-slate"
-                  aria-hidden="true"
-                />
-                <input
-                  id="admin-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="ksi-input pl-10"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-ksi-navy py-3 text-sm font-bold text-white transition-opacity hover:opacity-95 disabled:opacity-60 dark:bg-ksi-gold dark:text-ksi-deep"
-            >
-              <LogIn className="h-4 w-4" aria-hidden="true" />
-              <span>{loading ? 'Memverifikasi...' : 'Masuk Dashboard'}</span>
-            </button>
-          </form>
-        </div>
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <span>{loading ? 'Memverifikasi...' : 'Masuk Dashboard'}</span>
+              </motion.button>
+            </form>
+          </div>
+        </motion.div>
       </div>
-    </div>
+    </MotionConfig>
   );
 }

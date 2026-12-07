@@ -114,6 +114,11 @@ function setupMasterDatabase() {
     usersSheet.getRange(2, 1, DEFAULT_ADMIN_USERS.length, 7).setValues(DEFAULT_ADMIN_USERS);
   }
 
+  var policiesSheet = ss.getSheetByName('Role_Policies');
+  if (policiesSheet && policiesSheet.getLastRow() <= 1) {
+    policiesSheet.getRange(2, 1, DEFAULT_ROLE_POLICIES.length, 6).setValues(DEFAULT_ROLE_POLICIES);
+  }
+
   var changelogSheet = ss.getSheetByName('Changelog');
   if (changelogSheet && changelogSheet.getLastRow() <= 1) {
     changelogSheet.getRange(2, 1, DEFAULT_CHANGELOG.length, 5).setValues(DEFAULT_CHANGELOG);

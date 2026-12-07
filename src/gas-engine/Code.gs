@@ -51,6 +51,56 @@ function doGet(e) {
       var stats = readSheetAsObjects('Visitor_Stats');
       return jsonResponse({ ok: true, data: stats });
     }
+    if (action === 'get_roles_data') {
+      var usersList = readSheetAsObjects('Admin_Users').map(function (u) {
+        return {
+          id: u.id,
+          username: u.username,
+          nama_lengkap: u.nama_lengkap,
+          role: u.role,
+          status: u.status,
+          created_at: u.created_at
+        };
+      });
+      var policiesList = readSheetAsObjects('Role_Policies');
+      return jsonResponse({ ok: true, data: { users: usersList, policies: policiesList } });
+    }
+    if (action === 'get_rosofunding_summary') {
+      var rfSheetId = getConfigProp('ROSOFUNDING_SHEET_ID');
+      if (!rfSheetId) {
+        return jsonResponse({
+          ok: true,
+          data: {
+            connected: false,
+            message: 'ROSOFUNDING_SHEET_ID belum diset di Script Properties GAS.',
+            totalSaldo: 0,
+            totalTransaksi: 0,
+            recentRows: []
+          }
+        });
+      }
+      var rfSs = SpreadsheetApp.openById(rfSheetId);
+      var firstSheet = rfSs.getSheets()[0];
+      var vals = firstSheet ? firstSheet.getDataRange().getValues() : [];
+      var headers = vals.length > 0 ? vals[0] : [];
+      var rows = [];
+      for (var r = 1; r < vals.length; r++) {
+        var obj = {};
+        for (var c = 0; c < headers.length; c++) {
+          obj[headers[c]] = vals[r][c];
+        }
+        rows.push(obj);
+      }
+      return jsonResponse({
+        ok: true,
+        data: {
+          connected: true,
+          sheetName: firstSheet ? firstSheet.getName() : '-',
+          totalTransaksi: rows.length,
+          recentRows: rows.slice(-20).reverse()
+        }
+      });
+    }
 
     return jsonResponse({ ok: false, error: 'Unknown GET action: ' + action });
   } catch (err) {
@@ -225,6 +275,96 @@ function doPost(e) {
         }
       }
       return jsonResponse({ ok: false, error: 'Username atau password tidak cocok' });
+    }
+
+    if (action === 'upsert_user') {
+      var userIn = body.user || {};
+      var ssUser = getMasterSpreadsheet();
+      var shUser = ssUser.getSheetByName('Admin_Users');
+      var uRows = shUser.getDataRange().getValues();
+      var nowU = new Date().toISOString().slice(0, 10);
+      var targetId = userIn.id || ('USR-' + Date.now().toString(36).toUpperCase());
+      var updatedU = false;
+
+      for (var ui = 1; ui < uRows.length; ui++) {
+        if (String(uRows[ui][0]) === String(targetId) || String(uRows[ui][1]) === String(userIn.username)) {
+          var keepPass = userIn.password ? userIn.password : uRows[ui][2];
+          shUser.getRange(ui + 1, 1, 1, 7).setValues([[
+            uRows[ui][0],
+            userIn.username || uRows[ui][1],
+            keepPass,
+            userIn.nama_lengkap || uRows[ui][3],
+            userIn.role || uRows[ui][4],
+            userIn.status || uRows[ui][5],
+            uRows[ui][6] || nowU
+          ]]);
+          updatedU = true;
+          break;
+        }
+      }
+      if (!updatedU) {
+        shUser.appendRow([
+          targetId,
+          userIn.username,
+          userIn.password || 'toporoso2026',
+          userIn.nama_lengkap || userIn.username,
+          userIn.role || 'editor',
+          userIn.status || 'active',
+          nowU
+        ]);
+      }
+      return jsonResponse({ ok: true, data: { id: targetId } });
+    }
+
+    if (action === 'delete_user') {
+      var delId = String(body.id || '');
+      var ssDel = getMasterSpreadsheet();
+      var shDel = ssDel.getSheetByName('Admin_Users');
+      var dRows = shDel.getDataRange().getValues();
+      for (var di = 1; di < dRows.length; di++) {
+        if (String(dRows[di][0]) === delId) {
+          shDel.deleteRow(di + 1);
+          return jsonResponse({ ok: true });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'User tidak ditemukan' });
+    }
+
+    if (action === 'upsert_policy') {
+      var pol = body.policy || {};
+      var ssPol = getMasterSpreadsheet();
+      var shPol = ssPol.getSheetByName('Role_Policies');
+      var pRows = shPol.getDataRange().getValues();
+      var nowP = new Date().toISOString().slice(0, 10);
+      var roleName = String(pol.role || '').trim().toLowerCase();
+      if (!roleName) return jsonResponse({ ok: false, error: 'Nama role wajib diisi' });
+
+      var foundP = false;
+      for (var pi = 1; pi < pRows.length; pi++) {
+        if (String(pRows[pi][0]).toLowerCase() === roleName) {
+          shPol.getRange(pi + 1, 1, 1, 6).setValues([[
+            roleName,
+            String(Boolean(pol.can_view_members)),
+            String(Boolean(pol.can_publish_articles)),
+            String(Boolean(pol.can_manage_roles)),
+            String(Boolean(pol.can_view_rosofunding)),
+            nowP
+          ]]);
+          foundP = true;
+          break;
+        }
+      }
+      if (!foundP) {
+        shPol.appendRow([
+          roleName,
+          String(Boolean(pol.can_view_members)),
+          String(Boolean(pol.can_publish_articles)),
+          String(Boolean(pol.can_manage_roles)),
+          String(Boolean(pol.can_view_rosofunding)),
+          nowP
+        ]);
+      }
+      return jsonResponse({ ok: true });
     }
 
     return jsonResponse({ ok: false, error: 'Unknown POST action: ' + action });

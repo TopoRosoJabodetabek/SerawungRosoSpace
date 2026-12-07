@@ -6,14 +6,31 @@ import {
   ExternalLink,
   FilePlus2,
   FileText,
+  HeartHandshake,
   ImagePlus,
+  KeyRound,
   LogOut,
+  Plus,
   Search,
   Send,
+  Shield,
+  Trash2,
   Users,
   Volume2,
 } from 'lucide-react';
-import { fetchAdminMembers, MemberRecord, publishAdminArticle } from '@/lib/api';
+import {
+  AdminUserItem,
+  deleteAdminUser,
+  fetchAdminMembers,
+  fetchRolesData,
+  fetchRosofundingSummary,
+  MemberRecord,
+  publishAdminArticle,
+  RolePolicyItem,
+  RosofundingSummary,
+  saveAdminUser,
+  saveRolePolicy,
+} from '@/lib/api';
 
 const TOKEN_KEY = 'serawung_admin_token';
 
@@ -40,15 +57,21 @@ async function fileToWebpBase64(file: File): Promise<string> {
   });
 }
 
+function isTrue(val: string | boolean | undefined): boolean {
+  return val === true || String(val).toLowerCase() === 'true';
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
   const [token, setToken] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'members' | 'cms'>('members');
+  const [activeTab, setActiveTab] = useState<'members' | 'cms' | 'roles' | 'rosofunding'>('members');
 
+  // Data Sahabat Roso
   const [members, setMembers] = useState<MemberRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loadingMembers, setLoadingMembers] = useState(true);
 
+  // CMS Artikel
   const [judul, setJudul] = useState('');
   const [penulis, setPenulis] = useState('Admin Toporoso');
   const [ringkasan, setRingkasan] = useState('');
@@ -58,6 +81,16 @@ export default function AdminDashboardPage() {
   const [fotosB64, setFotosB64] = useState<[string, string, string]>(['', '', '']);
   const [publishing, setPublishing] = useState(false);
   const [publishResult, setPublishResult] = useState<{ ok: boolean; msg: string; gdocsUrl?: string } | null>(null);
+
+  // Role & Policy Manager
+  const [users, setUsers] = useState<AdminUserItem[]>([]);
+  const [policies, setPolicies] = useState<RolePolicyItem[]>([]);
+  const [newUser, setNewUser] = useState({ username: '', password: '', nama_lengkap: '', role: 'editor', status: 'active' });
+  const [newRoleName, setNewRoleName] = useState('');
+  const [roleMsg, setRoleMsg] = useState('');
+
+  // Monitor Rosofunding
+  const [rosoSummary, setRosoSummary] = useState<RosofundingSummary | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem(TOKEN_KEY);
@@ -79,6 +112,27 @@ export default function AdminDashboardPage() {
       setLoadingMembers(false);
     });
   }, [router]);
+
+  async function loadRoles(tk: string) {
+    const res = await fetchRolesData(tk);
+    if (res.ok && res.data) {
+      setUsers(res.data.users || []);
+      setPolicies(res.data.policies || []);
+    }
+  }
+
+  async function loadRosofunding(tk: string) {
+    const res = await fetchRosofundingSummary(tk);
+    if (res.ok && res.data) {
+      setRosoSummary(res.data);
+    }
+  }
+
+  function switchTab(tab: 'members' | 'cms' | 'roles' | 'rosofunding') {
+    setActiveTab(tab);
+    if (tab === 'roles' && token) loadRoles(token);
+    if (tab === 'rosofunding' && token) loadRosofunding(token);
+  }
 
   function handleLogout() {
     localStorage.removeItem(TOKEN_KEY);
@@ -153,6 +207,50 @@ export default function AdminDashboardPage() {
     }
   }
 
+  async function handleAddUser(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    setRoleMsg('Menyimpan user...');
+    const res = await saveAdminUser(token, newUser);
+    if (res.ok) {
+      setNewUser({ username: '', password: '', nama_lengkap: '', role: 'editor', status: 'active' });
+      setRoleMsg('User berhasil disimpan ke Google Sheets.');
+      loadRoles(token);
+    } else {
+      setRoleMsg(res.error || 'Gagal menyimpan user.');
+    }
+  }
+
+  async function handleDeleteUser(id: string) {
+    if (!token) return;
+    const res = await deleteAdminUser(token, id);
+    if (res.ok) loadRoles(token);
+  }
+
+  async function handleTogglePolicy(pol: RolePolicyItem, field: keyof RolePolicyItem) {
+    if (!token) return;
+    const updated: RolePolicyItem = {
+      ...pol,
+      [field]: !isTrue(pol[field] as string | boolean),
+    };
+    await saveRolePolicy(token, updated);
+    loadRoles(token);
+  }
+
+  async function handleAddRole(e: FormEvent) {
+    e.preventDefault();
+    if (!token || !newRoleName.trim()) return;
+    await saveRolePolicy(token, {
+      role: newRoleName.trim().toLowerCase(),
+      can_view_members: true,
+      can_publish_articles: false,
+      can_manage_roles: false,
+      can_view_rosofunding: false,
+    });
+    setNewRoleName('');
+    loadRoles(token);
+  }
+
   const filteredMembers = members.filter((m) => {
     const q = searchQuery.toLowerCase();
     return (
@@ -171,7 +269,7 @@ export default function AdminDashboardPage() {
             Dashboard Admin KSI
           </h1>
           <p className="mt-1 text-sm text-ksi-slate dark:text-slate-300">
-            Kelola pendaftaran Sahabat Roso dan publikasi konten artikel + Google Docs.
+            Kelola Sahabat Roso, CMS Artikel + Google Docs, Role &amp; Policy, serta Monitor Rosofunding.
           </p>
         </div>
 
@@ -185,34 +283,62 @@ export default function AdminDashboardPage() {
         </button>
       </div>
 
-      <div className="mb-6 flex flex-wrap gap-3">
+      {/* Tab Switcher */}
+      <div className="mb-6 flex flex-wrap gap-2.5">
         <button
           type="button"
-          onClick={() => setActiveTab('members')}
-          className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors ${
+          onClick={() => switchTab('members')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
             activeTab === 'members'
-              ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+              ? 'ksi-btn-ocean dark:bg-ksi-gold-grad dark:text-ksi-deep'
               : 'ksi-card text-ksi-charcoal hover:bg-ksi-softBlue dark:text-slate-200'
           }`}
         >
           <Users className="h-4 w-4" aria-hidden="true" />
-          <span>Pendaftaran Sahabat Roso ({members.length})</span>
+          <span>Sahabat Roso ({members.length})</span>
         </button>
 
         <button
           type="button"
-          onClick={() => setActiveTab('cms')}
-          className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors ${
+          onClick={() => switchTab('cms')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
             activeTab === 'cms'
-              ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+              ? 'ksi-btn-ocean dark:bg-ksi-gold-grad dark:text-ksi-deep'
               : 'ksi-card text-ksi-charcoal hover:bg-ksi-softBlue dark:text-slate-200'
           }`}
         >
           <FilePlus2 className="h-4 w-4" aria-hidden="true" />
-          <span>CMS Content (Artikel &amp; GDocs)</span>
+          <span>CMS Artikel &amp; GDocs</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => switchTab('roles')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+            activeTab === 'roles'
+              ? 'ksi-btn-ocean dark:bg-ksi-gold-grad dark:text-ksi-deep'
+              : 'ksi-card text-ksi-charcoal hover:bg-ksi-softBlue dark:text-slate-200'
+          }`}
+        >
+          <Shield className="h-4 w-4" aria-hidden="true" />
+          <span>Role &amp; Policy Manager</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => switchTab('rosofunding')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+            activeTab === 'rosofunding'
+              ? 'ksi-btn-gold'
+              : 'ksi-card text-ksi-charcoal hover:bg-ksi-softGold/40 dark:text-slate-200'
+          }`}
+        >
+          <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+          <span>Monitor Rosofunding</span>
         </button>
       </div>
 
+      {/* TAB 1: Sahabat Roso */}
       {activeTab === 'members' && (
         <section className="ksi-card p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -245,10 +371,7 @@ export default function AdminDashboardPage() {
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
               {filteredMembers.map((m) => (
-                <div
-                  key={m.id}
-                  className="ksi-soft-section p-4 space-y-2"
-                >
+                <div key={m.id} className="ksi-soft-section p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h3 className="font-bold text-ksi-navy dark:text-white">
@@ -317,6 +440,7 @@ export default function AdminDashboardPage() {
         </section>
       )}
 
+      {/* TAB 2: CMS Content */}
       {activeTab === 'cms' && (
         <section className="ksi-card p-6">
           <div className="mb-5 flex items-center gap-2">
@@ -459,12 +583,257 @@ export default function AdminDashboardPage() {
             <button
               type="submit"
               disabled={publishing}
-              className="inline-flex items-center gap-2 rounded-xl bg-ksi-navy px-6 py-3 text-sm font-bold text-white transition-opacity hover:opacity-95 disabled:opacity-60 dark:bg-ksi-gold dark:text-ksi-deep"
+              className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold disabled:opacity-60 dark:bg-ksi-gold-grad dark:text-ksi-deep"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{publishing ? 'Mempublikasikan & Membuat GDocs...' : 'Publish Artikel Sekarang'}</span>
             </button>
           </form>
+        </section>
+      )}
+
+      {/* TAB 3: Role & Policy Manager */}
+      {activeTab === 'roles' && (
+        <div className="space-y-6">
+          {roleMsg && (
+            <div className="rounded-xl border border-ksi-gold/40 bg-ksi-ivory px-4 py-3 text-sm font-medium text-ksi-navy dark:bg-ksi-navy/70 dark:text-ksi-gold">
+              {roleMsg}
+            </div>
+          )}
+
+          {/* Add User */}
+          <section className="ksi-card p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+              <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
+                Add / Update User Admin
+              </h2>
+            </div>
+
+            <form onSubmit={handleAddUser} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <input
+                type="text"
+                required
+                placeholder="Username"
+                value={newUser.username}
+                onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
+                className="ksi-input"
+              />
+              <input
+                type="password"
+                required
+                placeholder="Password"
+                value={newUser.password}
+                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                className="ksi-input"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Nama Lengkap"
+                value={newUser.nama_lengkap}
+                onChange={(e) => setNewUser({ ...newUser, nama_lengkap: e.target.value })}
+                className="ksi-input"
+              />
+              <select
+                value={newUser.role}
+                onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+                className="ksi-input"
+              >
+                {(policies.length > 0 ? policies.map((p) => p.role) : ['super_admin', 'editor', 'moderator', 'bendahara']).map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="ksi-btn-ocean inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-bold dark:bg-ksi-gold-grad dark:text-ksi-deep"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>Simpan User</span>
+              </button>
+            </form>
+
+            {/* Daftar User */}
+            <div className="overflow-x-auto pt-2">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs uppercase text-ksi-slate dark:border-white/10">
+                    <th className="py-2">ID</th>
+                    <th className="py-2">Username</th>
+                    <th className="py-2">Nama</th>
+                    <th className="py-2">Role</th>
+                    <th className="py-2">Status</th>
+                    <th className="py-2 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.map((u) => (
+                    <tr key={u.id} className="border-b border-slate-100 dark:border-white/5">
+                      <td className="py-2.5 font-mono text-xs">{u.id}</td>
+                      <td className="py-2.5 font-semibold text-ksi-navy dark:text-white">{u.username}</td>
+                      <td className="py-2.5">{u.nama_lengkap}</td>
+                      <td className="py-2.5">
+                        <span className="rounded-full bg-ksi-softGold px-2.5 py-0.5 text-xs font-bold text-ksi-navy dark:bg-ksi-gold/20 dark:text-ksi-gold">
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="py-2.5 text-xs">{u.status}</td>
+                      <td className="py-2.5 text-right">
+                        {u.id !== 'USR-001' && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteUser(u.id)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Hapus</span>
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Policy Matrix & Add Role */}
+          <section className="ksi-card p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
+                Policy &amp; Hak Akses Per Role
+              </h2>
+              <form onSubmit={handleAddRole} className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Nama role baru (mis. humas)"
+                  value={newRoleName}
+                  onChange={(e) => setNewRoleName(e.target.value)}
+                  className="ksi-input py-2"
+                />
+                <button
+                  type="submit"
+                  className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs whitespace-nowrap"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add Role</span>
+                </button>
+              </form>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs uppercase text-ksi-slate dark:border-white/10">
+                    <th className="py-2">Role</th>
+                    <th className="py-2 text-center">Lihat Sahabat Roso</th>
+                    <th className="py-2 text-center">Publish Artikel</th>
+                    <th className="py-2 text-center">Kelola Role &amp; User</th>
+                    <th className="py-2 text-center">Monitor Rosofunding</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {policies.map((pol) => (
+                    <tr key={pol.role} className="border-b border-slate-100 dark:border-white/5">
+                      <td className="py-3 font-bold text-ksi-navy dark:text-ksi-gold">{pol.role}</td>
+                      {(['can_view_members', 'can_publish_articles', 'can_manage_roles', 'can_view_rosofunding'] as const).map((field) => (
+                        <td key={field} className="py-3 text-center">
+                          <input
+                            type="checkbox"
+                            checked={isTrue(pol[field])}
+                            onChange={() => handleTogglePolicy(pol, field)}
+                            className="h-4 w-4 accent-ksi-navy cursor-pointer"
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 4: Monitor Rosofunding */}
+      {activeTab === 'rosofunding' && (
+        <section className="ksi-card p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-heading text-lg font-bold text-ksi-navy dark:text-white">
+                Monitor Rosofunding Toporoso
+              </h2>
+              <p className="text-xs text-ksi-slate dark:text-slate-300">
+                Terhubung ke Google Sheets Rosofunding via GAS Engine.
+              </p>
+            </div>
+            <a
+              href="https://rosofunding.toporoso-jabodetabek-hq.workers.dev/"
+              target="_blank"
+              rel="noreferrer"
+              className="ksi-btn-gold inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs"
+            >
+              <HeartHandshake className="h-4 w-4" aria-hidden="true" />
+              <span>Buka App Rosofunding</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          {!rosoSummary ? (
+            <p className="py-6 text-sm text-ksi-slate dark:text-slate-300">Memuat data Rosofunding...</p>
+          ) : !rosoSummary.connected ? (
+            <div className="ksi-soft-section p-5 space-y-2 text-sm">
+              <p className="font-bold text-ksi-navy dark:text-ksi-gold">
+                Siap Dihubungkan ke Google Sheets Rosofunding!
+              </p>
+              <p className="text-xs text-ksi-charcoal dark:text-slate-300">
+                Tambahkan property <code>ROSOFUNDING_SHEET_ID</code> berisi ID Google Sheets Rosofunding di{' '}
+                <strong>Apps Script → Project Settings → Script Properties</strong>, maka saldo &amp; data transaksi terbaru langsung tampil otomatis di panel ini.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="ksi-soft-section p-4">
+                  <p className="text-xs text-ksi-slate dark:text-slate-300">Sheet Sumber</p>
+                  <p className="mt-1 font-heading text-xl font-bold text-ksi-navy dark:text-white">
+                    {rosoSummary.sheetName}
+                  </p>
+                </div>
+                <div className="ksi-soft-section p-4">
+                  <p className="text-xs text-ksi-slate dark:text-slate-300">Total Baris Tercatat</p>
+                  <p className="mt-1 font-heading text-xl font-bold text-ksi-navy dark:text-ksi-gold">
+                    {rosoSummary.totalTransaksi}
+                  </p>
+                </div>
+              </div>
+
+              {rosoSummary.recentRows && rosoSummary.recentRows.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-ksi-slate dark:border-white/10">
+                        {Object.keys(rosoSummary.recentRows[0]).map((col) => (
+                          <th key={col} className="py-2 pr-4 uppercase">{col}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rosoSummary.recentRows.map((row, i) => (
+                        <tr key={i} className="border-b border-slate-100 dark:border-white/5">
+                          {Object.values(row).map((val, j) => (
+                            <td key={j} className="py-2 pr-4">{String(val)}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
     </div>

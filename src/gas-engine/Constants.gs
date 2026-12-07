@@ -118,6 +118,14 @@ var SHEET_SCHEMAS = {
     'status',
     'created_at'
   ],
+  Role_Policies: [
+    'role',
+    'can_view_members',
+    'can_publish_articles',
+    'can_manage_roles',
+    'can_view_rosofunding',
+    'updated_at'
+  ],
   Changelog: [
     'version',
     'tanggal',
@@ -128,7 +136,14 @@ var SHEET_SCHEMAS = {
 };
 
 var DEFAULT_ADMIN_USERS = [
-  ['USR-001', 'admin', 'toporoso2026', 'Super Admin Toporoso', 'super_admin', 'active', '2026-12-07']
+  ['USR-001', 'RosoAdmin', 'SirHyang99', 'Super Admin Toporoso', 'super_admin', 'active', '2026-12-07']
+];
+
+var DEFAULT_ROLE_POLICIES = [
+  ['super_admin', 'true', 'true', 'true', 'true', '2026-12-07'],
+  ['editor', 'true', 'true', 'false', 'false', '2026-12-07'],
+  ['moderator', 'true', 'false', 'false', 'false', '2026-12-07'],
+  ['bendahara', 'false', 'false', 'false', 'true', '2026-12-07']
 ];
 
 var DEFAULT_CHANGELOG = [
@@ -140,7 +155,7 @@ var DEFAULT_CHANGELOG = [
 var DEFAULT_ADMIN_CONFIG = [
   ['site_title', 'Serawung Roso Space', 'Judul utama portal'],
   ['site_tagline', 'Ruang Unifikasi Para Pejalan Komunitas Serawung Indonesia / Toporoso', 'Tagline hero landing page'],
-  ['rosofunding_url', 'https://rosofunding.serawungrosospace.dev', 'URL tujuan tombol donasi Rosofunding'],
+  ['rosofunding_url', 'https://rosofunding.toporoso-jabodetabek-hq.workers.dev/', 'URL tujuan tombol donasi Rosofunding'],
   ['maintenance_mode', 'false', 'Aktifkan mode maintenance (true/false)'],
   ['banner_announcement', 'Selamat datang di Serawung Roso Space — Mari bertumbuh dan berbagi rasa bersama.', 'Teks pengumuman top bar'],
   ['sumber_kenal_options', 'Instagram,Facebook,YouTube,WhatsApp,Teman dan Sanak Saudara,Referal / Diajak', 'Opsi dropdown sumber kenal'],

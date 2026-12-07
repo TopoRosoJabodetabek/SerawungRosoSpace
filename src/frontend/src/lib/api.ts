@@ -170,3 +170,112 @@ export async function publishAdminArticle(
     return { ok: false, error: 'Gagal mempublikasikan artikel.' };
   }
 }
+
+export interface AdminUserItem {
+  id: string;
+  username: string;
+  nama_lengkap: string;
+  role: string;
+  status: string;
+  created_at: string;
+}
+
+export interface RolePolicyItem {
+  role: string;
+  can_view_members: string | boolean;
+  can_publish_articles: string | boolean;
+  can_manage_roles: string | boolean;
+  can_view_rosofunding: string | boolean;
+  updated_at?: string;
+}
+
+export interface RosofundingSummary {
+  connected: boolean;
+  message?: string;
+  sheetName?: string;
+  totalTransaksi?: number;
+  recentRows?: Record<string, unknown>[];
+}
+
+export async function fetchRolesData(token: string): Promise<{
+  ok: boolean;
+  status?: number;
+  data?: { users: AdminUserItem[]; policies: RolePolicyItem[] };
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/roles-data`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const json = (await res.json()) as {
+      ok: boolean;
+      data?: { users: AdminUserItem[]; policies: RolePolicyItem[] };
+      error?: string;
+    };
+    return { ...json, status: res.status };
+  } catch {
+    return { ok: false, error: 'Gagal memuat data Role & Policy.' };
+  }
+}
+
+export async function saveAdminUser(
+  token: string,
+  user: Partial<AdminUserItem> & { password?: string }
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(user),
+    });
+    return (await res.json()) as { ok: boolean; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal menyimpan user.' };
+  }
+}
+
+export async function deleteAdminUser(
+  token: string,
+  id: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/users/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return (await res.json()) as { ok: boolean; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal menghapus user.' };
+  }
+}
+
+export async function saveRolePolicy(
+  token: string,
+  policy: RolePolicyItem
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/policies`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(policy),
+    });
+    return (await res.json()) as { ok: boolean; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal menyimpan policy.' };
+  }
+}
+
+export async function fetchRosofundingSummary(token: string): Promise<{
+  ok: boolean;
+  data?: RosofundingSummary;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/rosofunding`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return (await res.json()) as { ok: boolean; data?: RosofundingSummary; error?: string };
+  } catch {
+    return { ok: false, error: 'Gagal memuat monitor Rosofunding.' };
+  }
+}
