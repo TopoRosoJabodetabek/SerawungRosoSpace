@@ -5,6 +5,7 @@ import { LenisProvider } from '@/components/layout/LenisProvider';
 import { UiControlsProvider } from '@/components/layout/UiControlsProvider';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { AnimatedFavicon } from '@/components/layout/AnimatedFavicon';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -22,12 +23,18 @@ export const metadata: Metadata = {
   title: 'Komunitas Serawung Indonesia (KSI) | Connect. Grow. Belong.',
   description:
     'A Community That Grows Together. Ruang unifikasi digital untuk para pejalan Komunitas Serawung Indonesia / Toporoso.',
+  icons: {
+    icon: [{ url: '/favicon-emblem.webp', type: 'image/webp' }],
+    shortcut: ['/favicon-emblem.webp'],
+    apple: [{ url: '/favicon-emblem.webp', type: 'image/webp' }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${jakarta.variable} ${inter.variable}`}>
       <body className="min-h-screen font-sans">
+        <AnimatedFavicon />
         <LenisProvider>
           <UiControlsProvider>
             <div className="flex min-h-screen flex-col">
