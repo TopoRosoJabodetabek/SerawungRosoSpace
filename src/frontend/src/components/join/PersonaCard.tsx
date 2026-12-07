@@ -225,20 +225,27 @@ export function PersonaCard(props: PersonaCardProps) {
         <button
           type="button"
           onClick={handleDownloadPng}
-          className="inline-flex items-center gap-2 rounded-xl border border-ksi-navy/25 bg-white px-5 py-3 text-sm font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/20 dark:bg-white/10 dark:text-white"
+          className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
         >
-          <Download className="h-4 w-4" aria-hidden="true" />
+          <Download className="h-4 w-4 text-ksi-gold" aria-hidden="true" />
           <span>Unduh Kartu (.PNG)</span>
         </button>
 
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          className="inline-flex items-center gap-2 rounded-xl bg-ksi-gold px-6 py-3 text-sm font-bold text-ksi-deep shadow-sm hover:opacity-95"
+          className="ksi-btn-whatsapp inline-flex items-center gap-2.5 rounded-xl px-6 py-3 text-sm"
         >
-          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          {/* Logo Resmi WhatsApp */}
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5 fill-current shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2.016 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.312.609-.391.812-.391.203 0 .406.016.594.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.344-.312.531-.156.188-.328.406-.469.547-.156.156-.312.328-.141.641.172.312.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.312.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.312.406-.266.688-.156.281.109 1.797.844 2.109 1 .312.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+          </svg>
           <span>Bagikan ke WhatsApp</span>
-          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+          <Share2 className="h-3.5 w-3.5 opacity-90" aria-hidden="true" />
         </button>
       </div>
     </div>

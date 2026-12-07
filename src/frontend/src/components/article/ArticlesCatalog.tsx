@@ -58,9 +58,9 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
           <button
             type="button"
             onClick={() => setActiveTag('')}
-            className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+            className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
               !activeTag
-                ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+                ? 'bg-ksi-ocean text-white shadow-sm dark:bg-ksi-gold-grad dark:text-ksi-deep'
                 : 'border border-slate-200 bg-white text-ksi-charcoal hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-slate-200'
             }`}
           >
@@ -71,9 +71,9 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
               key={tag}
               type="button"
               onClick={() => setActiveTag(activeTag === tag ? '' : tag)}
-              className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-all ${
                 activeTag === tag
-                  ? 'bg-ksi-navy text-white dark:bg-ksi-gold dark:text-ksi-deep'
+                  ? 'bg-ksi-ocean text-white shadow-sm dark:bg-ksi-gold-grad dark:text-ksi-deep'
                   : 'border border-slate-200 bg-white text-ksi-navy hover:bg-ksi-softGold/50 dark:border-white/15 dark:bg-white/5 dark:text-ksi-gold'
               }`}
             >

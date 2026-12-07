@@ -42,6 +42,11 @@
     @apply bg-ksi-gold-grad text-ksi-deep font-bold shadow-md shadow-ksi-gold/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ksi-gold/40 active:scale-[0.98];
   }
 
+  .ksi-btn-whatsapp {
+    background: linear-gradient(120deg, #128C7E 0%, #25D366 55%, #4AE583 100%);
+    @apply text-white font-bold shadow-md shadow-emerald-500/30 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/45 active:scale-[0.98];
+  }
+
   .ksi-input {
     @apply w-full rounded-xl border border-slate-200/90 bg-white/90 px-4 py-3 text-sm text-ksi-charcoal backdrop-blur-sm transition-colors placeholder:text-ksi-slate/70 focus:border-ksi-royal focus:bg-white focus:outline-none dark:border-white/15 dark:bg-ksi-deep/80 dark:text-white dark:placeholder:text-slate-400 dark:focus:border-ksi-gold;
   }

@@ -60,7 +60,7 @@ export function InterestTagger({ tags, onChange }: InterestTaggerProps) {
         <button
           type="button"
           onClick={() => addTag(input)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-ksi-navy px-4 py-3 text-sm font-semibold text-white hover:opacity-95 dark:bg-ksi-gold dark:text-ksi-deep"
+          className="ksi-btn-ocean inline-flex items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold dark:bg-ksi-gold-grad dark:text-ksi-deep"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Tambah</span>

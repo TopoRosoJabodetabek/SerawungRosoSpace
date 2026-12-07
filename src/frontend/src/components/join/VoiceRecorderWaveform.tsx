@@ -175,7 +175,7 @@ export function VoiceRecorderWaveform({
           <button
             type="button"
             onClick={startRecording}
-            className="inline-flex items-center gap-2 rounded-xl bg-ksi-navy px-4 py-2 text-xs font-bold text-white hover:opacity-95 dark:bg-ksi-gold dark:text-ksi-deep"
+            className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold dark:bg-ksi-gold-grad dark:text-ksi-deep"
           >
             <Mic className="h-4 w-4" aria-hidden="true" />
             <span>Mulai Rekam</span>
