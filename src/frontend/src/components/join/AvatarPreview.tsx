@@ -1,59 +1,179 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
+import { createAvatar } from '@dicebear/core';
+import * as avataaars from '@dicebear/avataaars';
 import { motion, MotionConfig } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Check, Download, Shuffle } from 'lucide-react';
 
 interface AvatarPreviewProps {
   nickname: string;
   gender?: 'Laki-laki' | 'Perempuan' | '';
+  onAvatarWebp?: (webpBase64: string) => void;
 }
 
-export function AvatarPreview({ nickname, gender = '' }: AvatarPreviewProps) {
-  const clean = nickname.trim();
-  const baseSeed = clean || (gender === 'Perempuan' ? 'SerawungPutri' : 'SerawungPutra');
-  const seed = `${gender || 'Netral'}-${baseSeed}`;
+const TOPS_MALE = ['shortFlat', 'shortCurly', 'shortRound', 'sides', 'theCaesar'];
+const TOPS_FEMALE = ['hijab', 'straight01', 'bob', 'curvy', 'bun'];
+const ACCESSORIES = ['none', 'prescription02', 'round', 'sunglasses'] as const;
+const MOUTHS = ['smile', 'twinkle', 'default'] as const;
+const CLOTHINGS = ['blazerAndShirt', 'hoodie', 'collarAndSweater'] as const;
 
-  // Menggunakan DiceBear Adventurer (gaya ilustrasi karakter ekspresif ala Framer)
-  const avatarUrl = `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(
-    seed
-  )}&backgroundColor=eaf1f8,fff0cc,ffe08a&radius=20`;
+export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPreviewProps) {
+  const clean = nickname.trim();
+  const [topIdx, setTopIdx] = useState(0);
+  const [accIdx, setAccIdx] = useState(0);
+  const [mouthIdx, setMouthIdx] = useState(0);
+  const [clothIdx, setClothIdx] = useState(0);
+  const [seedSuffix, setSeedSuffix] = useState(0);
+  const [webpUrl, setWebpUrl] = useState('');
+
+  const topList = gender === 'Perempuan' ? TOPS_FEMALE : TOPS_MALE;
+  const activeTop = topList[topIdx % topList.length];
+  const activeAcc = ACCESSORIES[accIdx % ACCESSORIES.length];
+  const activeMouth = MOUTHS[mouthIdx % MOUTHS.length];
+  const activeCloth = CLOTHINGS[clothIdx % CLOTHINGS.length];
+
+  const svgString = useMemo(() => {
+    const avatar = createAvatar(avataaars, {
+      seed: `${gender || 'Netral'}-${clean || 'SahabatRoso'}-${seedSuffix}`,
+      size: 256,
+      backgroundColor: ['eaf1f8'],
+      top: [activeTop as never],
+      accessories: activeAcc === 'none' ? [] : [activeAcc as never],
+      accessoriesProbability: activeAcc === 'none' ? 0 : 100,
+      mouth: [activeMouth as never],
+      clothing: [activeCloth as never],
+      clothesColor: ['103c6f', '2866a6', '3f7d68'],
+    });
+    return avatar.toString();
+  }, [clean, gender, seedSuffix, activeTop, activeAcc, activeMouth, activeCloth]);
+
+  const svgDataUri = useMemo(
+    () => `data:image/svg+xml;utf8,${encodeURIComponent(svgString)}`,
+    [svgString]
+  );
+
+  // Konversi SVG Avataaars ke WebP Base64 secara lokal untuk foto profil
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, 256, 256);
+      const webp = canvas.toDataURL('image/webp', 0.88);
+      setWebpUrl(webp);
+      if (onAvatarWebp) onAvatarWebp(webp);
+    };
+    img.src = svgDataUri;
+  }, [svgDataUri, onAvatarWebp]);
+
+  function handleRandomize() {
+    setTopIdx(Math.floor(Math.random() * topList.length));
+    setAccIdx(Math.floor(Math.random() * ACCESSORIES.length));
+    setMouthIdx(Math.floor(Math.random() * MOUTHS.length));
+    setClothIdx(Math.floor(Math.random() * CLOTHINGS.length));
+    setSeedSuffix((s) => s + 1);
+  }
+
+  function handleDownloadWebp() {
+    if (!webpUrl) return;
+    const link = document.createElement('a');
+    link.download = `Avatar_${clean || 'SahabatRoso'}.webp`;
+    link.href = webpUrl;
+    link.click();
+  }
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex items-center gap-4 rounded-2xl border border-white/70 bg-white/80 p-4 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-white/5">
-        <motion.div
-          key={seed}
-          initial={{ scale: 0.85, rotate: -6, opacity: 0.6 }}
-          animate={{ scale: 1, rotate: 0, opacity: 1 }}
-          whileHover={{ scale: 1.08, rotate: [0, -4, 4, 0] }}
-          whileTap={{ scale: 0.94 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 16 }}
-          className="relative h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 border-ksi-gold/70 bg-ksi-softBlue shadow-md shadow-ksi-navy/10"
-        >
-          <img
-            src={avatarUrl}
-            alt={`Avatar ${clean || 'Sahabat Roso'}`}
-            className="h-full w-full object-cover"
-          />
-          <motion.span
-            animate={{ scale: [1, 1.25, 1], opacity: [0.7, 1, 0.7] }}
-            transition={{ repeat: Infinity, duration: 2.4 }}
-            className="absolute bottom-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-ksi-ocean text-ksi-gold shadow"
+      <div className="ksi-soft-section p-4 space-y-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <motion.div
+            key={`${activeTop}-${activeAcc}-${activeMouth}-${seedSuffix}`}
+            initial={{ scale: 0.88, rotate: -4 }}
+            animate={{ scale: 1, rotate: 0 }}
+            whileHover={{ scale: 1.06 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+            className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-ksi-gold/70 bg-ksi-softBlue shadow-md"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          </motion.span>
-        </motion.div>
+            <img
+              src={webpUrl || svgDataUri}
+              alt={`Avatar ${clean || 'Sahabat Roso'}`}
+              className="h-full w-full object-cover"
+            />
+          </motion.div>
 
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
-            Avatar Sahabat Roso {gender ? `• ${gender}` : ''}
-          </p>
-          <p className="mt-1 font-heading text-lg font-bold text-ksi-charcoal dark:text-white">
-            {clean ? `Halo, ${clean}!` : 'Menunggu panggilanmu...'}
-          </p>
-          <p className="text-xs text-ksi-slate dark:text-slate-300">
-            Karakter ilustratif otomatis berubah ekspresi &amp; gaya sesuai panggilanmu.
-          </p>
+          <div className="flex-1 min-w-[200px]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+                Avatar Profil (.WebP) {gender ? `• ${gender}` : ''}
+              </p>
+              {webpUrl && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-ksi-teal/15 px-2 py-0.5 text-[10px] font-bold text-ksi-teal dark:text-emerald-300">
+                  <Check className="h-3 w-3" aria-hidden="true" />
+                  Siap Disimpan
+                </span>
+              )}
+            </div>
+            <p className="mt-1 font-heading text-lg font-bold text-ksi-charcoal dark:text-white">
+              {clean ? `Halo, ${clean}!` : 'Kustomisasi Avatar Profilmu'}
+            </p>
+            <p className="text-xs text-ksi-slate dark:text-slate-300">
+              Otomatis tersimpan ke Drive sebagai foto profil `.webp` saat submit.
+            </p>
+          </div>
+        </div>
+
+        {/* Tombol Kustomisasi Avataaars */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTopIdx((i) => i + 1)}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-white"
+          >
+            Gaya Rambut / Hijab
+          </button>
+          <button
+            type="button"
+            onClick={() => setAccIdx((i) => i + 1)}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-white"
+          >
+            Kacamata
+          </button>
+          <button
+            type="button"
+            onClick={() => setMouthIdx((i) => i + 1)}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-white"
+          >
+            Ekspresi
+          </button>
+          <button
+            type="button"
+            onClick={() => setClothIdx((i) => i + 1)}
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-white"
+          >
+            Pakaian
+          </button>
+          <button
+            type="button"
+            onClick={handleRandomize}
+            className="inline-flex items-center gap-1 rounded-lg bg-ksi-gold-grad px-2.5 py-1.5 text-xs font-bold text-ksi-deep shadow-sm"
+          >
+            <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Acak</span>
+          </button>
+          {webpUrl && (
+            <button
+              type="button"
+              onClick={handleDownloadWebp}
+              className="inline-flex items-center gap-1 rounded-lg border border-ksi-navy/20 bg-white px-2.5 py-1.5 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-ksi-gold"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>.WebP</span>
+            </button>
+          )}
         </div>
       </div>
     </MotionConfig>

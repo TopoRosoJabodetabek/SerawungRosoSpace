@@ -14,6 +14,7 @@ export interface PersonaCardProps {
   namaWadah?: string;
   interestTags?: string[];
   email?: string;
+  avatarUrl?: string;
 }
 
 export function generatePersonaCardPngBase64(props: PersonaCardProps): string {
@@ -117,13 +118,22 @@ export function PersonaCard(props: PersonaCardProps) {
               <p className="mt-2 font-mono text-xs text-ksi-softBlue">ID: {props.memberId}</p>
             </div>
 
-            <div>
-              <h2 className="font-heading text-2xl font-extrabold text-white sm:text-3xl">
-                {props.namaLengkap}
-              </h2>
-              <p className="text-sm font-semibold text-ksi-gold">
-                &ldquo;{props.namaPanggilan}&rdquo;
-              </p>
+            <div className="flex items-center gap-3">
+              {props.avatarUrl && (
+                <img
+                  src={props.avatarUrl}
+                  alt={`Avatar ${props.namaPanggilan}`}
+                  className="h-14 w-14 rounded-2xl border-2 border-ksi-gold bg-ksi-softBlue object-cover shadow"
+                />
+              )}
+              <div>
+                <h2 className="font-heading text-2xl font-extrabold text-white sm:text-3xl">
+                  {props.namaLengkap}
+                </h2>
+                <p className="text-sm font-semibold text-ksi-gold">
+                  &ldquo;{props.namaPanggilan}&rdquo;
+                </p>
+              </div>
             </div>
 
             <dl className="space-y-2 text-sm text-ksi-softBlue">

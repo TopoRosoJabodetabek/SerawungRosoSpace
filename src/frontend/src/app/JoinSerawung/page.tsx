@@ -67,6 +67,7 @@ export interface JourneyFormData {
   doodle_tujuan_base64: string;
   voice_audio_base64: string;
   voice_durasi_detik: number;
+  avatar_webp_base64: string;
 }
 
 const INITIAL_DATA: JourneyFormData = {
@@ -102,6 +103,7 @@ const INITIAL_DATA: JourneyFormData = {
   doodle_tujuan_base64: '',
   voice_audio_base64: '',
   voice_durasi_detik: 0,
+  avatar_webp_base64: '',
 };
 
 const TOTAL_STEPS = 12;
@@ -163,6 +165,7 @@ export default function JoinSerawungPage() {
           doodle_kesan_base64: form.doodle_kesan_base64 || undefined,
           doodle_tujuan_base64: form.doodle_tujuan_base64 || undefined,
           voice_audio_base64: form.voice_audio_base64 || undefined,
+          avatar_webp_base64: form.avatar_webp_base64 || undefined,
           kartu_anggota_base64: kartuPngBase64 || undefined,
           kartu_mime_type: 'image/png',
         }),
@@ -219,6 +222,7 @@ export default function JoinSerawungPage() {
           namaWadah={form.nama_wadah}
           interestTags={form.interest_tags}
           email={form.email}
+          avatarUrl={form.avatar_webp_base64}
         />
       </div>
     );
@@ -283,7 +287,7 @@ export default function JoinSerawungPage() {
                 />
               </div>
 
-              {/* Pilihan Besar Laki-laki atau Perempuan */}
+              {/* Pilihan Besar Laki-laki atau Perempuan (Vecteezy 3D PNG) */}
               <div className="grid grid-cols-2 gap-4">
                 <motion.button
                   type="button"
@@ -297,9 +301,9 @@ export default function JoinSerawungPage() {
                   }`}
                 >
                   <img
-                    src="https://api.dicebear.com/9.x/adventurer/svg?seed=Laki-Raka&backgroundColor=ffb61b&radius=50"
+                    src="https://static.vecteezy.com/system/resources/thumbnails/086/630/988/small/smiling-3d-male-avatar-with-glasses-free-png.png"
                     alt="Laki-laki"
-                    className="h-16 w-16 rounded-full border-2 border-white/60 shadow-sm transition-transform group-hover:scale-110"
+                    className="h-20 w-20 object-contain transition-transform group-hover:scale-110"
                   />
                   <span className="font-heading text-base font-bold">Laki-laki</span>
                 </motion.button>
@@ -316,15 +320,19 @@ export default function JoinSerawungPage() {
                   }`}
                 >
                   <img
-                    src="https://api.dicebear.com/9.x/adventurer/svg?seed=Perempuan-Nadia&backgroundColor=fff0cc&radius=50"
+                    src="https://static.vecteezy.com/system/resources/thumbnails/059/636/429/small/3d-cartoon-character-female-avatar-with-orange-hair-and-gray-shirt-on-transparent-background-png.png"
                     alt="Perempuan"
-                    className="h-16 w-16 rounded-full border-2 border-white/60 shadow-sm transition-transform group-hover:scale-110"
+                    className="h-20 w-20 object-contain transition-transform group-hover:scale-110"
                   />
                   <span className="font-heading text-base font-bold">Perempuan</span>
                 </motion.button>
               </div>
 
-              <AvatarPreview nickname={form.nama_panggilan} gender={form.jenis_kelamin} />
+              <AvatarPreview
+                nickname={form.nama_panggilan}
+                gender={form.jenis_kelamin}
+                onAvatarWebp={(webp) => updateField('avatar_webp_base64', webp)}
+              />
             </>
           )}
 

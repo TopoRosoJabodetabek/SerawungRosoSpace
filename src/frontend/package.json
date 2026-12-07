@@ -10,6 +10,8 @@
     "pages:build": "next-on-pages"
   },
   "dependencies": {
+    "@dicebear/avataaars": "^9.4.2",
+    "@dicebear/core": "^9.2.2",
     "framer-motion": "^15.0.1",
     "lenis": "^1.1.20",
     "lucide-react": "^0.475.0",

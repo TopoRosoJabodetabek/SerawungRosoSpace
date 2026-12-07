@@ -101,6 +101,19 @@ function doPost(e) {
       m.created_at = now;
       m.status_verifikasi = m.status_verifikasi || 'Terdaftar';
 
+      // Upload Avatar Profil (.webp) ke Drive dan simpan URL ke avatar_seed
+      if (body.avatar_webp_base64 && getConfigProp('FOLDER_KARTU_ANGGOTA_ID')) {
+        var avSaved = saveBase64ToDrive(
+          body.avatar_webp_base64,
+          'avatar_' + m.id + '.webp',
+          'image/webp',
+          'FOLDER_KARTU_ANGGOTA_ID'
+        );
+        if (avSaved && avSaved.url) {
+          m.avatar_seed = avSaved.url;
+        }
+      }
+
       // Upload Doodle Kesan (WebP)
       if (body.doodle_kesan_base64) {
         var dk = saveBase64ToDrive(
