@@ -333,9 +333,36 @@ export default function AdminDashboardPage() {
   }
 
   async function handleToggleArticle(art: ArticleItem) {
-    if (!token || art.id.startsWith('demo-') || !isSuperAdmin) return;
+    if (!token || !isSuperAdmin) return;
     const nextStatus = art.status === 'hidden' ? 'published' : 'hidden';
     setTogglingArticleId(art.id);
+
+    // Jika masih item dummy preview, simpan ke Google Sheets sekaligus set statusnya
+    if (art.id.startsWith('demo-')) {
+      const res = await publishAdminArticle(token, {
+        article: {
+          slug: art.slug,
+          judul: art.judul,
+          ringkasan: art.ringkasan,
+          penulis: art.penulis,
+          tags_csv: art.tags_csv,
+          status: nextStatus,
+          konten_html: art.konten_html || art.ringkasan,
+        },
+      });
+      setTogglingArticleId(null);
+      if (res.ok) {
+        setPublishResult({
+          ok: true,
+          msg: `"${art.judul}" disimpan ke GSheet dengan status ${nextStatus === 'published' ? 'LIVE Publish' : 'Hide / Unpublish'}.`,
+        });
+        loadArticles(token);
+      } else {
+        setPublishResult({ ok: false, msg: res.error || 'Gagal menyimpan status artikel.' });
+      }
+      return;
+    }
+
     const res = await toggleArticleStatus(token, art.id, nextStatus);
     setTogglingArticleId(null);
     if (res.ok) {
@@ -344,7 +371,7 @@ export default function AdminDashboardPage() {
       );
       setPublishResult({
         ok: true,
-        msg: `Status "${art.judul}" diubah menjadi ${nextStatus === 'published' ? 'Tayang (Publik)' : 'Di-Hide'}.`,
+        msg: `Status "${art.judul}" diubah menjadi ${nextStatus === 'published' ? 'LIVE Publish' : 'Hide / Unpublish'}.`,
       });
     } else {
       setPublishResult({ ok: false, msg: res.error || 'Gagal mengubah status artikel.' });
@@ -352,8 +379,13 @@ export default function AdminDashboardPage() {
   }
 
   async function handleDeleteArticle(art: ArticleItem) {
-    if (!token || art.id.startsWith('demo-')) return;
+    if (!token || !isSuperAdmin) return;
     if (typeof window !== 'undefined' && !window.confirm(`Hapus artikel "${art.judul}" secara permanen?`)) {
+      return;
+    }
+    if (art.id.startsWith('demo-')) {
+      setArticles((prev) => prev.filter((item) => item.id !== art.id));
+      setPublishResult({ ok: true, msg: `Artikel preview "${art.judul}" dihapus dari daftar.` });
       return;
     }
     const res = await deleteAdminArticle(token, art.id);
@@ -721,17 +753,40 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
+                  <span className="mb-1.5 block text-xs font-semibold text-ksi-charcoal dark:text-slate-300">
                     Status Tayang
-                  </label>
-                  <select
-                    value={articleStatus}
-                    onChange={(e) => setArticleStatus(e.target.value as 'published' | 'hidden')}
-                    className="ksi-input"
-                  >
-                    <option value="published">Tayang (Published)</option>
-                    <option value="hidden">Sembunyikan (Hide / Draft)</option>
-                  </select>
+                  </span>
+                  <div className="flex h-[42px] items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3.5 dark:border-white/15 dark:bg-ksi-deep/80">
+                    <span
+                      className={`text-xs font-bold ${
+                        articleStatus === 'published'
+                          ? 'text-ksi-teal dark:text-emerald-300'
+                          : 'text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {articleStatus === 'published' ? 'LIVE Publish' : 'Hide / Unpublish'}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={articleStatus === 'published'}
+                      onClick={() =>
+                        setArticleStatus((prev) => (prev === 'published' ? 'hidden' : 'published'))
+                      }
+                      aria-label="Toggle Status Tayang Artikel"
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 ${
+                        articleStatus === 'published'
+                          ? 'bg-gradient-to-r from-emerald-500 to-teal-500 shadow-sm shadow-emerald-500/40'
+                          : 'bg-slate-300 dark:bg-white/20'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200 ${
+                          articleStatus === 'published' ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -961,11 +1016,7 @@ export default function AdminDashboardPage() {
                           </td>
                           <td className="py-3 pr-3 text-xs">{art.penulis || 'Admin Toporoso'}</td>
                           <td className="py-3 pr-3">
-                            {isDemo ? (
-                              <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-                                Dummy Preview
-                              </span>
-                            ) : isSuperAdmin ? (
+                            {isSuperAdmin ? (
                               <div className="inline-flex items-center gap-2">
                                 <button
                                   type="button"
@@ -973,7 +1024,7 @@ export default function AdminDashboardPage() {
                                   aria-checked={!isHidden}
                                   disabled={togglingArticleId === art.id}
                                   onClick={() => handleToggleArticle(art)}
-                                  title={isHidden ? 'Klik untuk Publikasikan (Tayang)' : 'Klik untuk Hide Artikel'}
+                                  title={isHidden ? 'Klik untuk LIVE Publish' : 'Klik untuk Hide / Unpublish'}
                                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 disabled:opacity-50 ${
                                     !isHidden
                                       ? 'bg-gradient-to-r from-emerald-500 to-teal-500 shadow-sm shadow-emerald-500/40'
@@ -987,7 +1038,7 @@ export default function AdminDashboardPage() {
                                   />
                                 </button>
                                 <span
-                                  className={`text-[11px] font-bold ${
+                                  className={`text-[11px] font-bold whitespace-nowrap ${
                                     isHidden
                                       ? 'text-amber-700 dark:text-amber-300'
                                       : 'text-ksi-teal dark:text-emerald-300'
@@ -996,19 +1047,21 @@ export default function AdminDashboardPage() {
                                   {togglingArticleId === art.id
                                     ? 'Proses...'
                                     : isHidden
-                                      ? 'Di-Hide'
-                                      : 'Tayang'}
+                                      ? 'Hide / Unpublish'
+                                      : 'LIVE Publish'}
                                 </span>
                               </div>
                             ) : (
                               <span
                                 className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                  isHidden
-                                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                                    : 'bg-ksi-teal/15 text-ksi-teal dark:bg-emerald-500/20 dark:text-emerald-300'
+                                  isDemo
+                                    ? 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                                    : isHidden
+                                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                                      : 'bg-ksi-teal/15 text-ksi-teal dark:bg-emerald-500/20 dark:text-emerald-300'
                                 }`}
                               >
-                                {isHidden ? 'Di-Hide' : 'Tayang'}
+                                {isDemo ? 'Dummy Preview' : isHidden ? 'Hide / Unpublish' : 'LIVE Publish'}
                               </span>
                             )}
                           </td>
@@ -1029,31 +1082,28 @@ export default function AdminDashboardPage() {
                                 </button>
                               )}
 
-                              {!isDemo && (
-                                <>
-                                  {art.gdocs_url && (
-                                    <a
-                                      href={art.gdocs_url}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-ksi-royal hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-sky-300"
-                                    >
-                                      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                                      <span>GDocs</span>
-                                    </a>
-                                  )}
+                              {!isDemo && art.gdocs_url && (
+                                <a
+                                  href={art.gdocs_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-ksi-royal hover:bg-slate-50 dark:border-white/15 dark:bg-white/5 dark:text-sky-300"
+                                >
+                                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>GDocs</span>
+                                </a>
+                              )}
 
-                                  {isSuperAdmin && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleDeleteArticle(art)}
-                                      title="Hapus Artikel"
-                                      className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
-                                    >
-                                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                    </button>
-                                  )}
-                                </>
+                              {isSuperAdmin && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteArticle(art)}
+                                  title="Hapus Artikel"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>Hapus</span>
+                                </button>
                               )}
                             </div>
                           </td>
