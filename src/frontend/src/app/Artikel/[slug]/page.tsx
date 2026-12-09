@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ArrowLeft, Calendar, ExternalLink, FileText, User } from 'lucide-react';
-import { fetchArticles } from '@/lib/api';
+import { ArrowLeft, Calendar, User } from 'lucide-react';
+import { fetchArticles, resolveDriveMediaUrl } from '@/lib/api';
 import { ArticleViewTracker } from '@/components/article/ArticleViewTracker';
 
 export const runtime = 'edge';
@@ -49,7 +49,7 @@ export default async function ArtikelDetailPage({
         {article.livery_url && (
           <div className="h-64 w-full bg-ksi-softBlue sm:h-80 dark:bg-ksi-deep">
             <img
-              src={article.livery_url}
+              src={resolveDriveMediaUrl(article.livery_url)}
               alt={`Header ${article.judul}`}
               className="h-full w-full object-cover"
             />
@@ -87,19 +87,6 @@ export default async function ArtikelDetailPage({
                 })}
               </span>
             </div>
-
-            {article.gdocs_url && (
-              <a
-                href={article.gdocs_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-ksi-navy/20 bg-ksi-softBlue px-3 py-1.5 font-semibold text-ksi-navy hover:bg-ksi-softBlue/80 dark:border-white/15 dark:bg-white/10 dark:text-ksi-gold"
-              >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Arsip Google Docs</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            )}
           </div>
 
           <div className="prose max-w-none text-base leading-relaxed text-ksi-charcoal dark:prose-invert dark:text-slate-200 whitespace-pre-line">
@@ -120,7 +107,7 @@ export default async function ArtikelDetailPage({
                     className="overflow-hidden rounded-2xl border border-slate-200 bg-ksi-softBlue dark:border-white/15 dark:bg-ksi-deep"
                   >
                     <img
-                      src={url}
+                      src={resolveDriveMediaUrl(url)}
                       alt={`Dokumentasi ${idx + 1} - ${article.judul}`}
                       className="h-44 w-full object-cover"
                     />

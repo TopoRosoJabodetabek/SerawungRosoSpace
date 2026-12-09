@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, Calendar, Search, User } from 'lucide-react';
-import { ArticleItem } from '@/lib/api';
+import { ArticleItem, resolveDriveMediaUrl } from '@/lib/api';
 
 export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
   const [query, setQuery] = useState('');
@@ -105,7 +105,7 @@ export function ArticlesCatalog({ articles }: { articles: ArticleItem[] }) {
                   <div className="relative h-44 w-full bg-ksi-softBlue dark:bg-ksi-deep">
                     {article.livery_url || article.foto_1_url ? (
                       <img
-                        src={article.livery_url || article.foto_1_url}
+                        src={resolveDriveMediaUrl(article.livery_url || article.foto_1_url)}
                         alt={article.judul}
                         className="h-full w-full object-cover"
                       />

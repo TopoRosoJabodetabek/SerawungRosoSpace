@@ -8,7 +8,7 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
-import { fetchArticles } from '@/lib/api';
+import { fetchArticles, resolveDriveMediaUrl } from '@/lib/api';
 import { VisitorStatsWidget } from '@/components/layout/VisitorStatsWidget';
 
 export const runtime = 'edge';
@@ -101,7 +101,7 @@ export default async function HomePage() {
               >
                 <BookOpen className="h-5 w-5 text-emerald-300 transition-transform group-hover:scale-110" aria-hidden="true" />
                 <p className="mt-2 font-heading text-sm font-bold text-white">Kabar &amp; Blog</p>
-                <p className="mt-0.5 text-xs text-ksi-softBlue/80">Tulisan &amp; Arsip GDocs</p>
+                <p className="mt-0.5 text-xs text-ksi-softBlue/80">Tulisan &amp; Berita Komunitas</p>
               </Link>
             </div>
           </div>
@@ -146,7 +146,7 @@ export default async function HomePage() {
                   <div className="relative h-44 w-full bg-ksi-horizon/20 dark:bg-ksi-deep">
                     {article.livery_url || article.foto_1_url ? (
                       <img
-                        src={article.livery_url || article.foto_1_url}
+                        src={resolveDriveMediaUrl(article.livery_url || article.foto_1_url)}
                         alt={article.judul}
                         className="h-full w-full object-cover"
                       />

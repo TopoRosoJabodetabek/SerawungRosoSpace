@@ -32,6 +32,20 @@ export const API_BASE =
       ? PROD_WORKERS_URL
       : 'http://localhost:8787';
 
+/**
+ * Mengubah URL Google Drive (uc?export=view/download atau /file/d/...) menjadi
+ * URL proxy Cloudflare Workers agar gambar & audio selalu bisa dimuat seamless.
+ */
+export function resolveDriveMediaUrl(rawUrl?: string): string {
+  if (!rawUrl) return '';
+  if (rawUrl.startsWith('data:') || rawUrl.startsWith('/')) return rawUrl;
+  const match = rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/) || rawUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `${API_BASE}/api/media/drive/${match[1]}`;
+  }
+  return rawUrl;
+}
+
 export const FALLBACK_ARTICLES: ArticleItem[] = [
   {
     id: 'demo-1',
@@ -479,6 +493,23 @@ export async function deleteAdminMember(
     return { ok: Boolean(res.ok && json.ok), error: json.error };
   } catch {
     return { ok: false, error: 'Gagal menghapus data Sahabat Roso.' };
+  }
+}
+
+export async function verifyAdminPin(
+  token: string,
+  pin: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/verify-pin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ pin }),
+    });
+    const json = (await res.json()) as { ok?: boolean; error?: string };
+    return { ok: Boolean(res.ok && json.ok), error: json.error };
+  } catch {
+    return { ok: false, error: 'Gagal memverifikasi PIN ke server.' };
   }
 }
 

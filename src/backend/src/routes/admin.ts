@@ -229,6 +229,39 @@ admin.get('/rosofunding', async (c) => {
   return c.json({ ok: true, data: res.data });
 });
 
+admin.post('/verify-pin', async (c) => {
+  if (!isSuperAdminRole(c)) {
+    return c.json({ ok: false, error: 'Akses ditolak: Khusus Superadmin.' }, 403);
+  }
+  const body = await c.req.json<{ pin?: string }>().catch(() => ({ pin: '' }));
+  const inputPin = String(body.pin || '').trim();
+  if (!inputPin) {
+    return c.json({ ok: false, error: 'PIN wajib diisi.' }, 400);
+  }
+
+  let expectedPin = '2026';
+  const cachedPin = await c.env.SERAWUNG_KV.get('cache:admin_config:pin');
+  if (cachedPin) {
+    expectedPin = cachedPin;
+  } else {
+    const cfgRes = await gasGet<Array<{ config_key: string; config_value: string }>>(
+      c.env,
+      'get_config'
+    );
+    if (cfgRes.ok && Array.isArray(cfgRes.data)) {
+      const found = cfgRes.data.find((item) => item.config_key === 'admin_pin');
+      const val = String(found?.config_value || '').trim();
+      if (val) expectedPin = val;
+    }
+    await c.env.SERAWUNG_KV.put('cache:admin_config:pin', expectedPin, { expirationTtl: 300 });
+  }
+
+  if (inputPin !== expectedPin) {
+    return c.json({ ok: false, error: 'PIN Keamanan salah!' }, 403);
+  }
+  return c.json({ ok: true });
+});
+
 admin.get('/config', async (c) => {
   const res = await gasGet(c.env, 'get_config');
   if (!res.ok) {
@@ -246,6 +279,7 @@ admin.post('/config', async (c) => {
   await Promise.all([
     c.env.SERAWUNG_KV.delete('cache:admin_config:gemini_key'),
     c.env.SERAWUNG_KV.delete('cache:admin_config:public'),
+    c.env.SERAWUNG_KV.delete('cache:admin_config:pin'),
   ]);
   return c.json({ ok: true });
 });

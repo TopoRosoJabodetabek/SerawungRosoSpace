@@ -14,6 +14,7 @@ import {
   HeartHandshake,
   ImagePlus,
   KeyRound,
+  Lock,
   LogOut,
   Phone,
   Plus,
@@ -49,7 +50,12 @@ import {
   seedDummyArticles,
   toggleArticleStatus,
   upsertAdminConfig,
+  verifyAdminPin,
 } from '@/lib/api';
+import {
+  ArticleEditorModal,
+  convertFileToHighResWebp,
+} from '@/components/admin/ArticleEditorModal';
 import { MembersDirectoryTab } from '@/components/admin/MembersDirectoryTab';
 
 const TOKEN_KEY = 'serawung_admin_token';
@@ -75,29 +81,6 @@ function resolveMediaThumb(rawUrl?: string): string {
     return `${API_BASE}/api/media/drive/${match[1]}`;
   }
   return rawUrl;
-}
-
-async function fileToWebpBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const reader = new FileReader();
-    reader.onload = () => {
-      img.src = String(reader.result);
-    };
-    reader.onerror = reject;
-    img.onload = () => {
-      const maxW = 1200;
-      const scale = img.width > maxW ? maxW / img.width : 1;
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return reject(new Error('Canvas context unavailable'));
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL('image/webp', 0.85));
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
 function isTrue(val: string | boolean | undefined): boolean {
@@ -153,9 +136,20 @@ export default function AdminDashboardPage() {
   // Pengaturan Global (GSheet Admin_Config)
   const [adminWaInput, setAdminWaInput] = useState('6285772653454');
   const [geminiKeyInput, setGeminiKeyInput] = useState('');
+  const [adminPinInput, setAdminPinInput] = useState('2026');
   const [loadingConfig, setLoadingConfig] = useState(false);
   const [savingConfig, setSavingConfig] = useState(false);
   const [configMsg, setConfigMsg] = useState('');
+
+  // Pop-up Editor + Verifikasi PIN Keamanan
+  const [popupEditArticle, setPopupEditArticle] = useState<ArticleItem | null>(null);
+  const [pinChallenge, setPinChallenge] = useState<{
+    action: 'edit' | 'delete';
+    article: ArticleItem;
+  } | null>(null);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [verifyingPin, setVerifyingPin] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem(TOKEN_KEY);
@@ -210,8 +204,10 @@ export default function AdminDashboardPage() {
     const items: AdminConfigItem[] = await fetchAdminConfig(tk);
     const waItem = items.find((i) => i.config_key === 'admin_whatsapp');
     const geminiItem = items.find((i) => i.config_key === 'GEMINI_API_KEY');
+    const pinItem = items.find((i) => i.config_key === 'admin_pin');
     if (waItem?.config_value) setAdminWaInput(String(waItem.config_value));
     if (geminiItem?.config_value !== undefined) setGeminiKeyInput(String(geminiItem.config_value));
+    if (pinItem?.config_value) setAdminPinInput(String(pinItem.config_value));
     setLoadingConfig(false);
   }
 
@@ -231,7 +227,7 @@ export default function AdminDashboardPage() {
   async function handleImagePick(e: ChangeEvent<HTMLInputElement>, target: 'livery' | 0 | 1 | 2) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const b64 = await fileToWebpBase64(file);
+    const b64 = await convertFileToHighResWebp(file);
     if (target === 'livery') {
       setLiveryB64(b64);
     } else {
@@ -380,9 +376,6 @@ export default function AdminDashboardPage() {
 
   async function handleDeleteArticle(art: ArticleItem) {
     if (!token || !isSuperAdmin) return;
-    if (typeof window !== 'undefined' && !window.confirm(`Hapus artikel "${art.judul}" secara permanen?`)) {
-      return;
-    }
     if (art.id.startsWith('demo-')) {
       setArticles((prev) => prev.filter((item) => item.id !== art.id));
       setPublishResult({ ok: true, msg: `Artikel preview "${art.judul}" dihapus dari daftar.` });
@@ -395,6 +388,33 @@ export default function AdminDashboardPage() {
       loadArticles(token);
     } else {
       setPublishResult({ ok: false, msg: res.error || 'Gagal menghapus artikel.' });
+    }
+  }
+
+  function requestPinForArticle(action: 'edit' | 'delete', article: ArticleItem) {
+    setPinInput('');
+    setPinError('');
+    setPinChallenge({ action, article });
+  }
+
+  async function handlePinSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!token || !pinChallenge) return;
+    setVerifyingPin(true);
+    setPinError('');
+    const res = await verifyAdminPin(token, pinInput);
+    setVerifyingPin(false);
+    if (!res.ok) {
+      setPinError(res.error || 'PIN salah.');
+      return;
+    }
+    const target = pinChallenge;
+    setPinChallenge(null);
+    setPinInput('');
+    if (target.action === 'edit') {
+      setPopupEditArticle(target.article);
+    } else {
+      await handleDeleteArticle(target.article);
     }
   }
 
@@ -1073,8 +1093,8 @@ export default function AdminDashboardPage() {
                               {isSuperAdmin && (
                                 <button
                                   type="button"
-                                  onClick={() => startEditArticle(art)}
-                                  title="Edit Artikel & Gambar"
+                                  onClick={() => requestPinForArticle('edit', art)}
+                                  title="Edit Artikel & Live Preview (Wajib PIN)"
                                   className="inline-flex items-center gap-1 rounded-lg bg-ksi-softBlue px-2.5 py-1 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue/80 dark:bg-white/10 dark:text-white"
                                 >
                                   <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1097,8 +1117,8 @@ export default function AdminDashboardPage() {
                               {isSuperAdmin && (
                                 <button
                                   type="button"
-                                  onClick={() => handleDeleteArticle(art)}
-                                  title="Hapus Artikel"
+                                  onClick={() => requestPinForArticle('delete', art)}
+                                  title="Hapus Artikel (Wajib PIN)"
                                   className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1483,9 +1503,138 @@ export default function AdminDashboardPage() {
                   <span>{savingConfig ? 'Menyimpan...' : 'Simpan API Key'}</span>
                 </button>
               </div>
+
+              <div className="ksi-soft-section p-5 space-y-3 md:col-span-2">
+                <div className="flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+                  <h3 className="font-heading text-sm font-bold text-ksi-navy dark:text-white">
+                    PIN Keamanan Edit &amp; Hapus Artikel CMS
+                  </h3>
+                </div>
+                <p className="text-xs text-ksi-slate dark:text-slate-300">
+                  Wajib dimasukkan Superadmin sebelum membuka Pop-up Editor atau menghapus artikel (tersimpan di GSheet <code>admin_pin</code>).
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="password"
+                    value={adminPinInput}
+                    onChange={(e) => setAdminPinInput(e.target.value)}
+                    placeholder="2026"
+                    className="ksi-input max-w-xs"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingConfig}
+                    onClick={async () => {
+                      const cleanPin = adminPinInput.trim();
+                      if (!cleanPin) {
+                        setConfigMsg('PIN tidak boleh kosong.');
+                        return;
+                      }
+                      setSavingConfig(true);
+                      setConfigMsg('');
+                      const res = await upsertAdminConfig(token, {
+                        config_key: 'admin_pin',
+                        config_value: cleanPin,
+                        description: 'PIN Keamanan untuk edit dan hapus artikel di CMS',
+                      });
+                      setSavingConfig(false);
+                      setConfigMsg(
+                        res.ok
+                          ? 'PIN Keamanan CMS berhasil diperbarui di Google Sheets!'
+                          : res.error || 'Gagal menyimpan PIN Keamanan.'
+                      );
+                    }}
+                    className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs"
+                  >
+                    <Save className="h-4 w-4" aria-hidden="true" />
+                    <span>{savingConfig ? 'Menyimpan...' : 'Simpan PIN Keamanan'}</span>
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </section>
+      )}
+
+      {/* Pop-up Verifikasi PIN Keamanan */}
+      {pinChallenge && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Verifikasi PIN Keamanan"
+        >
+          <form onSubmit={handlePinSubmit} className="ksi-card w-full max-w-sm p-6 space-y-4">
+            <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+              <Lock className="h-5 w-5" aria-hidden="true" />
+              <h3 className="font-heading text-base font-extrabold">
+                Masukkan PIN Keamanan
+              </h3>
+            </div>
+            <p className="text-xs text-ksi-slate dark:text-slate-300">
+              {pinChallenge.action === 'edit'
+                ? `Verifikasi PIN untuk mengedit artikel "${pinChallenge.article.judul}".`
+                : `Verifikasi PIN untuk menghapus artikel "${pinChallenge.article.judul}" secara permanen.`}
+            </p>
+            {pinError && (
+              <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:bg-rose-500/15 dark:text-rose-200">
+                {pinError}
+              </p>
+            )}
+            <input
+              type="password"
+              autoFocus
+              required
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              placeholder="Masukkan PIN..."
+              className="ksi-input text-center text-lg tracking-widest"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPinChallenge(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-ksi-slate hover:bg-slate-100 dark:border-white/15 dark:text-slate-300"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={verifyingPin}
+                className={`rounded-xl px-4 py-2 text-xs font-bold text-white ${
+                  pinChallenge.action === 'delete'
+                    ? 'bg-gradient-to-r from-rose-600 to-rose-500'
+                    : 'ksi-btn-ocean dark:bg-ksi-gold-grad dark:text-ksi-deep'
+                }`}
+              >
+                {verifyingPin
+                  ? 'Memeriksa...'
+                  : pinChallenge.action === 'delete'
+                    ? 'Verifikasi & Hapus'
+                    : 'Buka Editor'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Pop-up Split Editor & Live Preview Artikel */}
+      {popupEditArticle && (
+        <ArticleEditorModal
+          article={popupEditArticle}
+          token={token}
+          onClose={() => setPopupEditArticle(null)}
+          onUnauthorized={() => {
+            localStorage.removeItem(TOKEN_KEY);
+            router.replace('/Admin/login');
+          }}
+          onSaved={(_updated, msg) => {
+            setPopupEditArticle(null);
+            setPublishResult({ ok: true, msg });
+            loadArticles(token);
+          }}
+        />
       )}
     </div>
   );

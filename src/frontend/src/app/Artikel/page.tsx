@@ -16,8 +16,7 @@ export default async function ArtikelPage() {
           Artikel &amp; Blog Serawung Roso
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ksi-slate dark:text-slate-300">
-          Kumpulan tulisan, liputan kegiatan, dan arsip pemikiran komunitas yang otomatis
-          terdokumentasi di Google Docs Toporoso.
+          Kumpulan tulisan, liputan kegiatan, dan refleksi dari para penulis Komunitas Serawung Indonesia.
         </p>
       </div>
 
