@@ -110,7 +110,8 @@ var SHEET_SCHEMAS = {
     'simbol_persona',
     'hero_prompt',
     'jam_lahir',
-    'hari_lahir_efektif'
+    'hari_lahir_efektif',
+    'swot_ringkasan'
   ],
   Articles: [
     'id',

@@ -152,6 +152,7 @@ export interface JourneyFormData {
   hero_prompt: string;
   jam_lahir: string;
   hari_lahir_efektif: string;
+  swot_ringkasan: string;
 }
 
 const INITIAL_DATA: JourneyFormData = {
@@ -222,6 +223,7 @@ const INITIAL_DATA: JourneyFormData = {
   hero_prompt: '',
   jam_lahir: '08:00',
   hari_lahir_efektif: '',
+  swot_ringkasan: '',
 };
 
 const TOTAL_STEPS = 14;

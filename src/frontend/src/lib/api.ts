@@ -173,6 +173,7 @@ export interface MemberRecord {
   hero_prompt?: string;
   jam_lahir?: string;
   hari_lahir_efektif?: string;
+  swot_ringkasan?: string;
 }
 
 export async function adminLogin(

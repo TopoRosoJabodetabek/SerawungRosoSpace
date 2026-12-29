@@ -835,5 +835,8 @@ export function buildMemberFortuneFields(fortune: FortuneProfile, jenisKelamin?:
     hero_prompt: universe.dynamicPrompt,
     jam_lahir: fortune.birthTime,
     hari_lahir_efektif: fortune.effectiveDobFormatted,
+    swot_ringkasan: universe.swot
+      .map((q) => `[${q.code}] ${q.label} (${q.score}%): ${q.points.join('; ')}`)
+      .join(' | '),
   };
 }
