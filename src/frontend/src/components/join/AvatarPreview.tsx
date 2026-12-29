@@ -36,17 +36,18 @@ const HEADWEARS = [
 type HeadwearId = (typeof HEADWEARS)[number]['id'];
 
 function getHeadwearOverlaySvg(headwear: HeadwearId): string {
+  // Avataaars memakai viewBox="0 0 280 280" dengan pusat kepala di x=140 dan garis dahi di y=66..70
   switch (headwear) {
     case 'topi':
-      return `<g id="hw-topi"><path d="M68 78 C68 40, 188 40, 188 78 Z" fill="#0F4C81" stroke="#0B2746" stroke-width="3"/><path d="M62 76 Q128 66 206 82 Q178 90 128 84 Q80 80 62 76 Z" fill="#FFB61B" stroke="#0B2746" stroke-width="2.5"/><circle cx="128" cy="46" r="4" fill="#FFB61B"/></g>`;
+      return `<g id="hw-topi"><path d="M80 70 C80 26, 200 26, 200 70 Z" fill="#0F4C81" stroke="#0B2746" stroke-width="3"/><path d="M74 68 Q140 58 218 74 Q190 84 140 76 Q92 72 74 68 Z" fill="#FFB61B" stroke="#0B2746" stroke-width="2.5"/><circle cx="140" cy="34" r="4.5" fill="#FFB61B"/></g>`;
     case 'peci':
-      return `<g id="hw-peci"><path d="M74 78 L78 44 Q128 36 178 44 L182 78 Q128 70 74 78 Z" fill="#18181B" stroke="#09090B" stroke-width="2.5"/><path d="M76 72 Q128 65 180 72" fill="none" stroke="#FFB61B" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+      return `<g id="hw-peci"><path d="M82 70 L86 30 Q140 20 194 30 L198 70 Q140 62 82 70 Z" fill="#18181B" stroke="#09090B" stroke-width="2.5"/><path d="M84 63 Q140 55 196 63" fill="none" stroke="#FFB61B" stroke-width="2.2" stroke-dasharray="4 3"/></g>`;
     case 'udeng':
-      return `<g id="hw-udeng"><path d="M70 80 Q128 64 186 80 L182 60 Q128 48 74 60 Z" fill="#B45309" stroke="#78350F" stroke-width="2.5"/><path d="M72 72 Q128 58 184 72" fill="none" stroke="#FDE68A" stroke-width="2" stroke-dasharray="5 3"/><path d="M114 54 L128 36 L142 54 L128 62 Z" fill="#D97706" stroke="#78350F" stroke-width="2"/></g>`;
+      return `<g id="hw-udeng"><path d="M78 72 Q140 56 202 72 L197 46 Q140 34 83 46 Z" fill="#B45309" stroke="#78350F" stroke-width="2.5"/><path d="M81 61 Q140 48 199 61" fill="none" stroke="#FDE68A" stroke-width="2.2" stroke-dasharray="5 3"/><path d="M124 42 L140 22 L156 42 L140 52 Z" fill="#D97706" stroke="#78350F" stroke-width="2"/></g>`;
     case 'sorban':
-      return `<g id="hw-sorban"><ellipse cx="128" cy="58" rx="60" ry="26" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><path d="M72 64 Q128 46 184 64" fill="none" stroke="#94A3B8" stroke-width="2.5"/><path d="M76 52 Q128 68 180 52" fill="none" stroke="#CBD5E1" stroke-width="2.5"/><circle cx="128" cy="52" r="7" fill="#FFB61B" stroke="#0B2746" stroke-width="1.8"/></g>`;
+      return `<g id="hw-sorban"><ellipse cx="140" cy="46" rx="64" ry="28" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><path d="M80 54 Q140 36 200 54" fill="none" stroke="#94A3B8" stroke-width="2.5"/><path d="M84 40 Q140 58 196 40" fill="none" stroke="#CBD5E1" stroke-width="2.5"/><circle cx="140" cy="42" r="7" fill="#FFB61B" stroke="#0B2746" stroke-width="1.8"/></g>`;
     case 'budha':
-      return `<g id="hw-budha"><ellipse cx="128" cy="36" rx="18" ry="14" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="116" cy="46" r="7" fill="#1E293B"/><circle cx="128" cy="44" r="7" fill="#1E293B"/><circle cx="140" cy="46" r="7" fill="#1E293B"/><circle cx="122" cy="34" r="6" fill="#334155"/><circle cx="134" cy="34" r="6" fill="#334155"/><circle cx="128" cy="70" r="3" fill="#FFB61B"/></g>`;
+      return `<g id="hw-budha"><path d="M84 68 C84 32, 196 32, 196 68 Q140 60 84 68 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><ellipse cx="140" cy="28" rx="22" ry="15" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="122" cy="39" r="7.5" fill="#334155"/><circle cx="140" cy="37" r="7.5" fill="#334155"/><circle cx="158" cy="39" r="7.5" fill="#334155"/><circle cx="131" cy="26" r="6.5" fill="#334155"/><circle cx="149" cy="26" r="6.5" fill="#334155"/><circle cx="140" cy="76" r="3.2" fill="#FFB61B"/></g>`;
     default:
       return '';
   }
