@@ -431,6 +431,7 @@ export function FortuneAvatarReveal({
   const parsed = parseDobParts(dob);
   const [heroView, setHeroView] = useState<'avatar' | 'poster'>('avatar');
   const [evolution, setEvolution] = useState<EvolutionStage>('AWAKENED');
+  const [mobileDetailTab, setMobileDetailTab] = useState<'pentagon' | 'traits' | 'path'>('pentagon');
 
   const fortune = useMemo(
     () =>
@@ -453,9 +454,9 @@ export function FortuneAvatarReveal({
   const accentHex = fortune.universe.palette[2]?.hex || '#FFB61B';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* HEADER: NUMEROLOGY UNIVERSE */}
-      <div className="rounded-3xl border border-ksi-gold/40 bg-gradient-to-br from-ksi-deep via-ksi-navy to-ksi-ocean p-5 text-white shadow-xl">
+      <div className="rounded-2xl sm:rounded-3xl border border-ksi-gold/40 bg-gradient-to-br from-ksi-deep via-ksi-navy to-ksi-ocean p-3.5 sm:p-5 text-white shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-ksi-gold/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ksi-gold">
@@ -522,11 +523,11 @@ export function FortuneAvatarReveal({
         </div>
 
         {/* HERO ILLUSTRATION (BESAR) + SOUL RELIC SIDE-BY-SIDE */}
-        <div className="mt-6 grid items-center gap-6 lg:grid-cols-12">
-          <div className="relative flex flex-col items-center justify-center rounded-3xl border border-white/15 bg-black/20 p-5 lg:col-span-7">
+        <div className="mt-4 sm:mt-6 grid items-center gap-4 sm:gap-6 lg:grid-cols-12">
+          <div className="relative flex flex-col items-center justify-center rounded-2xl sm:rounded-3xl border border-white/15 bg-black/20 p-3.5 sm:p-5 lg:col-span-7">
             <div
               aria-hidden="true"
-              className="absolute h-64 w-64 rounded-full blur-3xl opacity-40"
+              className="absolute h-48 w-48 sm:h-64 sm:w-64 rounded-full blur-3xl opacity-40"
               style={{ backgroundColor: accentHex }}
             />
             <div className="relative flex flex-wrap items-end justify-center gap-2 sm:gap-4">
@@ -536,16 +537,16 @@ export function FortuneAvatarReveal({
                 animate={{ opacity: 1, scale: 1 }}
                 src={heroView === 'avatar' ? fortune.hero.avatarWebp : fortune.hero.posterWebp}
                 alt={`${fortune.hero.archetype} (${fortune.genderKey})`}
-                className="relative z-10 h-64 w-64 object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.5)] sm:h-80 sm:w-80"
+                className="relative z-10 h-48 w-48 object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.5)] sm:h-72 sm:w-72"
               />
-              <div className="relative z-20 flex flex-col items-center rounded-2xl border border-ksi-gold/35 bg-ksi-deep/80 p-3 backdrop-blur-md">
+              <div className="relative z-20 flex flex-col items-center rounded-2xl border border-ksi-gold/35 bg-ksi-deep/80 p-2.5 sm:p-3 backdrop-blur-md">
                 <motion.img
                   key={`${fortune.relic.relicId}-${evolution}`}
                   initial={{ opacity: 0.6, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   src={fortune.relic.relicWebp}
                   alt={fortune.relic.relicName}
-                  className="h-28 w-28 object-contain drop-shadow-[0_10px_22px_rgba(255,182,27,0.45)] sm:h-36 sm:w-36"
+                  className="h-24 w-24 object-contain drop-shadow-[0_10px_22px_rgba(255,182,27,0.45)] sm:h-32 sm:w-32"
                 />
                 <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-ksi-gold">
                   RELIC {corePad} • {fortune.relic.relicName}
@@ -589,9 +590,31 @@ export function FortuneAvatarReveal({
         </div>
       </div>
 
+      {/* MOBILE ANTI-SCROLLISH TAB SWITCHER (< md) */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-ksi-navy/15 bg-ksi-softBlue/60 p-1 md:hidden dark:border-white/15 dark:bg-white/5">
+        {[
+          { id: 'pentagon' as const, label: 'Pentagon & Warna' },
+          { id: 'traits' as const, label: 'Kekuatan & Sisi' },
+          { id: 'path' as const, label: 'Arah & Simbol' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setMobileDetailTab(tab.id)}
+            className={`min-h-[40px] rounded-xl px-2 py-1.5 text-[11px] font-bold transition ${
+              mobileDetailTab === tab.id
+                ? 'bg-gradient-to-r from-[#0B2746] to-[#114A82] text-white shadow-sm dark:from-[#FFB61B] dark:to-[#FFD447] dark:text-ksi-deep'
+                : 'text-ksi-navy/80 hover:bg-white/60 dark:text-slate-300'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* PENTAGON ATTRIBUTES + SIGNATURE PALETTE + EMBLEM + ROLES */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="ksi-card p-5 space-y-2">
+        <div className={`ksi-card p-4 sm:p-5 space-y-2 ${mobileDetailTab === 'pentagon' ? 'block' : 'hidden md:block'}`}>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
             <Compass className="h-4 w-4" aria-hidden="true" />
             <span>Peta Karakter (5 Sumbu)</span>
@@ -601,7 +624,7 @@ export function FortuneAvatarReveal({
 
         <div className="space-y-4">
           {/* Signature 5-Color Palette */}
-          <div className="ksi-card p-4 space-y-3">
+          <div className={`ksi-card p-4 space-y-3 ${mobileDetailTab === 'pentagon' ? 'block' : 'hidden md:block'}`}>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
               <Palette className="h-4 w-4" aria-hidden="true" />
               <span>Signature Color Palette</span>
@@ -624,7 +647,7 @@ export function FortuneAvatarReveal({
           </div>
 
           {/* Persona Symbol & Emblem + Recommended Roles */}
-          <div className="ksi-card p-4 space-y-2.5">
+          <div className={`ksi-card p-4 space-y-2.5 ${mobileDetailTab === 'path' ? 'block' : 'hidden md:block'}`}>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
               <Shield className="h-4 w-4" aria-hidden="true" />
               <span>Simbol Persona • {fortune.universe.symbol.name}</span>
@@ -656,7 +679,7 @@ export function FortuneAvatarReveal({
       </div>
 
       {/* STRENGTHS & SHADOW POTENTIAL */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={`grid gap-4 md:grid-cols-2 ${mobileDetailTab === 'traits' ? 'grid' : 'hidden md:grid'}`}>
         <div className="ksi-card p-5 space-y-3">
           <h4 className="font-heading text-xs font-extrabold uppercase tracking-wider text-ksi-teal dark:text-emerald-300">
             Kekuatan Utama (Strengths &amp; Potential)
@@ -692,7 +715,7 @@ export function FortuneAvatarReveal({
       </div>
 
       {/* YOUR PATH OF DEVELOPMENT */}
-      <div className="ksi-soft-section border border-ksi-navy/15 p-5 space-y-2.5 dark:border-ksi-gold/25">
+      <div className={`ksi-soft-section border border-ksi-navy/15 p-4 sm:p-5 space-y-2.5 dark:border-ksi-gold/25 ${mobileDetailTab === 'path' ? 'block' : 'hidden md:block'}`}>
         <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
           <TrendingUp className="h-4 w-4" aria-hidden="true" />
           <span>Your Path of Development</span>

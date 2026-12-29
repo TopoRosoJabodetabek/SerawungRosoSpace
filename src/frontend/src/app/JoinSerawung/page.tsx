@@ -389,12 +389,12 @@ export default function JoinSerawungPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`mx-auto px-4 pb-28 pt-6 sm:px-6 transition-all duration-300 ${
+        className={`mx-auto px-3 pb-24 pt-3 sm:px-6 sm:pb-28 sm:pt-6 transition-all duration-300 ${
           step === 13 ? 'max-w-6xl' : 'max-w-3xl'
         }`}
       >
         {/* Sticky Header: Progress & Section Indicator */}
-        <div className="sticky top-[65px] z-30 mb-6 rounded-2xl border border-white/60 bg-white/85 px-4 py-3 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-ksi-deep/85">
+        <div className="sticky top-[60px] sm:top-[65px] z-30 mb-3.5 sm:mb-6 rounded-2xl border border-white/60 bg-white/85 px-3 py-2.5 sm:px-4 sm:py-3 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-ksi-deep/85">
           <div className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold">
             <span className="truncate text-ksi-navy dark:text-ksi-gold">{sectionLabel}</span>
             <button
@@ -416,7 +416,7 @@ export default function JoinSerawungPage() {
         </div>
 
         {/* Typeform Slide Card (Skeleton saat initial hydrate) */}
-        <div className="ksi-card min-h-[420px] flex flex-col justify-between overflow-hidden p-6 sm:p-10">
+        <div className="ksi-card min-h-[320px] sm:min-h-[420px] flex flex-col justify-between overflow-hidden p-4 sm:p-8 lg:p-10">
           {!mounted ? (
             <JoinFormSkeleton />
           ) : (
@@ -427,7 +427,7 @@ export default function JoinSerawungPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -18 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="space-y-6"
+              className="space-y-4 sm:space-y-6"
             >
           {/* STEP 0: Nama Lengkap, Panggilan, Gender (Icon Besar), & Avatar */}
           {step === 0 && (
@@ -985,12 +985,12 @@ export default function JoinSerawungPage() {
           )}
 
           {/* Sticky Bottom Bar (Navigation) */}
-        <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 dark:border-white/10">
+        <div className="mt-6 sm:mt-8 flex items-center justify-between gap-2 border-t border-slate-200 pt-4 sm:pt-5 dark:border-white/10">
           <button
             type="button"
             onClick={prevStep}
             disabled={step === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-ksi-navy hover:bg-ksi-softBlue disabled:opacity-30 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"
+            className="inline-flex min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-xl border border-slate-200 bg-white px-3.5 sm:px-4 py-2.5 text-sm font-semibold text-ksi-navy hover:bg-ksi-softBlue disabled:opacity-30 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
             <span>Sebelumnya</span>
@@ -1009,7 +1009,7 @@ export default function JoinSerawungPage() {
             <button
               type="button"
               onClick={nextStep}
-              className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold dark:bg-ksi-gold-grad dark:text-ksi-deep"
+              className="ksi-btn-ocean inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 sm:px-6 py-2.5 text-sm font-bold dark:bg-ksi-gold-grad dark:text-ksi-deep"
             >
               <span>Lanjut</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -1019,7 +1019,7 @@ export default function JoinSerawungPage() {
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="ksi-btn-gold inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm disabled:opacity-60"
+              className="ksi-btn-gold inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 sm:px-6 py-2.5 text-sm disabled:opacity-60"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{submitting ? 'Mengirim Journey...' : 'Submit & Buat Kartu'}</span>

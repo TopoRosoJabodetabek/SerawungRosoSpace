@@ -17,7 +17,7 @@ export default async function HomePage() {
   const articles = await fetchArticles();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-up">
+    <div className="mx-auto max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8 animate-fade-up">
       {/* Top Announcement Bar */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ksi-gold/40 bg-ksi-ivory/90 px-4 py-2.5 text-xs text-ksi-charcoal backdrop-blur-md shadow-sm dark:border-ksi-gold/30 dark:bg-ksi-deep/75 dark:text-slate-200">
         <div className="flex items-center gap-2">
@@ -35,7 +35,7 @@ export default async function HomePage() {
       </div>
 
       {/* Hero Section: Primary Ocean Gradient + Frosted Glass Panels */}
-      <section className="relative overflow-hidden rounded-[24px] bg-ksi-ocean p-6 text-white shadow-xl shadow-ksi-navy/20 sm:p-10 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+      <section className="relative overflow-hidden rounded-2xl sm:rounded-[24px] bg-ksi-ocean p-4 sm:p-10 text-white shadow-xl shadow-ksi-navy/20 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
         {/* Decorative ambient glow */}
         <div
           aria-hidden="true"
@@ -47,7 +47,7 @@ export default async function HomePage() {
             KOMUNITAS SERAWUNG INDONESIA • CONNECT. GROW. BELONG.
           </span>
 
-          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.15]">
+          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.15]">
             Ruang Bertemu, Berbagi Rasa, dan{' '}
             <span className="bg-ksi-gold-grad bg-clip-text text-transparent">
               Bertumbuh Bersama
