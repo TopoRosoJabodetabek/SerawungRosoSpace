@@ -20,8 +20,6 @@ import {
   computeFortuneProfile,
   EvolutionStage,
   FortuneProfile,
-  HeroArchetypeId,
-  TIBO_HEROES,
 } from '@/lib/fortuneAvatars';
 
 const MONTH_LABELS = [
@@ -391,7 +389,6 @@ export function FortuneAvatarReveal({
   const parsed = parseDobParts(dob);
   const [heroView, setHeroView] = useState<'avatar' | 'poster'>('avatar');
   const [evolution, setEvolution] = useState<EvolutionStage>('AWAKENED');
-  const [heroOverride, setHeroOverride] = useState<HeroArchetypeId | 'AUTO'>('AUTO');
 
   const fortune = useMemo(
     () =>
@@ -400,10 +397,9 @@ export function FortuneAvatarReveal({
         parsed.month,
         parsed.year,
         jenisKelamin,
-        evolution,
-        heroOverride
+        evolution
       ),
-    [parsed.day, parsed.month, parsed.year, jenisKelamin, evolution, heroOverride]
+    [parsed.day, parsed.month, parsed.year, jenisKelamin, evolution]
   );
 
   useEffect(() => {
@@ -437,78 +433,49 @@ export function FortuneAvatarReveal({
           </div>
         </div>
 
-        {/* Customizer Bar: Pilih Hero (Dynamic / Custom) + View Mode + Evolution */}
-        <div className="mt-4 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ksi-softBlue">
-              Kustomisasi Hero (Auto Weton / Pilih Sendiri):
+        {/* Info Hero Otomatis + Toggle View & Evolution */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-ksi-gold/30 bg-ksi-deep/75 px-3 py-1.5 text-[11px] font-bold text-ksi-gold">
+            <span>HERO: {fortune.hero.archetype} — {fortune.hero.title} (Tibo {fortune.hero.tibo})</span>
+            <span className="rounded-md bg-white/15 px-2 py-0.5 text-[10px] text-white">
+              {jenisKelamin || 'Laki-laki'}
             </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[10px]">
-                <button
-                  type="button"
-                  onClick={() => setHeroView('avatar')}
-                  className={`rounded-md px-2.5 py-1 font-semibold ${
-                    heroView === 'avatar' ? 'bg-ksi-gold text-ksi-deep' : 'text-white/80'
-                  }`}
-                >
-                  Clean Avatar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHeroView('poster')}
-                  className={`rounded-md px-2.5 py-1 font-semibold ${
-                    heroView === 'poster' ? 'bg-ksi-gold text-ksi-deep' : 'text-white/80'
-                  }`}
-                >
-                  Poster
-                </button>
-              </div>
-              <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[10px]">
-                {(['DORMANT', 'AWAKENED', 'ASCENDED'] as const).map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setEvolution(st)}
-                    className={`rounded-md px-2 py-1 font-semibold ${
-                      evolution === st ? 'bg-emerald-400 text-ksi-deep' : 'text-white/80'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setHeroOverride('AUTO')}
-              className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
-                heroOverride === 'AUTO'
-                  ? 'bg-ksi-gold text-ksi-deep shadow'
-                  : 'bg-white/10 text-white hover:bg-white/20'
-              }`}
-            >
-              Auto (Weton)
-            </button>
-            {TIBO_HEROES.map((h) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg bg-ksi-deep/75 p-0.5 text-[10px]">
               <button
-                key={h.archetype}
                 type="button"
-                onClick={() => setHeroOverride(h.archetype)}
-                className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
-                  (heroOverride === 'AUTO'
-                    ? fortune.hero.archetype === h.archetype
-                    : heroOverride === h.archetype)
-                    ? 'border border-ksi-gold bg-white/25 text-ksi-gold'
-                    : 'bg-white/10 text-white/80 hover:bg-white/20'
+                onClick={() => setHeroView('avatar')}
+                className={`rounded-md px-2.5 py-1 font-semibold ${
+                  heroView === 'avatar' ? 'bg-ksi-gold text-ksi-deep' : 'text-white/80'
                 }`}
               >
-                {h.archetype} ({h.tibo})
+                Clean Avatar
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setHeroView('poster')}
+                className={`rounded-md px-2.5 py-1 font-semibold ${
+                  heroView === 'poster' ? 'bg-ksi-gold text-ksi-deep' : 'text-white/80'
+                }`}
+              >
+                Poster
+              </button>
+            </div>
+            <div className="inline-flex rounded-lg bg-ksi-deep/75 p-0.5 text-[10px]">
+              {(['DORMANT', 'AWAKENED', 'ASCENDED'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setEvolution(st)}
+                  className={`rounded-md px-2 py-1 font-semibold ${
+                    evolution === st ? 'bg-emerald-400 text-ksi-deep' : 'text-white/80'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -546,7 +513,7 @@ export function FortuneAvatarReveal({
           </div>
 
           <div className="space-y-3 lg:col-span-5">
-            <div className="rounded-2xl border border-ksi-gold/30 bg-white/10 p-4">
+            <div className="rounded-2xl border border-ksi-gold/30 bg-ksi-deep/75 p-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-ksi-gold">
                 CORE {corePad} : {fortune.relic.archetype} — RELICS {corePad}
               </p>
@@ -556,7 +523,7 @@ export function FortuneAvatarReveal({
               <p className="text-xs text-ksi-softBlue">{fortune.relic.relicTitle} • Energi: {fortune.relic.energyType}</p>
             </div>
 
-            <div className="rounded-2xl border border-emerald-400/30 bg-white/10 p-4">
+            <div className="rounded-2xl border border-emerald-400/30 bg-ksi-deep/75 p-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
                 SURFACE / KARAKTER {surfPad} : {fortune.relic.surfaceCharacter} — RELICS {surfPad}
               </p>
@@ -565,7 +532,7 @@ export function FortuneAvatarReveal({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
+            <div className="rounded-2xl border border-white/15 bg-ksi-deep/75 p-4">
               <p className="text-[10px] font-bold uppercase tracking-wider text-ksi-softBlue">
                 PERSONA UTAMA
               </p>
