@@ -431,7 +431,7 @@ export function FortuneAvatarReveal({
   const parsed = parseDobParts(dob);
   const [heroView, setHeroView] = useState<'avatar' | 'poster'>('avatar');
   const [evolution, setEvolution] = useState<EvolutionStage>('AWAKENED');
-  const [mobileDetailTab, setMobileDetailTab] = useState<'pentagon' | 'traits' | 'path'>('pentagon');
+  const [mobileDetailTab, setMobileDetailTab] = useState<'pentagon' | 'swot' | 'traits' | 'path'>('pentagon');
 
   const fortune = useMemo(
     () =>
@@ -591,17 +591,18 @@ export function FortuneAvatarReveal({
       </div>
 
       {/* MOBILE ANTI-SCROLLISH TAB SWITCHER (< md) */}
-      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-ksi-navy/15 bg-ksi-softBlue/60 p-1 md:hidden dark:border-white/15 dark:bg-white/5">
+      <div className="grid grid-cols-4 gap-1 rounded-2xl border border-ksi-navy/15 bg-ksi-softBlue/60 p-1 md:hidden dark:border-white/15 dark:bg-white/5">
         {[
-          { id: 'pentagon' as const, label: 'Pentagon & Warna' },
-          { id: 'traits' as const, label: 'Kekuatan & Sisi' },
-          { id: 'path' as const, label: 'Arah & Simbol' },
+          { id: 'pentagon' as const, label: 'Pentagon' },
+          { id: 'swot' as const, label: 'SWOT' },
+          { id: 'traits' as const, label: 'Kekuatan' },
+          { id: 'path' as const, label: 'Arah' },
         ].map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setMobileDetailTab(tab.id)}
-            className={`min-h-[40px] rounded-xl px-2 py-1.5 text-[11px] font-bold transition ${
+            className={`min-h-[40px] rounded-xl px-1.5 py-1.5 text-[11px] font-bold transition ${
               mobileDetailTab === tab.id
                 ? 'bg-gradient-to-r from-[#0B2746] to-[#114A82] text-white shadow-sm dark:from-[#FFB61B] dark:to-[#FFD447] dark:text-ksi-deep'
                 : 'text-ksi-navy/80 hover:bg-white/60 dark:text-slate-300'
@@ -675,6 +676,77 @@ export function FortuneAvatarReveal({
               ))}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* GRAFIK SWOT (STRENGTHS, WEAKNESSES, OPPORTUNITIES, THREATS) */}
+      <div className={`ksi-card p-4 sm:p-5 space-y-4 ${mobileDetailTab === 'swot' ? 'block' : 'hidden md:block'}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+            <TrendingUp className="h-4 w-4" aria-hidden="true" />
+            <span>Grafik &amp; Matriks SWOT Persona</span>
+          </div>
+          <span className="rounded-full bg-ksi-softBlue px-2.5 py-0.5 text-[10px] font-bold text-ksi-navy dark:bg-white/10 dark:text-slate-200">
+            Core {corePad} × Surface {surfPad}
+          </span>
+        </div>
+
+        {/* Visual Bar Chart SWOT */}
+        <div className="space-y-2.5 rounded-2xl bg-slate-50/80 p-3.5 dark:bg-white/5">
+          {fortune.universe.swot.map((q) => {
+            const barGrad =
+              q.code === 'S'
+                ? 'from-emerald-500 to-teal-400'
+                : q.code === 'W'
+                  ? 'from-amber-500 to-yellow-400'
+                  : q.code === 'O'
+                    ? 'from-sky-600 to-cyan-400'
+                    : 'from-rose-500 to-orange-400';
+            return (
+              <div key={q.code} className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] font-bold">
+                  <span className="text-ksi-navy dark:text-slate-100">
+                    [{q.code}] {q.label}
+                  </span>
+                  <span className="font-mono text-ksi-navy dark:text-ksi-gold">{q.score}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-white/10">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${q.score}%` }}
+                    transition={{ duration: 0.45, ease: 'easeOut' }}
+                    className={`h-full rounded-full bg-gradient-to-r ${barGrad}`}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* 2x2 Matrix Detail */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {fortune.universe.swot.map((q) => {
+            const cardStyle =
+              q.code === 'S'
+                ? 'border-emerald-300/60 bg-emerald-50/60 dark:border-emerald-400/25 dark:bg-emerald-500/10'
+                : q.code === 'W'
+                  ? 'border-amber-300/60 bg-amber-50/70 dark:border-amber-400/25 dark:bg-amber-500/10'
+                  : q.code === 'O'
+                    ? 'border-sky-300/60 bg-sky-50/70 dark:border-sky-400/25 dark:bg-sky-500/10'
+                    : 'border-rose-300/60 bg-rose-50/70 dark:border-rose-400/25 dark:bg-rose-500/10';
+            return (
+              <div key={q.code} className={`rounded-2xl border p-3 text-xs ${cardStyle}`}>
+                <p className="font-heading font-extrabold text-ksi-navy dark:text-white">
+                  {q.code} — {q.label}
+                </p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] text-ksi-slate dark:text-slate-200">
+                  {q.points.map((pt, idx) => (
+                    <li key={idx}>{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </div>
 

@@ -58,6 +58,13 @@ export interface ShadowItem {
   management: string;
 }
 
+export interface SwotQuadrant {
+  code: 'S' | 'W' | 'O' | 'T';
+  label: string;
+  score: number;
+  points: string[];
+}
+
 export interface NumerologyProfileDetails {
   heroPersonaName: string;
   heroPersonaTitle: string;
@@ -65,6 +72,7 @@ export interface NumerologyProfileDetails {
   signatureAbility: string;
   recommendedRoles: string[];
   attributes: CharacterAttributes;
+  swot: SwotQuadrant[];
   strengths: StrengthItem[];
   shadows: ShadowItem[];
   development: {
@@ -615,6 +623,53 @@ export function computeFortuneProfile(
     `Style: Polished 3D-inspired cartoon mascot, oversized expressive sparkling eyes, clean transparent background, cinematic rim lighting, no watermark.`,
   ].join('\n');
 
+  const attrValues = Object.values(attributes).sort((a, b) => b - a);
+  const topTwoAvg = Math.round((attrValues[0] + attrValues[1]) / 2);
+  const lowTwoAvg = Math.round((attrValues[3] + attrValues[4]) / 2);
+  const oppScore = clampAttr(Math.round((attributes.creativity + attributes.strategy + attributes.empathy) / 3));
+  const weakScore = clampAttr(Math.round((100 - lowTwoAvg) * 0.85) + 18);
+  const threatScore = clampAttr(Math.round((100 - attributes.resilience) * 0.75) + 22);
+
+  const swot: SwotQuadrant[] = [
+    {
+      code: 'S',
+      label: 'Strengths (Kekuatan)',
+      score: topTwoAvg,
+      points: [
+        coreMeta.baseStrength.name,
+        `Ekspresi ${surfaceMeta.character}`,
+        `Daya Tibo ${heroMeta.tibo} (${heroMeta.archetype})`,
+      ],
+    },
+    {
+      code: 'W',
+      label: 'Weaknesses (Area Tumbuh)',
+      score: weakScore,
+      points: [
+        coreMeta.baseShadow.name,
+        `Ketidakseimbangan saat ${surfaceShort.toLowerCase()} tertekan`,
+      ],
+    },
+    {
+      code: 'O',
+      label: 'Opportunities (Peluang)',
+      score: oppScore,
+      points: [
+        coreMeta.devPrimary,
+        `Peran strategis: ${coreMeta.roles.slice(0, 2).join(' & ')}`,
+      ],
+    },
+    {
+      code: 'T',
+      label: 'Threats (Tantangan Luar)',
+      score: threatScore,
+      points: [
+        'Perfeksionisme target tanpa jeda pemulihan',
+        `Ritme cepat yang menguji ketahanan ${heroMeta.tibo}`,
+      ],
+    },
+  ];
+
   const universe: NumerologyProfileDetails = {
     heroPersonaName,
     heroPersonaTitle,
@@ -622,6 +677,7 @@ export function computeFortuneProfile(
     signatureAbility: `${coreMeta.relic} — ${surfaceMeta.character} Resonance`,
     recommendedRoles: [...coreMeta.roles],
     attributes,
+    swot,
     strengths: [
       {
         name: coreMeta.baseStrength.name,
