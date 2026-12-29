@@ -153,14 +153,24 @@ export function PhoneInputWithCountry({
           <span>{selected.dial}</span>
           <ChevronDown className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
         </button>
-        <input
-          type="tel"
-          inputMode="numeric"
-          value={value}
-          onChange={(e) => onChange(formatLocalPhoneDigits(e.target.value))}
-          placeholder={placeholder}
-          className="w-full bg-transparent px-4 py-3.5 text-base tracking-wide text-ksi-charcoal placeholder:text-ksi-slate/70 focus:outline-none dark:text-white"
-        />
+        <div className="relative flex flex-1 items-center">
+          <input
+            type="tel"
+            inputMode="numeric"
+            value={value}
+            onChange={(e) => onChange(formatLocalPhoneDigits(e.target.value))}
+            placeholder={placeholder}
+            className="w-full bg-transparent py-3.5 pl-4 pr-11 text-base tracking-wide text-ksi-charcoal placeholder:text-ksi-slate/70 focus:outline-none dark:text-white"
+          />
+          <svg
+            viewBox="0 0 24 24"
+            className="pointer-events-none absolute right-3.5 h-5 w-5 text-[#25D366] drop-shadow-sm"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.031-1.313-5.016-4.375-5.172-4.578-.141-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.625 1.609.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z" />
+          </svg>
+        </div>
       </div>
 
       {open && (

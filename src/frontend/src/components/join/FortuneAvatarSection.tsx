@@ -1,20 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   Briefcase,
+  Calendar,
   ChevronDown,
   ChevronUp,
   Compass,
-  Copy,
   Palette,
   Shield,
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
-import { swalToast } from '@/lib/swal';
 import {
   CharacterAttributes,
   computeFortuneProfile,
@@ -111,10 +110,10 @@ function SlotWheel({ label, items, selectedValue, onSelect }: SlotWheelProps) {
 
         <motion.div
           key={selectedValue}
-          initial={{ y: 6, opacity: 0.6 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.16 }}
-          className="w-full bg-gradient-to-r from-ksi-navy via-ksi-ocean to-ksi-navy py-2.5 text-center font-heading text-lg font-extrabold text-white shadow-inner dark:from-ksi-gold dark:via-amber-400 dark:to-ksi-gold dark:text-ksi-deep"
+          initial={{ y: 12, scale: 0.9, opacity: 0.45 }}
+          animate={{ y: 0, scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 20 }}
+          className="w-full bg-gradient-to-r from-ksi-navy via-ksi-ocean to-ksi-navy py-3 text-center font-heading text-lg font-extrabold text-white shadow-inner dark:from-ksi-gold dark:via-amber-400 dark:to-ksi-gold dark:text-ksi-deep"
         >
           {items[currentIdx].display}
         </motion.div>
@@ -155,9 +154,11 @@ export function DobSlotDial({ value, jenisKelamin, onChange }: DobSlotDialProps)
   const [day, setDay] = useState(parsed.day);
   const [month, setMonth] = useState(parsed.month);
   const [year, setYear] = useState(parsed.year);
+  const dateInputRef = useRef<HTMLInputElement>(null);
 
   const maxDay = daysInMonth(month, year);
   const clampedDay = Math.min(day, maxDay);
+  const isoDateValue = `${year}-${String(month).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
 
   const dayItems = useMemo(
     () =>
@@ -202,13 +203,54 @@ export function DobSlotDial({ value, jenisKelamin, onChange }: DobSlotDialProps)
         <span className="text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
           Slot Dial Tanggal Lahir (HH-BB-TTTT)
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <input
+              ref={dateInputRef}
+              type="date"
+              min="1940-01-01"
+              max="2016-12-31"
+              value={isoDateValue}
+              onChange={(e) => {
+                const parts = e.target.value.split('-').map(Number);
+                if (parts.length === 3 && !parts.some(Number.isNaN)) {
+                  setYear(parts[0]);
+                  setMonth(parts[1]);
+                  setDay(parts[2]);
+                }
+              }}
+              aria-label="Pilih Tanggal Lahir dari Kalender"
+              className="sr-only"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const el = dateInputRef.current;
+                if (!el) return;
+                if (typeof el.showPicker === 'function') {
+                  el.showPicker();
+                } else {
+                  el.click();
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-ksi-navy/20 bg-white px-3 py-1 text-xs font-bold text-ksi-navy shadow-sm transition-transform hover:scale-105 dark:border-white/20 dark:bg-ksi-deep dark:text-ksi-gold"
+            >
+              <Calendar className="h-3.5 w-3.5 text-ksi-royal dark:text-ksi-gold" aria-hidden="true" />
+              <span>Pilih Kalender</span>
+            </button>
+          </div>
           <span className="rounded-full bg-white px-3 py-1 font-mono text-xs font-bold text-ksi-navy shadow-sm dark:bg-ksi-deep dark:text-ksi-gold">
             {fortune.dobFormatted}
           </span>
-          <span className="rounded-full bg-ksi-gold/25 px-3 py-1 text-xs font-bold text-ksi-navy dark:text-ksi-gold">
+          <motion.span
+            key={age}
+            initial={{ scale: 0.85 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 16 }}
+            className="rounded-full bg-ksi-gold/25 px-3 py-1 text-xs font-bold text-ksi-navy dark:text-ksi-gold"
+          >
             Usia: {age} Tahun
-          </span>
+          </motion.span>
         </div>
       </div>
 
@@ -671,34 +713,6 @@ export function FortuneAvatarReveal({
         <p className="pt-1 text-[11px] italic text-ksi-slate dark:text-ksi-gold/90">
           &ldquo;{fortune.universe.development.reminder}&rdquo;
         </p>
-      </div>
-
-      {/* AUTO-GENERATED DYNAMIC HERO PROMPT */}
-      <div className="ksi-card p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            <span>Dynamic Hero &amp; Relic Prompt (Otomatis dari Tanggal Lahir)</span>
-          </div>
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(fortune.universe.dynamicPrompt);
-                await swalToast('success', 'Prompt Dynamic Hero berhasil disalin!');
-              } catch {
-                await swalToast('info', 'Silakan salin prompt secara manual.');
-              }
-            }}
-            className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs"
-          >
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Salin Prompt</span>
-          </button>
-        </div>
-        <pre className="whitespace-pre-wrap rounded-2xl border border-slate-200 bg-ksi-softBlue/45 p-4 font-mono text-[11px] leading-relaxed text-ksi-charcoal dark:border-white/10 dark:bg-black/30 dark:text-slate-200">
-          {fortune.universe.dynamicPrompt}
-        </pre>
       </div>
     </div>
   );

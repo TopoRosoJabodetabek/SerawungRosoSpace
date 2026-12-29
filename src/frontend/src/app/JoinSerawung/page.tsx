@@ -39,6 +39,20 @@ import {
   DobSlotDial,
   FortuneAvatarReveal,
 } from '@/components/join/FortuneAvatarSection';
+import {
+  CalloutFloatingBanner,
+  FacebookLogo,
+  GmailLogo,
+  InstagramLogo,
+  InterestFloatingCluster,
+  MagnifierFloatingBanner,
+  ProductivityFloatingCluster,
+  SpiritualRoadFloatingBanner,
+  ThreadsLogo,
+  UsahaFloatingCluster,
+  WebsiteFloatingIcon,
+  XLogo,
+} from '@/components/join/StepFloatingVisuals';
 import { FortuneProfile } from '@/lib/fortuneAvatars';
 import {
   generatePersonaCardPngBase64,
@@ -511,10 +525,9 @@ export default function JoinSerawungPage() {
                 />
 
                 <div className="relative">
-                  <Mail
-                    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ksi-navy dark:text-ksi-gold"
-                    aria-hidden="true"
-                  />
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
+                    <GmailLogo className="h-5 w-5" />
+                  </span>
                   <input
                     type="email"
                     value={form.email}
@@ -538,41 +551,66 @@ export default function JoinSerawungPage() {
                 Sosial Media &amp; Web Karya Pribadimu
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={form.sosmed_ig}
-                  onChange={(e) => updateField('sosmed_ig', e.target.value)}
-                  placeholder="Instagram (@username)"
-                  className="ksi-input"
-                />
-                <input
-                  type="text"
-                  value={form.sosmed_x}
-                  onChange={(e) => updateField('sosmed_x', e.target.value)}
-                  placeholder="X / Twitter (@username)"
-                  className="ksi-input"
-                />
-                <input
-                  type="text"
-                  value={form.sosmed_fb}
-                  onChange={(e) => updateField('sosmed_fb', e.target.value)}
-                  placeholder="Facebook (URL / Nama)"
-                  className="ksi-input"
-                />
-                <input
-                  type="text"
-                  value={form.sosmed_threads}
-                  onChange={(e) => updateField('sosmed_threads', e.target.value)}
-                  placeholder="Threads (@username)"
-                  className="ksi-input"
-                />
-                <input
-                  type="url"
-                  value={form.web_karya}
-                  onChange={(e) => updateField('web_karya', e.target.value)}
-                  placeholder="Website / Portofolio Karya (https://...)"
-                  className="ksi-input sm:col-span-2"
-                />
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                    <InstagramLogo className="h-4 w-4" />
+                  </span>
+                  <input
+                    type="text"
+                    value={form.sosmed_ig}
+                    onChange={(e) => updateField('sosmed_ig', e.target.value)}
+                    placeholder="Instagram (@username)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-900 dark:text-white">
+                    <XLogo className="h-4 w-4" />
+                  </span>
+                  <input
+                    type="text"
+                    value={form.sosmed_x}
+                    onChange={(e) => updateField('sosmed_x', e.target.value)}
+                    placeholder="X / Twitter (@username)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                    <FacebookLogo className="h-4 w-4" />
+                  </span>
+                  <input
+                    type="text"
+                    value={form.sosmed_fb}
+                    onChange={(e) => updateField('sosmed_fb', e.target.value)}
+                    placeholder="Facebook (URL / Nama)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-900 dark:text-white">
+                    <ThreadsLogo className="h-4 w-4" />
+                  </span>
+                  <input
+                    type="text"
+                    value={form.sosmed_threads}
+                    onChange={(e) => updateField('sosmed_threads', e.target.value)}
+                    placeholder="Threads (@username)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
+                <div className="relative sm:col-span-2">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                    <WebsiteFloatingIcon />
+                  </span>
+                  <input
+                    type="url"
+                    value={form.web_karya}
+                    onChange={(e) => updateField('web_karya', e.target.value)}
+                    placeholder="Website / Portofolio Karya (https://...)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
               </div>
             </>
           )}
@@ -585,7 +623,9 @@ export default function JoinSerawungPage() {
                 <span className="text-xs font-bold uppercase tracking-widest">Awal Pertemuan</span>
               </div>
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
-                Darimana kamu mengenal Serawung Roso / Toporoso?
+                Darimana kamu mengenal Serawung Roso /{' '}
+                <span className="text-slate-950 dark:text-white">Topo</span>
+                <span className="text-amber-400">Roso</span>?
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <select
@@ -628,8 +668,11 @@ export default function JoinSerawungPage() {
                 <span className="text-xs font-bold uppercase tracking-widest">Kesan &amp; Rasa</span>
               </div>
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
-                Apa Pendapatmu mengenai Komunitas Serawung Roso &amp; Toporoso
+                Apa Pendapatmu mengenai Komunitas Serawung Roso &amp;{' '}
+                <span className="text-slate-950 dark:text-white">Topo</span>
+                <span className="text-amber-400">Roso</span>
               </h2>
+              <CalloutFloatingBanner />
               <RichTextEditor
                 value={form.kesan_html}
                 onChange={(html) => updateField('kesan_html', html)}
@@ -654,6 +697,7 @@ export default function JoinSerawungPage() {
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Ceritakan Perjalanan Spiritualmu
               </h2>
+              <SpiritualRoadFloatingBanner />
               <textarea
                 rows={4}
                 value={form.perjalanan_spiritual_teks}
@@ -679,8 +723,10 @@ export default function JoinSerawungPage() {
                 <span className="text-xs font-bold uppercase tracking-widest">Harapan</span>
               </div>
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
-                Ke TopoRoso, apa yang kamu cari?
+                Ke <span className="text-slate-950 dark:text-white">Topo</span>
+                <span className="text-amber-400">Roso</span>, apa yang kamu cari?
               </h2>
+              <MagnifierFloatingBanner />
               <DoodleCanvas
                 label="Kanvas Harapan — Gambar atau tulis singkat"
                 initialDataUrl={form.doodle_tujuan_base64}
@@ -706,6 +752,7 @@ export default function JoinSerawungPage() {
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Sebutkan hal yang paling kamu tertarik
               </h2>
+              <InterestFloatingCluster />
               <InterestTagger
                 tags={form.interest_tags}
                 onChange={(tags) => updateField('interest_tags', tags)}
@@ -723,6 +770,7 @@ export default function JoinSerawungPage() {
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Share kegiatan produktivitasmu saat ini
               </h2>
+              <ProductivityFloatingCluster />
               <div className="space-y-4">
                 <select
                   value={form.kategori_kegiatan}
@@ -766,31 +814,47 @@ export default function JoinSerawungPage() {
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
                 Sosial Media Kegiatan / Usaha &amp; Karya
               </h2>
+              <UsahaFloatingCluster />
               <div className="grid gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={form.usaha_ig}
-                  onChange={(e) => updateField('usaha_ig', e.target.value)}
-                  placeholder="Instagram Usaha"
-                  className="ksi-input"
-                />
-                <input
-                  type="text"
-                  value={form.usaha_tokped}
-                  onChange={(e) => updateField('usaha_tokped', e.target.value)}
-                  placeholder="Tokopedia (Link / Nama Toko)"
-                  className="ksi-input"
-                />
-                <input
-                  type="text"
-                  value={form.usaha_shopee}
-                  onChange={(e) => updateField('usaha_shopee', e.target.value)}
-                  placeholder="Shopee (Link / Nama Toko)"
-                  className="ksi-input"
-                />
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                    <InstagramLogo className="h-4 w-4" />
+                  </span>
+                  <input
+                    type="text"
+                    value={form.usaha_ig}
+                    onChange={(e) => updateField('usaha_ig', e.target.value)}
+                    placeholder="Instagram Usaha"
+                    className="ksi-input pl-10"
+                  />
+                </div>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 inline-flex h-4 w-4 items-center justify-center rounded bg-[#03AC0E] text-[9px] font-extrabold text-white">
+                    T
+                  </span>
+                  <input
+                    type="text"
+                    value={form.usaha_tokped}
+                    onChange={(e) => updateField('usaha_tokped', e.target.value)}
+                    placeholder="Tokopedia (Link / Nama Toko)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 inline-flex h-4 w-4 items-center justify-center rounded bg-[#EE4D2D] text-[9px] font-extrabold text-white">
+                    S
+                  </span>
+                  <input
+                    type="text"
+                    value={form.usaha_shopee}
+                    onChange={(e) => updateField('usaha_shopee', e.target.value)}
+                    placeholder="Shopee (Link / Nama Toko)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
                 <div className="relative">
                   <Globe
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-slate"
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-royal dark:text-sky-300"
                     aria-hidden="true"
                   />
                   <input
@@ -801,13 +865,19 @@ export default function JoinSerawungPage() {
                     className="ksi-input pl-10"
                   />
                 </div>
-                <input
-                  type="text"
-                  value={form.usaha_alamat_toko}
-                  onChange={(e) => updateField('usaha_alamat_toko', e.target.value)}
-                  placeholder="Alamat Toko / Studio (Opsional)"
-                  className="ksi-input sm:col-span-2"
-                />
+                <div className="relative sm:col-span-2">
+                  <Store
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-600"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={form.usaha_alamat_toko}
+                    onChange={(e) => updateField('usaha_alamat_toko', e.target.value)}
+                    placeholder="Alamat Toko / Studio (Opsional)"
+                    className="ksi-input pl-10"
+                  />
+                </div>
               </div>
             </>
           )}
