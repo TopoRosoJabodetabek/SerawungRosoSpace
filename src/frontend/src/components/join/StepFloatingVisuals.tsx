@@ -99,35 +99,38 @@ export function ShopeeLogo({ className = 'h-5 w-5' }: { className?: string }) {
 }
 
 /**
- * Step 7: Gambar Callout SVG Besar Animatif
+ * Step 7: Semi-Hero Floating Callout SVG Besar
  */
 export function CalloutFloatingBanner() {
   return (
-    <div className="flex justify-center py-1">
+    <div className="flex justify-center py-2">
       <motion.svg
-        viewBox="0 0 260 115"
-        className="h-28 w-auto drop-shadow-md"
-        animate={{ y: [0, -7, 0] }}
+        viewBox="0 0 360 150"
+        className="h-36 w-full max-w-md drop-shadow-lg sm:h-40"
+        animate={{ y: [0, -8, 0] }}
         transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
         aria-hidden="true"
       >
         <defs>
           <linearGradient id="callout-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0F4C81" />
+            <stop offset="0%" stopColor="#0B2746" />
+            <stop offset="60%" stopColor="#0F4C81" />
             <stop offset="100%" stopColor="#1E73BE" />
           </linearGradient>
         </defs>
-        <rect x="28" y="14" width="186" height="68" rx="22" fill="url(#callout-bg)" />
-        <path d="M72 82 L58 102 L94 82 Z" fill="#0F4C81" />
-        <circle cx="82" cy="48" r="7" fill="#FFB61B" />
-        <circle cx="121" cy="48" r="7" fill="#FFF0CC" />
-        <circle cx="160" cy="48" r="7" fill="#FFB61B" />
+        <ellipse cx="180" cy="136" rx="110" ry="8" fill="rgba(15, 76, 129, 0.14)" />
+        <rect x="44" y="16" width="246" height="92" rx="28" fill="url(#callout-bg)" />
+        <path d="M98 108 L78 134 L128 108 Z" fill="#0F4C81" />
+        <circle cx="116" cy="62" r="10" fill="#FFB61B" />
+        <circle cx="167" cy="62" r="10" fill="#FFF0CC" />
+        <circle cx="218" cy="62" r="10" fill="#FFB61B" />
         <motion.g
-          animate={{ scale: [1, 1.18, 1] }}
+          animate={{ scale: [1, 1.18, 1], y: [0, -4, 0] }}
           transition={{ repeat: Infinity, duration: 2.2 }}
         >
+          <circle cx="298" cy="34" r="22" fill="#FFF1F2" stroke="#F43F5E" strokeWidth="3" />
           <path
-            d="M214 26 C214 19, 224 19, 226 26 C228 19, 238 19, 238 26 C238 35, 226 42, 226 42 C226 42, 214 35, 214 26 Z"
+            d="M286 31 C286 24, 296 24, 298 31 C300 24, 310 24, 310 31 C310 40, 298 47, 298 47 C298 47, 286 40, 286 31 Z"
             fill="#F43F5E"
           />
         </motion.g>
@@ -137,26 +140,27 @@ export function CalloutFloatingBanner() {
 }
 
 /**
- * Step 8: Gambar Road & Floating Spark SVG Besar
+ * Step 8: Semi-Hero Floating Road & Spark SVG Besar
  */
 export function SpiritualRoadFloatingBanner() {
   return (
-    <div className="flex justify-center py-1">
+    <div className="flex justify-center py-2">
       <motion.svg
-        viewBox="0 0 280 120"
-        className="h-28 w-auto drop-shadow-md"
-        animate={{ y: [0, -6, 0] }}
+        viewBox="0 0 380 155"
+        className="h-36 w-full max-w-md drop-shadow-lg sm:h-40"
+        animate={{ y: [0, -8, 0] }}
         transition={{ repeat: Infinity, duration: 3.8, ease: 'easeInOut' }}
         aria-hidden="true"
       >
-        <path d="M30 108 Q110 85 135 55 T230 22" fill="none" stroke="#0B2746" strokeWidth="26" strokeLinecap="round" className="dark:stroke-sky-900" />
-        <path d="M30 108 Q110 85 135 55 T230 22" fill="none" stroke="#FFB61B" strokeWidth="3" strokeDasharray="10 10" strokeLinecap="round" />
+        <ellipse cx="190" cy="142" rx="135" ry="9" fill="rgba(15, 76, 129, 0.14)" />
+        <path d="M36 132 Q140 105 178 66 T322 28" fill="none" stroke="#0B2746" strokeWidth="34" strokeLinecap="round" className="dark:stroke-sky-900" />
+        <path d="M36 132 Q140 105 178 66 T322 28" fill="none" stroke="#FFB61B" strokeWidth="4" strokeDasharray="12 12" strokeLinecap="round" />
         <motion.g
-          animate={{ y: [0, -8, 0], rotate: [0, 12, -12, 0] }}
+          animate={{ y: [0, -10, 0], rotate: [0, 12, -12, 0] }}
           transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
         >
-          <path d="M235 10 L240 24 L254 29 L240 34 L235 48 L230 34 L216 29 L230 24 Z" fill="#FFB61B" />
-          <path d="M76 26 L79 34 L87 37 L79 40 L76 48 L73 40 L65 37 L73 34 Z" fill="#38BDF8" />
+          <path d="M326 10 L333 28 L351 35 L333 42 L326 60 L319 42 L301 35 L319 28 Z" fill="#FFB61B" />
+          <path d="M96 32 L101 44 L113 49 L101 54 L96 66 L91 54 L79 49 L91 44 Z" fill="#38BDF8" />
         </motion.g>
       </motion.svg>
     </div>
@@ -164,122 +168,150 @@ export function SpiritualRoadFloatingBanner() {
 }
 
 /**
- * Step 9: Animasi Magnifier SVG Besar
+ * Step 9: Semi-Hero Floating Magnifier SVG Besar
  */
 export function MagnifierFloatingBanner() {
   return (
-    <div className="flex justify-center py-1">
+    <div className="flex justify-center py-2">
       <motion.svg
-        viewBox="0 0 220 120"
-        className="h-28 w-auto drop-shadow-md"
-        animate={{ x: [0, 10, -8, 0], y: [0, -7, 3, 0], rotate: [0, 6, -5, 0] }}
+        viewBox="0 0 320 155"
+        className="h-36 w-full max-w-md drop-shadow-lg sm:h-40"
+        animate={{ x: [0, 12, -10, 0], y: [0, -8, 4, 0], rotate: [0, 5, -4, 0] }}
         transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut' }}
         aria-hidden="true"
       >
-        <circle cx="96" cy="54" r="34" fill="rgba(56, 189, 248, 0.18)" stroke="#0F4C81" strokeWidth="7" />
-        <circle cx="85" cy="43" r="8" fill="rgba(255,255,255,0.65)" />
-        <line x1="121" y1="79" x2="152" y2="108" stroke="#FFB61B" strokeWidth="11" strokeLinecap="round" />
-        <path d="M168 24 L172 34 L182 38 L172 42 L168 52 L164 42 L154 38 L164 34 Z" fill="#FFB61B" />
+        <ellipse cx="160" cy="142" rx="95" ry="8" fill="rgba(15, 76, 129, 0.14)" />
+        <circle cx="136" cy="68" r="46" fill="rgba(56, 189, 248, 0.22)" stroke="#0F4C81" strokeWidth="9" />
+        <circle cx="120" cy="52" r="11" fill="rgba(255,255,255,0.72)" />
+        <line x1="170" y1="102" x2="214" y2="140" stroke="#FFB61B" strokeWidth="14" strokeLinecap="round" />
+        <path d="M236 26 L242 40 L256 46 L242 52 L236 66 L230 52 L216 46 L230 40 Z" fill="#FFB61B" />
       </motion.svg>
     </div>
   );
 }
 
 /**
- * Step 10: SVG Besar Floating — Hobby, Love, Buku, Magnifier, Teropong
+ * Step 10: Semi-Hero Floating Scene — Hobby, Love, Buku, Magnifier, Teropong
  */
 export function InterestFloatingCluster() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-4 py-1">
-      {/* Hobby (Palette) */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -7, 0] }} transition={{ repeat: Infinity, duration: 3, delay: 0 }} aria-hidden="true">
-        <circle cx="32" cy="32" r="24" fill="#F3E8FF" stroke="#7C3AED" strokeWidth="2.5" />
-        <circle cx="24" cy="24" r="4" fill="#EF4444" />
-        <circle cx="38" cy="22" r="4" fill="#F59E0B" />
-        <circle cx="42" cy="36" r="4" fill="#10B981" />
-        <circle cx="25" cy="40" r="4" fill="#3B82F6" />
-      </motion.svg>
-      {/* Love */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3.2, delay: 0.3 }} aria-hidden="true">
-        <path d="M32 52 C14 40 10 26 17 18 C23 12 31 15 32 22 C33 15 41 12 47 18 C54 26 50 40 32 52 Z" fill="#F43F5E" />
-      </motion.svg>
-      {/* Buku */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -7, 0] }} transition={{ repeat: Infinity, duration: 3.4, delay: 0.6 }} aria-hidden="true">
-        <path d="M10 16 Q22 12 32 20 Q42 12 54 16 V48 Q42 44 32 52 Q22 44 10 48 Z" fill="#0F4C81" stroke="#FFB61B" strokeWidth="2.5" />
-        <line x1="32" y1="20" x2="32" y2="52" stroke="#FFB61B" strokeWidth="2" />
-      </motion.svg>
-      {/* Magnifier */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3.1, delay: 0.9 }} aria-hidden="true">
-        <circle cx="28" cy="28" r="15" fill="#E0F2FE" stroke="#0284C7" strokeWidth="4" />
-        <line x1="39" y1="39" x2="52" y2="52" stroke="#FFB61B" strokeWidth="6" strokeLinecap="round" />
-      </motion.svg>
-      {/* Teropong */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -7, 0] }} transition={{ repeat: Infinity, duration: 3.5, delay: 1.2 }} aria-hidden="true">
-        <rect x="12" y="20" width="16" height="26" rx="6" fill="#1E293B" stroke="#FFB61B" strokeWidth="2" />
-        <rect x="36" y="20" width="16" height="26" rx="6" fill="#1E293B" stroke="#FFB61B" strokeWidth="2" />
-        <rect x="27" y="28" width="10" height="8" fill="#FFB61B" />
+    <div className="flex justify-center py-2">
+      <motion.svg
+        viewBox="0 0 460 150"
+        className="h-36 w-full max-w-lg drop-shadow-lg sm:h-40"
+        animate={{ y: [0, -7, 0] }}
+        transition={{ repeat: Infinity, duration: 3.6, ease: 'easeInOut' }}
+        aria-hidden="true"
+      >
+        <ellipse cx="230" cy="138" rx="190" ry="8" fill="rgba(15, 76, 129, 0.12)" />
+        {/* Hobby */}
+        <g transform="translate(22, 24)">
+          <circle cx="40" cy="40" r="34" fill="#F3E8FF" stroke="#7C3AED" strokeWidth="3.5" />
+          <circle cx="28" cy="30" r="6" fill="#EF4444" />
+          <circle cx="48" cy="26" r="6" fill="#F59E0B" />
+          <circle cx="54" cy="46" r="6" fill="#10B981" />
+          <circle cx="30" cy="52" r="6" fill="#3B82F6" />
+        </g>
+        {/* Love */}
+        <g transform="translate(108, 16)">
+          <path d="M44 76 C16 58 10 36 22 23 C31 13 42 18 44 29 C46 18 57 13 66 23 C78 36 72 58 44 76 Z" fill="#F43F5E" />
+        </g>
+        {/* Buku */}
+        <g transform="translate(194, 22)">
+          <path d="M8 18 Q26 10 42 22 Q58 10 76 18 V70 Q58 62 42 74 Q26 62 8 70 Z" fill="#0F4C81" stroke="#FFB61B" strokeWidth="3.5" />
+          <line x1="42" y1="22" x2="42" y2="74" stroke="#FFB61B" strokeWidth="3" />
+        </g>
+        {/* Magnifier */}
+        <g transform="translate(286, 20)">
+          <circle cx="34" cy="34" r="24" fill="#E0F2FE" stroke="#0284C7" strokeWidth="6" />
+          <line x1="52" y1="52" x2="72" y2="72" stroke="#FFB61B" strokeWidth="9" strokeLinecap="round" />
+        </g>
+        {/* Teropong */}
+        <g transform="translate(366, 24)">
+          <rect x="10" y="16" width="24" height="44" rx="8" fill="#1E293B" stroke="#FFB61B" strokeWidth="3" />
+          <rect x="46" y="16" width="24" height="44" rx="8" fill="#1E293B" stroke="#FFB61B" strokeWidth="3" />
+          <rect x="33" y="30" width="14" height="12" fill="#FFB61B" />
+        </g>
       </motion.svg>
     </div>
   );
 }
 
 /**
- * Step 11: SVG Besar Floating — Action & Schedule
+ * Step 11: Semi-Hero Floating Scene — Action & Schedule
  */
 export function ProductivityFloatingCluster() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-6 py-1">
-      {/* Action (Rocket/Bolt) */}
-      <motion.svg viewBox="0 0 80 80" className="h-20 w-20 drop-shadow-md" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3 }} aria-hidden="true">
-        <circle cx="40" cy="40" r="34" fill="#FEF3C7" />
-        <path d="M44 14 L24 44 H39 L35 66 L56 36 H41 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="2" strokeLinejoin="round" />
-      </motion.svg>
-      {/* Schedule (Calendar) */}
-      <motion.svg viewBox="0 0 80 80" className="h-20 w-20 drop-shadow-md" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3.4, delay: 0.4 }} aria-hidden="true">
-        <rect x="12" y="18" width="56" height="48" rx="12" fill="#FFFFFF" stroke="#0F4C81" strokeWidth="3" />
-        <rect x="12" y="18" width="56" height="16" rx="8" fill="#0F4C81" />
-        <circle cx="28" cy="46" r="4" fill="#10B981" />
-        <circle cx="42" cy="46" r="4" fill="#FFB61B" />
-        <circle cx="56" cy="46" r="4" fill="#0F4C81" />
-        <circle cx="28" cy="56" r="4" fill="#0F4C81" />
-        <circle cx="42" cy="56" r="4" fill="#10B981" />
+    <div className="flex justify-center py-2">
+      <motion.svg
+        viewBox="0 0 340 150"
+        className="h-36 w-full max-w-md drop-shadow-lg sm:h-40"
+        animate={{ y: [0, -8, 0] }}
+        transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
+        aria-hidden="true"
+      >
+        <ellipse cx="170" cy="138" rx="130" ry="8" fill="rgba(15, 76, 129, 0.14)" />
+        {/* Action Bolt */}
+        <g transform="translate(46, 18)">
+          <circle cx="52" cy="52" r="46" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="3" />
+          <path d="M58 18 L30 58 H50 L45 86 L74 46 H54 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="2.5" strokeLinejoin="round" />
+        </g>
+        {/* Schedule Calendar */}
+        <g transform="translate(182, 18)">
+          <rect x="8" y="12" width="96" height="84" rx="16" fill="#FFFFFF" stroke="#0F4C81" strokeWidth="4" />
+          <rect x="8" y="12" width="96" height="24" rx="10" fill="#0F4C81" />
+          <circle cx="32" cy="56" r="6" fill="#10B981" />
+          <circle cx="56" cy="56" r="6" fill="#FFB61B" />
+          <circle cx="80" cy="56" r="6" fill="#0F4C81" />
+          <circle cx="32" cy="76" r="6" fill="#0F4C81" />
+          <circle cx="56" cy="76" r="6" fill="#10B981" />
+        </g>
       </motion.svg>
     </div>
   );
 }
 
 /**
- * Step 12: SVG Besar Floating — Marketplace, Desain, Toko, Item & Produk, Canvas
+ * Step 12: Semi-Hero Floating Scene — Marketplace, Desain, Toko, Item & Produk, Canvas
  */
 export function UsahaFloatingCluster() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-4 py-1">
-      {/* Marketplace Bag */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -7, 0] }} transition={{ repeat: Infinity, duration: 3 }} aria-hidden="true">
-        <path d="M14 22 H50 L46 54 H18 Z" fill="#10B981" stroke="#065F46" strokeWidth="2.5" />
-        <path d="M24 22 C24 13 40 13 40 22" fill="none" stroke="#065F46" strokeWidth="3" />
-      </motion.svg>
-      {/* Desain Pen */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3.2, delay: 0.25 }} aria-hidden="true">
-        <path d="M32 10 L48 34 L38 52 H26 L16 34 Z" fill="#8B5CF6" stroke="#4C1D95" strokeWidth="2.5" />
-        <circle cx="32" cy="30" r="4" fill="#FFF" />
-      </motion.svg>
-      {/* Toko */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -7, 0] }} transition={{ repeat: Infinity, duration: 3.4, delay: 0.5 }} aria-hidden="true">
-        <rect x="14" y="28" width="36" height="24" rx="4" fill="#E0F2FE" stroke="#0F4C81" strokeWidth="2.5" />
-        <path d="M10 28 L16 14 H48 L54 28 Z" fill="#FFB61B" stroke="#0F4C81" strokeWidth="2.5" />
-      </motion.svg>
-      {/* Produk Box */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 3.1, delay: 0.75 }} aria-hidden="true">
-        <polygon points="32,12 52,22 52,44 32,54 12,44 12,22" fill="#F59E0B" stroke="#92400E" strokeWidth="2.5" />
-        <polyline points="12,22 32,32 52,22" fill="none" stroke="#92400E" strokeWidth="2.5" />
-        <line x1="32" y1="32" x2="32" y2="54" stroke="#92400E" strokeWidth="2.5" />
-      </motion.svg>
-      {/* Canvas */}
-      <motion.svg viewBox="0 0 64 64" className="h-16 w-16 drop-shadow" animate={{ y: [0, -7, 0] }} transition={{ repeat: Infinity, duration: 3.5, delay: 1 }} aria-hidden="true">
-        <rect x="12" y="14" width="40" height="32" rx="4" fill="#FFF9ED" stroke="#0F4C81" strokeWidth="3" />
-        <circle cx="24" cy="26" r="5" fill="#FFB61B" />
-        <path d="M16 42 L28 30 L38 38 L46 32 L50 42 Z" fill="#14B8A6" />
+    <div className="flex justify-center py-2">
+      <motion.svg
+        viewBox="0 0 460 150"
+        className="h-36 w-full max-w-lg drop-shadow-lg sm:h-40"
+        animate={{ y: [0, -7, 0] }}
+        transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }}
+        aria-hidden="true"
+      >
+        <ellipse cx="230" cy="138" rx="190" ry="8" fill="rgba(15, 76, 129, 0.12)" />
+        {/* Marketplace */}
+        <g transform="translate(18, 20)">
+          <path d="M14 26 H68 L62 76 H20 Z" fill="#10B981" stroke="#065F46" strokeWidth="3" />
+          <path d="M28 26 C28 12 54 12 54 26" fill="none" stroke="#065F46" strokeWidth="4" />
+        </g>
+        {/* Desain */}
+        <g transform="translate(106, 20)">
+          <path d="M40 8 L64 46 L48 76 H32 L16 46 Z" fill="#8B5CF6" stroke="#4C1D95" strokeWidth="3" />
+          <circle cx="40" cy="40" r="6" fill="#FFF" />
+        </g>
+        {/* Toko */}
+        <g transform="translate(192, 20)">
+          <rect x="12" y="34" width="56" height="40" rx="6" fill="#E0F2FE" stroke="#0F4C81" strokeWidth="3" />
+          <path d="M6 34 L16 14 H64 L74 34 Z" fill="#FFB61B" stroke="#0F4C81" strokeWidth="3" />
+        </g>
+        {/* Produk */}
+        <g transform="translate(282, 20)">
+          <polygon points="40,10 70,26 70,60 40,76 10,60 10,26" fill="#F59E0B" stroke="#92400E" strokeWidth="3" />
+          <polyline points="10,26 40,42 70,26" fill="none" stroke="#92400E" strokeWidth="3" />
+          <line x1="40" y1="42" x2="40" y2="76" stroke="#92400E" strokeWidth="3" />
+        </g>
+        {/* Canvas */}
+        <g transform="translate(368, 22)">
+          <rect x="8" y="12" width="64" height="52" rx="8" fill="#FFF9ED" stroke="#0F4C81" strokeWidth="3.5" />
+          <circle cx="26" cy="28" r="7" fill="#FFB61B" />
+          <path d="M14 56 L32 38 L46 50 L58 40 L66 56 Z" fill="#14B8A6" />
+        </g>
       </motion.svg>
     </div>
   );
