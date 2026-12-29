@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Trash2 } from 'lucide-react';
+import { swalError } from '@/lib/swal';
 
 interface VoiceRecorderWaveformProps {
   maxSeconds?: number;
@@ -128,7 +129,9 @@ export function VoiceRecorderWaveform({
         }
       }, 1000);
     } catch {
-      setError('Izin mikrofon ditolak atau perangkat tidak mendukung perekaman suara.');
+      const msg = 'Izin mikrofon ditolak atau perangkat tidak mendukung perekaman suara.';
+      setError(msg);
+      await swalError('Mikrofon Tidak Tersedia', msg);
     }
   }
 

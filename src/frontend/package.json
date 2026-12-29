@@ -19,7 +19,8 @@
     "next": "^15.1.7",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "sweetalert2": "^11.26.43"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "^1.13.16",

@@ -21,6 +21,7 @@ import {
   retranscribeMemberAudio,
   saveAdminMember,
 } from '@/lib/api';
+import { swalConfirm, swalError, swalSuccess, swalToast } from '@/lib/swal';
 import { MemberAudioPlayer } from './MemberAudioPlayer';
 
 interface MembersDirectoryTabProps {
@@ -81,31 +82,40 @@ export function MembersDirectoryTab({
     setSavingMember(false);
     if (res.ok && res.data) {
       onMemberSaved?.(res.data);
-      setRetranscribeMsg({
-        ok: true,
-        text: editingMember.id
-          ? `Data "${res.data.nama_lengkap}" berhasil diperbarui di Google Sheets!`
-          : `Sahabat Roso "${res.data.nama_lengkap}" berhasil ditambahkan ke Google Sheets!`,
-      });
+      const msg = editingMember.id
+        ? `Data "${res.data.nama_lengkap}" berhasil diperbarui di Google Sheets!`
+        : `Sahabat Roso "${res.data.nama_lengkap}" berhasil ditambahkan ke Google Sheets!`;
+      setRetranscribeMsg({ ok: true, text: msg });
       setEditingMember(null);
+      await swalSuccess('Berhasil Disimpan', msg);
     } else {
-      setRetranscribeMsg({ ok: false, text: res.error || 'Gagal menyimpan data Sahabat Roso.' });
+      const msg = res.error || 'Gagal menyimpan data Sahabat Roso.';
+      setRetranscribeMsg({ ok: false, text: msg });
+      await swalError('Gagal Menyimpan', msg);
     }
   }
 
   async function handleDeleteMember(member: MemberRecord) {
     if (!token || !isSuperAdmin) return;
-    if (typeof window !== 'undefined' && !window.confirm(`Hapus Sahabat Roso "${member.nama_lengkap}" secara permanen?`)) {
-      return;
-    }
+    const confirmed = await swalConfirm({
+      title: 'Hapus Sahabat Roso?',
+      text: `Data "${member.nama_lengkap}" akan dihapus permanen dari Google Sheets.`,
+      confirmText: 'Ya, Hapus Permanen',
+      danger: true,
+    });
+    if (!confirmed) return;
     setRetranscribeMsg(null);
     const res = await deleteAdminMember(token, member.id);
     if (res.ok) {
       onMemberDeleted?.(member.id);
       if (editingMember?.id === member.id) setEditingMember(null);
-      setRetranscribeMsg({ ok: true, text: `Data "${member.nama_lengkap}" berhasil dihapus.` });
+      const msg = `Data "${member.nama_lengkap}" berhasil dihapus.`;
+      setRetranscribeMsg({ ok: true, text: msg });
+      await swalToast('success', msg);
     } else {
-      setRetranscribeMsg({ ok: false, text: res.error || 'Gagal menghapus data Sahabat Roso.' });
+      const msg = res.error || 'Gagal menghapus data Sahabat Roso.';
+      setRetranscribeMsg({ ok: false, text: msg });
+      await swalError('Gagal Menghapus', msg);
     }
   }
 
@@ -117,15 +127,13 @@ export function MembersDirectoryTab({
     setRetranscribingId(null);
     if (res.ok && res.transkrip_audio) {
       onMemberTranscriptUpdated?.(member.id, res.transkrip_audio);
-      setRetranscribeMsg({
-        ok: true,
-        text: `Transkrip ${member.nama_panggilan || member.nama_lengkap} berhasil diperbarui & disimpan ke Google Sheets!`,
-      });
+      const msg = `Transkrip ${member.nama_panggilan || member.nama_lengkap} berhasil diperbarui & disimpan ke Google Sheets!`;
+      setRetranscribeMsg({ ok: true, text: msg });
+      await swalSuccess('Re-Transcribe Berhasil', msg);
     } else {
-      setRetranscribeMsg({
-        ok: false,
-        text: res.error || 'Gagal melakukan Re-Transcribe audio.',
-      });
+      const msg = res.error || 'Gagal melakukan Re-Transcribe audio.';
+      setRetranscribeMsg({ ok: false, text: msg });
+      await swalError('Re-Transcribe Gagal', msg);
     }
   }
 

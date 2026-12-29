@@ -29,6 +29,7 @@ import { InterestTagger } from '@/components/join/InterestTagger';
 import { DoodleCanvas } from '@/components/join/DoodleCanvas';
 import { VoiceRecorderWaveform } from '@/components/join/VoiceRecorderWaveform';
 import { API_BASE } from '@/lib/api';
+import { swalError, swalSuccess, swalWarning } from '@/lib/swal';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
 import { AgeTallyGalaxy } from '@/components/join/AgeTallyGalaxy';
 import {
@@ -161,6 +162,7 @@ export default function JoinSerawungPage() {
   async function handleSubmit() {
     if (!form.nama_lengkap.trim() || !form.no_whatsapp.trim()) {
       setSubmitError('Nama lengkap dan nomor WhatsApp wajib diisi.');
+      await swalWarning('Data Belum Lengkap', 'Nama lengkap dan nomor WhatsApp wajib diisi.');
       return;
     }
 
@@ -205,12 +207,20 @@ export default function JoinSerawungPage() {
       });
       const json = (await res.json()) as { ok?: boolean; data?: { id?: string }; error?: string };
       if (!res.ok || !json.ok) {
-        setSubmitError(json.error || 'Gagal mengirim formulir.');
+        const msg = json.error || 'Gagal mengirim formulir.';
+        setSubmitError(msg);
+        await swalError('Gagal Mengirim', msg);
       } else {
         setSubmittedId(json.data?.id || tempId);
+        await swalSuccess(
+          `Selamat Datang, ${form.nama_panggilan || form.nama_lengkap}!`,
+          'Data Journey Roso & Fortune Avatars berhasil disimpan ke Google Sheets & Drive.'
+        );
       }
     } catch {
-      setSubmitError('Koneksi ke server API gagal. Pastikan backend aktif.');
+      const msg = 'Koneksi ke server API gagal. Pastikan backend aktif.';
+      setSubmitError(msg);
+      await swalError('Koneksi Gagal', msg);
     } finally {
       setSubmitting(false);
     }

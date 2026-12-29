@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { motion, MotionConfig } from 'framer-motion';
 import { Lock, LogIn, User } from 'lucide-react';
 import { adminLogin } from '@/lib/api';
+import { swalError, swalToast } from '@/lib/swal';
 
 const TOKEN_KEY = 'serawung_admin_token';
 
@@ -30,11 +31,14 @@ export default function AdminLoginPage() {
     setLoading(false);
 
     if (!res.ok || !res.token) {
-      setError(res.error || 'Login gagal. Periksa kembali kredensial Anda.');
+      const msg = res.error || 'Login gagal. Periksa kembali kredensial Anda.';
+      setError(msg);
+      await swalError('Login Gagal', msg);
       return;
     }
 
     localStorage.setItem(TOKEN_KEY, res.token);
+    await swalToast('success', 'Berhasil masuk ke Dashboard Admin KSI');
     router.push('/Admin/dashboard');
   }
 

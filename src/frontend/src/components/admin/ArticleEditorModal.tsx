@@ -3,6 +3,7 @@
 import { ChangeEvent, FormEvent, useState } from 'react';
 import { BookOpen, Calendar, Eye, ImagePlus, Layout, Save, User, X } from 'lucide-react';
 import { ArticleItem, publishAdminArticle, resolveDriveMediaUrl } from '@/lib/api';
+import { swalError } from '@/lib/swal';
 
 interface ArticleEditorModalProps {
   article: ArticleItem;
@@ -123,7 +124,9 @@ export function ArticleEditorModal({
     if (res.ok && res.data) {
       onSaved(res.data, `Artikel "${judul}" berhasil disimpan & gambar WebP High-Res diunggah ke GDrive!`);
     } else {
-      setErrorMsg(res.error || 'Gagal menyimpan perubahan artikel.');
+      const msg = res.error || 'Gagal menyimpan perubahan artikel.';
+      setErrorMsg(msg);
+      await swalError('Gagal Menyimpan Artikel', msg);
     }
   }
 

@@ -56,6 +56,7 @@ import {
   ArticleEditorModal,
   convertFileToHighResWebp,
 } from '@/components/admin/ArticleEditorModal';
+import { swalConfirm, swalError, swalSuccess, swalToast, swalWarning } from '@/lib/swal';
 import { MembersDirectoryTab } from '@/components/admin/MembersDirectoryTab';
 
 const TOKEN_KEY = 'serawung_admin_token';
@@ -311,20 +312,24 @@ export default function AdminDashboardPage() {
     }
 
     if (res.ok && res.data) {
+      const msg = editingId
+        ? 'Artikel berhasil diperbarui & tersinkron ke Google Docs!'
+        : 'Artikel berhasil tayang dan tersimpan ke Google Docs!';
       setPublishResult({
         ok: true,
-        msg: editingId
-          ? 'Artikel berhasil diperbarui & tersinkron ke Google Docs!'
-          : 'Artikel berhasil tayang dan tersimpan ke Google Docs!',
+        msg,
         gdocsUrl: res.data.gdocs_url,
       });
       resetArticleForm();
       loadArticles(token);
+      await swalSuccess('Artikel Tersimpan', msg);
     } else {
+      const msg = res.error || 'Gagal mempublikasikan artikel.';
       setPublishResult({
         ok: false,
-        msg: res.error || 'Gagal mempublikasikan artikel.',
+        msg,
       });
+      await swalError('Gagal Publikasi', msg);
     }
   }
 
@@ -348,13 +353,14 @@ export default function AdminDashboardPage() {
       });
       setTogglingArticleId(null);
       if (res.ok) {
-        setPublishResult({
-          ok: true,
-          msg: `"${art.judul}" disimpan ke GSheet dengan status ${nextStatus === 'published' ? 'LIVE Publish' : 'Hide / Unpublish'}.`,
-        });
+        const msg = `"${art.judul}" disimpan ke GSheet dengan status ${nextStatus === 'published' ? 'LIVE Publish' : 'Hide / Unpublish'}.`;
+        setPublishResult({ ok: true, msg });
         loadArticles(token);
+        await swalToast('success', msg);
       } else {
-        setPublishResult({ ok: false, msg: res.error || 'Gagal menyimpan status artikel.' });
+        const msg = res.error || 'Gagal menyimpan status artikel.';
+        setPublishResult({ ok: false, msg });
+        await swalError('Gagal Mengubah Status', msg);
       }
       return;
     }
@@ -365,12 +371,13 @@ export default function AdminDashboardPage() {
       setArticles((prev) =>
         prev.map((item) => (item.id === art.id ? { ...item, status: nextStatus } : item))
       );
-      setPublishResult({
-        ok: true,
-        msg: `Status "${art.judul}" diubah menjadi ${nextStatus === 'published' ? 'LIVE Publish' : 'Hide / Unpublish'}.`,
-      });
+      const msg = `Status "${art.judul}" diubah menjadi ${nextStatus === 'published' ? 'LIVE Publish' : 'Hide / Unpublish'}.`;
+      setPublishResult({ ok: true, msg });
+      await swalToast('success', msg);
     } else {
-      setPublishResult({ ok: false, msg: res.error || 'Gagal mengubah status artikel.' });
+      const msg = res.error || 'Gagal mengubah status artikel.';
+      setPublishResult({ ok: false, msg });
+      await swalError('Gagal Mengubah Status', msg);
     }
   }
 
@@ -378,16 +385,22 @@ export default function AdminDashboardPage() {
     if (!token || !isSuperAdmin) return;
     if (art.id.startsWith('demo-')) {
       setArticles((prev) => prev.filter((item) => item.id !== art.id));
-      setPublishResult({ ok: true, msg: `Artikel preview "${art.judul}" dihapus dari daftar.` });
+      const msg = `Artikel preview "${art.judul}" dihapus dari daftar.`;
+      setPublishResult({ ok: true, msg });
+      await swalToast('success', msg);
       return;
     }
     const res = await deleteAdminArticle(token, art.id);
     if (res.ok) {
       if (editingId === art.id) resetArticleForm();
-      setPublishResult({ ok: true, msg: `Artikel "${art.judul}" berhasil dihapus.` });
+      const msg = `Artikel "${art.judul}" berhasil dihapus.`;
+      setPublishResult({ ok: true, msg });
       loadArticles(token);
+      await swalSuccess('Artikel Dihapus', msg);
     } else {
-      setPublishResult({ ok: false, msg: res.error || 'Gagal menghapus artikel.' });
+      const msg = res.error || 'Gagal menghapus artikel.';
+      setPublishResult({ ok: false, msg });
+      await swalError('Gagal Menghapus', msg);
     }
   }
 
@@ -405,7 +418,9 @@ export default function AdminDashboardPage() {
     const res = await verifyAdminPin(token, pinInput);
     setVerifyingPin(false);
     if (!res.ok) {
-      setPinError(res.error || 'PIN salah.');
+      const msg = res.error || 'PIN salah.';
+      setPinError(msg);
+      await swalError('Verifikasi PIN Gagal', msg);
       return;
     }
     const target = pinChallenge;
@@ -424,11 +439,10 @@ export default function AdminDashboardPage() {
     const res = await seedDummyArticles(token);
     setSeedingDummy(false);
     if (res.ok) {
-      setPublishResult({
-        ok: true,
-        msg: '3 Artikel Dummy berhasil diimpor ke Google Sheets & dibuatkan Google Docs!',
-      });
+      const msg = '3 Artikel Dummy berhasil diimpor ke Google Sheets & dibuatkan Google Docs!';
+      setPublishResult({ ok: true, msg });
       loadArticles(token);
+      await swalSuccess('Import Berhasil', msg);
     }
   }
 
@@ -439,17 +453,31 @@ export default function AdminDashboardPage() {
     const res = await saveAdminUser(token, newUser);
     if (res.ok) {
       setNewUser({ username: '', password: '', nama_lengkap: '', role: 'editor', status: 'active' });
-      setRoleMsg('User berhasil disimpan ke Google Sheets.');
+      const msg = 'User berhasil disimpan ke Google Sheets.';
+      setRoleMsg(msg);
       loadRoles(token);
+      await swalSuccess('User Disimpan', msg);
     } else {
-      setRoleMsg(res.error || 'Gagal menyimpan user.');
+      const msg = res.error || 'Gagal menyimpan user.';
+      setRoleMsg(msg);
+      await swalError('Gagal Menyimpan User', msg);
     }
   }
 
   async function handleDeleteUser(id: string) {
     if (!token) return;
+    const confirmed = await swalConfirm({
+      title: 'Hapus User Admin?',
+      text: 'Akun admin ini akan dihapus dari Google Sheets.',
+      confirmText: 'Ya, Hapus',
+      danger: true,
+    });
+    if (!confirmed) return;
     const res = await deleteAdminUser(token, id);
-    if (res.ok) loadRoles(token);
+    if (res.ok) {
+      loadRoles(token);
+      await swalToast('success', 'User admin berhasil dihapus.');
+    }
   }
 
   async function handleTogglePolicy(pol: RolePolicyItem, field: keyof RolePolicyItem) {
@@ -1437,7 +1465,9 @@ export default function AdminDashboardPage() {
                       ? `62${cleanDigits.slice(1)}`
                       : cleanDigits;
                     if (!normalized) {
-                      setConfigMsg('Nomor WhatsApp Admin tidak boleh kosong.');
+                      const msg = 'Nomor WhatsApp Admin tidak boleh kosong.';
+                      setConfigMsg(msg);
+                      await swalWarning('Input Tidak Valid', msg);
                       return;
                     }
                     setSavingConfig(true);
@@ -1450,9 +1480,13 @@ export default function AdminDashboardPage() {
                     setSavingConfig(false);
                     if (res.ok) {
                       setAdminWaInput(normalized);
-                      setConfigMsg('Nomor WhatsApp Admin berhasil disimpan ke Google Sheets!');
+                      const msg = 'Nomor WhatsApp Admin berhasil disimpan ke Google Sheets!';
+                      setConfigMsg(msg);
+                      await swalSuccess('Tersimpan', msg);
                     } else {
-                      setConfigMsg(res.error || 'Gagal menyimpan nomor WhatsApp Admin.');
+                      const msg = res.error || 'Gagal menyimpan nomor WhatsApp Admin.';
+                      setConfigMsg(msg);
+                      await swalError('Gagal Menyimpan', msg);
                     }
                   }}
                   className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs"
@@ -1491,11 +1525,12 @@ export default function AdminDashboardPage() {
                       description: 'API Key Gemini untuk transkripsi audio Bahasa Indonesia (isi di GSheet)',
                     });
                     setSavingConfig(false);
-                    setConfigMsg(
-                      res.ok
-                        ? 'GEMINI_API_KEY berhasil diperbarui di Google Sheets!'
-                        : res.error || 'Gagal menyimpan GEMINI_API_KEY.'
-                    );
+                    const msg = res.ok
+                      ? 'GEMINI_API_KEY berhasil diperbarui di Google Sheets!'
+                      : res.error || 'Gagal menyimpan GEMINI_API_KEY.';
+                    setConfigMsg(msg);
+                    if (res.ok) await swalSuccess('Tersimpan', msg);
+                    else await swalError('Gagal Menyimpan', msg);
                   }}
                   className="ksi-btn-gold inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs"
                 >
@@ -1528,7 +1563,9 @@ export default function AdminDashboardPage() {
                     onClick={async () => {
                       const cleanPin = adminPinInput.trim();
                       if (!cleanPin) {
-                        setConfigMsg('PIN tidak boleh kosong.');
+                        const msg = 'PIN tidak boleh kosong.';
+                        setConfigMsg(msg);
+                        await swalWarning('Input Tidak Valid', msg);
                         return;
                       }
                       setSavingConfig(true);
@@ -1539,11 +1576,12 @@ export default function AdminDashboardPage() {
                         description: 'PIN Keamanan untuk edit dan hapus artikel di CMS',
                       });
                       setSavingConfig(false);
-                      setConfigMsg(
-                        res.ok
-                          ? 'PIN Keamanan CMS berhasil diperbarui di Google Sheets!'
-                          : res.error || 'Gagal menyimpan PIN Keamanan.'
-                      );
+                      const msg = res.ok
+                        ? 'PIN Keamanan CMS berhasil diperbarui di Google Sheets!'
+                        : res.error || 'Gagal menyimpan PIN Keamanan.';
+                      setConfigMsg(msg);
+                      if (res.ok) await swalSuccess('Tersimpan', msg);
+                      else await swalError('Gagal Menyimpan', msg);
                     }}
                     className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs"
                   >
@@ -1629,10 +1667,11 @@ export default function AdminDashboardPage() {
             localStorage.removeItem(TOKEN_KEY);
             router.replace('/Admin/login');
           }}
-          onSaved={(_updated, msg) => {
+          onSaved={async (_updated, msg) => {
             setPopupEditArticle(null);
             setPublishResult({ ok: true, msg });
             loadArticles(token);
+            await swalSuccess('Perubahan Tersimpan', msg);
           }}
         />
       )}
