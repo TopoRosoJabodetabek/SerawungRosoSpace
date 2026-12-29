@@ -23,74 +23,358 @@ export interface PersonaCardProps {
   relicUrl?: string;
 }
 
-export function generatePersonaCardPngBase64(props: PersonaCardProps): string {
+function loadCanvasImage(src?: string): Promise<HTMLImageElement | null> {
+  if (!src) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => resolve(null), 3500);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(null);
+    };
+    img.src = src;
+  });
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawVectorIcon(
+  ctx: CanvasRenderingContext2D,
+  kind: 'pin' | 'phone' | 'briefcase' | 'calendar',
+  x: number,
+  y: number
+) {
+  ctx.save();
+  ctx.strokeStyle = '#FFB61B';
+  ctx.fillStyle = '#FFB61B';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (kind === 'pin') {
+    ctx.beginPath();
+    ctx.arc(x + 9, y + 8, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 4.5, y + 10.5);
+    ctx.lineTo(x + 9, y + 18);
+    ctx.lineTo(x + 13.5, y + 10.5);
+    ctx.stroke();
+  } else if (kind === 'phone') {
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y + 3);
+    ctx.lineTo(x + 8, y + 3);
+    ctx.lineTo(x + 9, y + 7);
+    ctx.lineTo(x + 7, y + 9);
+    ctx.quadraticCurveTo(x + 9, y + 12, x + 12, y + 13);
+    ctx.lineTo(x + 14, y + 11);
+    ctx.lineTo(x + 17, y + 12);
+    ctx.lineTo(x + 17, y + 16);
+    ctx.quadraticCurveTo(x + 5, y + 17, x + 4, y + 3);
+    ctx.stroke();
+  } else if (kind === 'briefcase') {
+    drawRoundedRect(ctx, x + 2, y + 6, 15, 11, 2.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y + 6);
+    ctx.lineTo(x + 6, y + 3.5);
+    ctx.lineTo(x + 13, y + 3.5);
+    ctx.lineTo(x + 13, y + 6);
+    ctx.stroke();
+  } else {
+    drawRoundedRect(ctx, x + 2, y + 4, 15, 13, 2.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y + 9);
+    ctx.lineTo(x + 17, y + 9);
+    ctx.moveTo(x + 6, y + 2);
+    ctx.lineTo(x + 6, y + 5.5);
+    ctx.moveTo(x + 13, y + 2);
+    ctx.lineTo(x + 13, y + 5.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+  maxLines = 2
+) {
+  const words = text.split(' ');
+  let line = '';
+  let lineCount = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y + lineCount * lineHeight);
+      line = words[i];
+      lineCount++;
+      if (lineCount >= maxLines - 1) {
+        let rest = words.slice(i).join(' ');
+        while (ctx.measureText(`${rest}…`).width > maxWidth && rest.length > 3) {
+          rest = rest.slice(0, -1);
+        }
+        ctx.fillText(rest.length < words.slice(i).join(' ').length ? `${rest}…` : rest, x, y + lineCount * lineHeight);
+        return;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, y + lineCount * lineHeight);
+  }
+}
+
+export async function generatePersonaCardPngBase64(props: PersonaCardProps): Promise<string> {
   const canvas = document.createElement('canvas');
-  canvas.width = 900;
-  canvas.height = 540;
+  canvas.width = 1080;
+  canvas.height = 640;
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  // KSI Deep Navy & Primary Navy background
-  const grad = ctx.createLinearGradient(0, 0, 900, 540);
-  grad.addColorStop(0, '#0B2746');
-  grad.addColorStop(1, '#103C6F');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 900, 540);
+  // Load semua aset gambar secara paralel (Emblem KSI, Avatar User, Mini Hero, Soul Relic)
+  const [emblemImg, avatarImg, heroImg, relicImg] = await Promise.all([
+    loadCanvasImage('/favicon-emblem.webp'),
+    loadCanvasImage(props.avatarUrl),
+    loadCanvasImage(props.heroAvatarUrl),
+    loadCanvasImage(props.relicUrl),
+  ]);
 
-  // Gold accent border
-  ctx.strokeStyle = '#FFB61B';
+  // 1. Background Full-Color Gradient Nusantara (Ocean -> Royal -> Deep Navy)
+  const bgGrad = ctx.createLinearGradient(0, 0, 1080, 640);
+  bgGrad.addColorStop(0, '#071B34');
+  bgGrad.addColorStop(0.45, '#0F4C81');
+  bgGrad.addColorStop(0.8, '#155E8A');
+  bgGrad.addColorStop(1, '#082242');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, 1080, 640);
+
+  // Ambient Glow Orbs (Gold & Cyan)
+  const goldGlow = ctx.createRadialGradient(880, 140, 20, 880, 140, 320);
+  goldGlow.addColorStop(0, 'rgba(255, 182, 27, 0.28)');
+  goldGlow.addColorStop(1, 'rgba(255, 182, 27, 0)');
+  ctx.fillStyle = goldGlow;
+  ctx.fillRect(0, 0, 1080, 640);
+
+  const cyanGlow = ctx.createRadialGradient(180, 520, 20, 180, 520, 280);
+  cyanGlow.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+  cyanGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+  ctx.fillStyle = cyanGlow;
+  ctx.fillRect(0, 0, 1080, 640);
+
+  // Frame luar rounded gold
+  drawRoundedRect(ctx, 20, 20, 1040, 600, 28);
+  ctx.strokeStyle = 'rgba(255, 182, 27, 0.85)';
   ctx.lineWidth = 3;
-  ctx.strokeRect(24, 24, 852, 492);
+  ctx.stroke();
 
-  // Header
+  // 2. Top Header Band (Emblem + Brand + Member ID Pill)
+  drawRoundedRect(ctx, 40, 38, 1000, 68, 18);
+  ctx.fillStyle = 'rgba(7, 26, 51, 0.62)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  if (emblemImg) {
+    ctx.drawImage(emblemImg, 54, 48, 48, 48);
+  }
   ctx.fillStyle = '#FFB61B';
   ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('KOMUNITAS SERAWUNG INDONESIA  •  KARTU SAHABAT ROSO', 56, 76);
+  ctx.fillText('KOMUNITAS SERAWUNG INDONESIA', 114, 68);
+  ctx.fillStyle = '#CBE4F9';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('OFFICIAL MEMBER CARD • SAHABAT ROSO', 114, 90);
 
+  // ID Pill di Kanan Atas
+  drawRoundedRect(ctx, 790, 52, 234, 40, 20);
+  const pillGrad = ctx.createLinearGradient(790, 52, 1024, 92);
+  pillGrad.addColorStop(0, '#FFB61B');
+  pillGrad.addColorStop(1, '#FFD447');
+  ctx.fillStyle = pillGrad;
+  ctx.fill();
+  ctx.fillStyle = '#081C34';
+  ctx.font = 'bold 15px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`ID: ${props.memberId}`, 907, 77);
+  ctx.textAlign = 'left';
+
+  // 3. Left Identity Section: Avatar + Nama + Panggilan
+  const avX = 48;
+  const avY = 134;
+  const avSize = 118;
+  drawRoundedRect(ctx, avX, avY, avSize, avSize, 24);
   ctx.fillStyle = '#EAF1F8';
-  ctx.font = '15px monospace';
-  ctx.fillText(`ID: ${props.memberId}`, 56, 104);
+  ctx.fill();
 
-  // Nama & Panggilan
+  if (avatarImg) {
+    ctx.save();
+    drawRoundedRect(ctx, avX, avY, avSize, avSize, 24);
+    ctx.clip();
+    ctx.drawImage(avatarImg, avX, avY, avSize, avSize);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = '#0F4C81';
+    ctx.font = 'bold 44px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText((props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase(), avX + avSize / 2, avY + 74);
+    ctx.textAlign = 'left';
+  }
+  drawRoundedRect(ctx, avX, avY, avSize, avSize, 24);
+  ctx.strokeStyle = '#FFB61B';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+
+  // Nama Lengkap & Panggilan
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 40px sans-serif';
-  ctx.fillText(props.namaLengkap || 'Sahabat Roso', 56, 180);
+  ctx.font = 'bold 30px sans-serif';
+  drawFittedText(ctx, (props.namaLengkap || 'Sahabat Roso').toUpperCase(), 184, 166, 460, 36, 2);
+
+  ctx.fillStyle = '#FFD447';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(`"${props.namaPanggilan || 'Sahabat'}"`, 184, 224);
+
+  // Badge Verified
+  drawRoundedRect(ctx, 184, 236, 178, 26, 13);
+  ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+  ctx.fill();
+  ctx.strokeStyle = '#34D399';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = '#A7F3D0';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('✓ SAHABAT ROSO AKTIF', 198, 253);
+
+  // 4. Detail Info Rows dengan Vector Icons
+  drawRoundedRect(ctx, 48, 282, 598, 246, 20);
+  ctx.fillStyle = 'rgba(7, 26, 51, 0.52)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const rows: Array<{ icon: 'pin' | 'phone' | 'briefcase' | 'calendar'; label: string; val: string }> = [
+    { icon: 'pin', label: 'Asal Daerah', val: props.asalDaerah || 'Nusantara' },
+    { icon: 'phone', label: 'WhatsApp', val: props.noWhatsapp || '-' },
+    {
+      icon: 'briefcase',
+      label: 'Inquiry / Karya',
+      val: `${props.kategoriKegiatan || '-'}${props.namaWadah ? ` • ${props.namaWadah}` : ''}`,
+    },
+    {
+      icon: 'calendar',
+      label: 'Lahir & Weton',
+      val: props.tanggalLahir
+        ? `${props.tanggalLahir}${props.weton ? ` • ${props.weton}` : ''}`
+        : '-',
+    },
+  ];
+
+  rows.forEach((r, idx) => {
+    const ry = 312 + idx * 54;
+    drawVectorIcon(ctx, r.icon, 68, ry - 15);
+    ctx.fillStyle = '#93C5FD';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(r.label.toUpperCase(), 98, ry - 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '600 17px sans-serif';
+    drawFittedText(ctx, r.val, 98, ry + 18, 528, 20, 1);
+  });
+
+  // 5. Right Showcase Panel: Mini Hero Avatar + Soul Relic
+  drawRoundedRect(ctx, 670, 134, 370, 394, 24);
+  const panelGrad = ctx.createLinearGradient(670, 134, 1040, 528);
+  panelGrad.addColorStop(0, 'rgba(11, 39, 70, 0.88)');
+  panelGrad.addColorStop(1, 'rgba(16, 60, 111, 0.82)');
+  ctx.fillStyle = panelGrad;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 182, 27, 0.65)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
   ctx.fillStyle = '#FFB61B';
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText(`"${props.namaPanggilan || '-'}"`, 56, 218);
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('FORTUNE AVATARS • HERO & RELIC', 855, 162);
 
-  // Info Fields
-  ctx.fillStyle = '#EAF1F8';
-  ctx.font = '20px sans-serif';
-  ctx.fillText(`Asal Daerah : ${props.asalDaerah || '-'}`, 56, 290);
-  ctx.fillText(`WhatsApp    : ${props.noWhatsapp || '-'}`, 56, 330);
-  ctx.fillText(
-    `Inquiry     : ${props.kategoriKegiatan}${props.namaWadah ? ` (${props.namaWadah})` : ''}`,
-    56,
-    370
-  );
-  if (props.tanggalLahir) {
-    ctx.fillText(
-      `Lahir/Weton : ${props.tanggalLahir}${props.weton ? ` (${props.weton})` : ''}`,
-      56,
-      406
-    );
+  // Aura belakang Hero & Relic
+  const heroAura = ctx.createRadialGradient(795, 275, 10, 795, 275, 100);
+  heroAura.addColorStop(0, 'rgba(255, 182, 27, 0.35)');
+  heroAura.addColorStop(1, 'rgba(255, 182, 27, 0)');
+  ctx.fillStyle = heroAura;
+  ctx.fillRect(680, 175, 350, 210);
+
+  if (heroImg) {
+    ctx.drawImage(heroImg, 700, 185, 175, 175);
   }
-  if (props.heroTitle || props.relicTitle) {
-    ctx.fillStyle = '#FFB61B';
-    ctx.font = 'bold 17px sans-serif';
-    ctx.fillText(
-      `Fortune     : ${props.heroTitle || '-'} • ${props.relicTitle || '-'}`,
-      56,
-      442
-    );
+  if (relicImg) {
+    drawRoundedRect(ctx, 892, 210, 122, 122, 20);
+    ctx.fillStyle = 'rgba(7, 26, 51, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 182, 27, 0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.drawImage(relicImg, 903, 221, 100, 100);
   }
 
-  // Footer
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#93C5FD';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('HERO ARCHETYPE', 694, 392);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 16px sans-serif';
+  drawFittedText(ctx, props.heroTitle || 'Hero Nusantara', 694, 414, 324, 20, 2);
+
+  ctx.fillStyle = '#FFB61B';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('SOUL RELIC', 694, 464);
+  ctx.fillStyle = '#FDE68A';
+  ctx.font = 'bold 15px sans-serif';
+  drawFittedText(ctx, props.relicTitle || 'Relic Nusantara', 694, 486, 324, 20, 2);
+
+  // 6. Footer Strip
+  ctx.strokeStyle = 'rgba(255, 182, 27, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(48, 552);
+  ctx.lineTo(1032, 552);
+  ctx.stroke();
+
   ctx.fillStyle = '#FFF0CC';
-  ctx.font = '15px sans-serif';
-  ctx.fillText('Connect. Grow. Belong. • A Community That Grows Together.', 56, 480);
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText('Connect. Grow. Belong.  •  A Community That Grows Together.', 48, 584);
+
+  ctx.fillStyle = '#93C5FD';
+  ctx.font = 'bold 14px monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText('s-roso-space.pages.dev', 1032, 584);
+  ctx.textAlign = 'left';
 
   return canvas.toDataURL('image/png');
 }
@@ -103,8 +387,8 @@ export function PersonaCard(props: PersonaCardProps) {
     `Salam Roso ${props.namaPanggilan || props.namaLengkap}, saya terhubung lewat Kartu Sahabat Roso KSI (${props.memberId}).`
   )}`;
 
-  function handleDownloadPng() {
-    const dataUrl = generatePersonaCardPngBase64(props);
+  async function handleDownloadPng() {
+    const dataUrl = await generatePersonaCardPngBase64(props);
     if (!dataUrl) return;
     const link = document.createElement('a');
     link.download = `Kartu_Sahabat_Roso_${props.namaPanggilan || props.memberId}.png`;
@@ -124,7 +408,7 @@ export function PersonaCard(props: PersonaCardProps) {
       `Connect. Grow. Belong. Yuk gabung juga di https://s-roso-space.pages.dev/JoinSerawung`;
 
     try {
-      const dataUrl = generatePersonaCardPngBase64(props);
+      const dataUrl = await generatePersonaCardPngBase64(props);
       if (dataUrl) {
         const res = await fetch(dataUrl);
         const blob = await res.blob();

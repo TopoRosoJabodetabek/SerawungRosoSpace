@@ -340,7 +340,7 @@ export default function JoinSerawungPage() {
     try {
       const normalizedWa = buildNormalizedWhatsapp(countryDial, form.no_whatsapp);
       const tempId = `SRW-${Date.now().toString(36).toUpperCase()}`;
-      const kartuPngBase64 = generatePersonaCardPngBase64({
+      const kartuPngBase64 = await generatePersonaCardPngBase64({
         memberId: tempId,
         namaLengkap: form.nama_lengkap,
         namaPanggilan: form.nama_panggilan,
@@ -348,10 +348,13 @@ export default function JoinSerawungPage() {
         noWhatsapp: normalizedWa,
         kategoriKegiatan: form.kategori_kegiatan,
         namaWadah: form.nama_wadah,
+        avatarUrl: form.avatar_webp_base64,
         tanggalLahir: form.tanggal_lahir,
         weton: form.weton,
         heroTitle: form.hero_archetype,
+        heroAvatarUrl: form.fortune_avatar_url,
         relicTitle: form.relic_name,
+        relicUrl: form.fortune_relic_url,
       });
 
       const res = await fetch(`${API_BASE}/api/join`, {
