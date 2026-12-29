@@ -113,7 +113,7 @@ function SlotWheel({ label, items, selectedValue, onSelect }: SlotWheelProps) {
           initial={{ y: 12, scale: 0.9, opacity: 0.45 }}
           animate={{ y: 0, scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 380, damping: 20 }}
-          className="w-full bg-gradient-to-r from-ksi-navy via-ksi-ocean to-ksi-navy py-3 text-center font-heading text-lg font-extrabold text-white shadow-inner dark:from-ksi-gold dark:via-amber-400 dark:to-ksi-gold dark:text-ksi-deep"
+          className="w-full bg-gradient-to-r from-[#FFB61B] via-[#FFD447] to-[#FFB61B] py-3 text-center font-heading text-lg font-extrabold text-ksi-deep shadow-[0_0_20px_rgba(255,182,27,0.65)]"
         >
           {items[currentIdx].display}
         </motion.div>
