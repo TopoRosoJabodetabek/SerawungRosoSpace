@@ -50,10 +50,10 @@ flowchart LR
 2. **Landing Page (`/`)**:
    - Hero *Primary Ocean Gradient*, tombol CTA **Jadi Sahabat Roso** & **Donasi Rosofunding**, highlight 3 artikel terbaru (gambar via proxy `/api/media/drive/:id`), dan **Visitor Stats Live**.
 3. **Journey Roso (`/JoinSerawung`)**:
-   - **13 langkah** *Typeform Carousel* (`AnimatePresence`) dalam 3 Section.
+   - **14 langkah** *Typeform Carousel* (`AnimatePresence`) dalam 3 Section.
    - Pilihan besar **Laki-laki / Perempuan** (3D PNG Vecteezy) + **Avataaars Studio** (`@dicebear/avataaars`) dengan **5 Skin Tone Picker** & auto-export **`.webp`** ke Google Drive.
-   - **Counter Tally Usia + Bima Sakti** (`AgeTallyGalaxy`), **HUD Map Navigator** (peta digital presisi 34 provinsi `@svg-maps/indonesia`), **Input WhatsApp Kode Negara + Auto-Dash** (`PhoneInputWithCountry`), **Rich Text Editor**, **Doodle Canvas** (`.webp`), **Voice Recorder 2 Menit** (Waveform + Gemini AI Transcribe), **Interest Tagger**.
-   - **Tanggal Lahir Slot Dial (`HH-BB-TTTT`) & Fortune Avatars** (`FortuneAvatarSection` + `fortuneAvatars.ts`): Menghitung **Hero (Weton Jawa → Tibo Panca Jiwa)** & **Soul Relic (Numerologi Core 1–9 + Surface 1–9)** secara deterministik dari 74 aset WebP + JSON manifest, lalu menampilkannya di **Kartu Anggota Digital** (QR Code Inquiry WA, Download PNG, Share WhatsApp Blob PNG, & Auto-Email).
+   - **Tanggal Lahir Slot Dial (`HH-BB-TTTT`)** sebelum Usia dengan auto-fill ke **Counter Tally Usia + Bima Sakti** (`AgeTallyGalaxy`), **HUD Map Navigator** (peta digital presisi 34 provinsi `@svg-maps/indonesia`), **Input WhatsApp Kode Negara + Auto-Dash** (`PhoneInputWithCountry`), **Rich Text Editor**, **Doodle Canvas** (`.webp`), **Voice Recorder 2 Menit** (Waveform + Gemini AI Transcribe), **Interest Tagger**.
+   - **Fortune Avatars Reveal** (`FortuneAvatarSection` + `fortuneAvatars.ts`) di akhir sebelum Submit: Menampilkan **Hero (Weton Jawa → Tibo Panca Jiwa)** & **Soul Relic (Numerologi Core 1–9 + Surface 1–9)** secara deterministik dari 74 aset WebP + JSON manifest, lalu menampilkannya di **Kartu Anggota Digital** (QR Code Inquiry WA, Download PNG, Share WhatsApp Blob PNG, & Auto-Email).
 4. **Artikel & Blog (`/Artikel`, `/Artikel/[slug]`)**:
    - Filter `#Tag`, pencarian, galeri 3 foto & Livery via proxy Drive `/api/media/drive/:id`, dan **View Counter** otomatis (tautan publik arsip GDocs disembunyikan).
 5. **Rosofunding (`/Rosofunding`)**:

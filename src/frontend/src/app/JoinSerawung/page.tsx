@@ -31,7 +31,10 @@ import { VoiceRecorderWaveform } from '@/components/join/VoiceRecorderWaveform';
 import { API_BASE } from '@/lib/api';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
 import { AgeTallyGalaxy } from '@/components/join/AgeTallyGalaxy';
-import { FortuneAvatarSection } from '@/components/join/FortuneAvatarSection';
+import {
+  DobSlotDial,
+  FortuneAvatarReveal,
+} from '@/components/join/FortuneAvatarSection';
 import { FortuneProfile } from '@/lib/fortuneAvatars';
 import {
   generatePersonaCardPngBase64,
@@ -128,7 +131,7 @@ const INITIAL_DATA: JourneyFormData = {
   fortune_relic_url: '',
 };
 
-const TOTAL_STEPS = 13;
+const TOTAL_STEPS = 14;
 
 function buildNormalizedWhatsapp(dial: string, rawLocal: string): string {
   const digits = rawLocal.replace(/\D/g, '').replace(/^0+/, '');
@@ -214,11 +217,11 @@ export default function JoinSerawungPage() {
   }
 
   const sectionLabel =
-    step <= 4
+    step <= 5
       ? 'Section 1 • Saling Kenal Saling Sapa'
-      : step <= 9
+      : step <= 10
         ? 'Section 2 • Journey on Serawung Roso'
-        : 'Section 3 • Kegiatan Produktivitasmu';
+        : 'Section 3 • Kegiatan Produktivitasmu & Fortune Avatars';
 
   const progressPct = Math.round(((step + 1) / TOTAL_STEPS) * 100);
 
@@ -370,8 +373,42 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 1: Usia */}
+          {/* STEP 1: Tanggal Lahir (Slot Dial HH-BB-TTTT + Auto-Fill Usia) */}
           {step === 1 && (
+            <>
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Sparkles className="h-6 w-6" aria-hidden="true" />
+                <span className="text-xs font-bold uppercase tracking-widest">
+                  Tanggal Lahir
+                </span>
+              </div>
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-4xl">
+                Kapan tanggal lahirmu?
+              </h2>
+              <DobSlotDial
+                value={form.tanggal_lahir}
+                jenisKelamin={form.jenis_kelamin}
+                onChange={({ dob, age, fortune }) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    tanggal_lahir: dob,
+                    usia: String(age),
+                    weton: `${fortune.hero.wetonLabel} (Neptu ${fortune.hero.neptu})`,
+                    hero_tibo: fortune.hero.tibo,
+                    hero_archetype: `${fortune.hero.archetype} — ${fortune.hero.title}`,
+                    numerologi_core: String(fortune.relic.coreNumber),
+                    numerologi_surface: String(fortune.relic.surfaceNumber),
+                    relic_name: `${fortune.relic.relicName} (${fortune.relic.formName})`,
+                    fortune_avatar_url: fortune.hero.avatarWebp,
+                    fortune_relic_url: fortune.relic.relicWebp,
+                  }));
+                }}
+              />
+            </>
+          )}
+
+          {/* STEP 2: Usia (Auto-filled dari Tanggal Lahir) */}
+          {step === 2 && (
             <div className="flex flex-col items-center text-center space-y-5 py-2">
               <div className="inline-flex items-center gap-2 text-ksi-navy dark:text-ksi-gold">
                 <Smile className="h-6 w-6" aria-hidden="true" />
@@ -387,8 +424,8 @@ export default function JoinSerawungPage() {
             </div>
           )}
 
-          {/* STEP 2: Asal Daerah + HUD Map */}
-          {step === 2 && (
+          {/* STEP 3: Asal Daerah + HUD Map */}
+          {step === 3 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <MapPin className="h-6 w-6" aria-hidden="true" />
@@ -407,8 +444,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 3: WhatsApp & Email */}
-          {step === 3 && (
+          {/* STEP 4: WhatsApp & Email */}
+          {step === 4 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Phone className="h-6 w-6" aria-hidden="true" />
@@ -443,8 +480,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 4: Sosial Media Pribadi */}
-          {step === 4 && (
+          {/* STEP 5: Sosial Media Pribadi */}
+          {step === 5 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Share2 className="h-6 w-6" aria-hidden="true" />
@@ -493,8 +530,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 5: Darimana Kenal Serawung Roso */}
-          {step === 5 && (
+          {/* STEP 6: Darimana Kenal Serawung Roso */}
+          {step === 6 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Compass className="h-6 w-6" aria-hidden="true" />
@@ -536,8 +573,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 6: Kesan Mengenai Serawung Roso */}
-          {step === 6 && (
+          {/* STEP 7: Kesan Mengenai Serawung Roso */}
+          {step === 7 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Heart className="h-6 w-6" aria-hidden="true" />
@@ -558,8 +595,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 7: Perjalanan Spiritualmu */}
-          {step === 7 && (
+          {/* STEP 8: Perjalanan Spiritualmu */}
+          {step === 8 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Mic className="h-6 w-6" aria-hidden="true" />
@@ -587,8 +624,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 8: Ke TopoRoso Apa Yang Kamu Cari? */}
-          {step === 8 && (
+          {/* STEP 9: Ke TopoRoso Apa Yang Kamu Cari? */}
+          {step === 9 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Sparkles className="h-6 w-6" aria-hidden="true" />
@@ -612,8 +649,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 9: Interest Tagger */}
-          {step === 9 && (
+          {/* STEP 10: Interest Tagger */}
+          {step === 10 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Hash className="h-6 w-6" aria-hidden="true" />
@@ -629,8 +666,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 10: Kegiatan Produktivitasmu */}
-          {step === 10 && (
+          {/* STEP 11: Kegiatan Produktivitasmu */}
+          {step === 11 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Briefcase className="h-6 w-6" aria-hidden="true" />
@@ -672,8 +709,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 11: Sosial Media Usaha & Submit */}
-          {step === 11 && (
+          {/* STEP 12: Sosial Media Usaha */}
+          {step === 12 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Store className="h-6 w-6" aria-hidden="true" />
@@ -728,8 +765,8 @@ export default function JoinSerawungPage() {
             </>
           )}
 
-          {/* STEP 12: Tanggal Lahir Slot Dial + Fortune Avatars (Hero Weton + Relics Numerologi) */}
-          {step === 12 && (
+          {/* STEP 13: Fortune Avatars Reveal (Hero Weton + Relics Numerologi) & Submit */}
+          {step === 13 && (
             <>
               <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
                 <Sparkles className="h-6 w-6" aria-hidden="true" />
@@ -738,23 +775,15 @@ export default function JoinSerawungPage() {
                 </span>
               </div>
               <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
-                Pilih Tanggal Lahirmu (HH-BB-TTTT)
+                Ini Karakter Hero &amp; Soul Relic-mu!
               </h2>
-              <FortuneAvatarSection
+              <FortuneAvatarReveal
+                dob={form.tanggal_lahir}
                 jenisKelamin={form.jenis_kelamin}
-                initialDob={form.tanggal_lahir}
-                onChange={(profile: FortuneProfile) => {
+                onEvolutionChange={(fortune: FortuneProfile) => {
                   setForm((prev) => ({
                     ...prev,
-                    tanggal_lahir: profile.dobFormatted,
-                    weton: `${profile.hero.wetonLabel} (Neptu ${profile.hero.neptu})`,
-                    hero_tibo: profile.hero.tibo,
-                    hero_archetype: `${profile.hero.archetype} — ${profile.hero.title}`,
-                    numerologi_core: String(profile.relic.coreNumber),
-                    numerologi_surface: String(profile.relic.surfaceNumber),
-                    relic_name: `${profile.relic.relicName} (${profile.relic.formName})`,
-                    fortune_avatar_url: profile.hero.avatarWebp,
-                    fortune_relic_url: profile.relic.relicWebp,
+                    fortune_relic_url: fortune.relic.relicWebp,
                   }));
                 }}
               />
