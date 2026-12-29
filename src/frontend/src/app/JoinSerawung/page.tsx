@@ -527,7 +527,7 @@ export default function JoinSerawungPage() {
                 />
 
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2">
+                  <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2">
                     <GmailLogo className="h-5 w-5" />
                   </span>
                   <input
@@ -554,7 +554,7 @@ export default function JoinSerawungPage() {
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
                     <InstagramLogo className="h-4 w-4" />
                   </span>
                   <input
@@ -566,7 +566,7 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-900 dark:text-white">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-900 dark:text-white">
                     <XLogo className="h-4 w-4" />
                   </span>
                   <input
@@ -578,7 +578,7 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
                     <FacebookLogo className="h-4 w-4" />
                   </span>
                   <input
@@ -590,7 +590,7 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-900 dark:text-white">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-900 dark:text-white">
                     <ThreadsLogo className="h-4 w-4" />
                   </span>
                   <input
@@ -602,7 +602,7 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative sm:col-span-2">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
                     <WebsiteFloatingIcon />
                   </span>
                   <input
@@ -819,7 +819,7 @@ export default function JoinSerawungPage() {
               <UsahaFloatingCluster />
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
                     <InstagramLogo className="h-4 w-4" />
                   </span>
                   <input
@@ -831,7 +831,7 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
                     <TokopediaLogo className="h-4 w-4" />
                   </span>
                   <input
@@ -843,7 +843,7 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
                     <ShopeeLogo className="h-4 w-4" />
                   </span>
                   <input
@@ -856,7 +856,7 @@ export default function JoinSerawungPage() {
                 </div>
                 <div className="relative">
                   <Globe
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ksi-royal dark:text-sky-300"
+                    className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ksi-royal dark:text-sky-300"
                     aria-hidden="true"
                   />
                   <input
@@ -869,7 +869,7 @@ export default function JoinSerawungPage() {
                 </div>
                 <div className="relative sm:col-span-2">
                   <Store
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-600"
+                    className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-amber-600"
                     aria-hidden="true"
                   />
                   <input
