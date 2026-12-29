@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Briefcase, Download, MapPin, MessageCircle, Phone, QrCode, Share2 } from 'lucide-react';
+import { Briefcase, Calendar, Download, MapPin, Phone, QrCode, Share2, Shield, Sparkles } from 'lucide-react';
 
 export interface PersonaCardProps {
   memberId: string;
@@ -15,6 +15,12 @@ export interface PersonaCardProps {
   interestTags?: string[];
   email?: string;
   avatarUrl?: string;
+  tanggalLahir?: string;
+  weton?: string;
+  heroTitle?: string;
+  heroAvatarUrl?: string;
+  relicTitle?: string;
+  relicUrl?: string;
 }
 
 export function generatePersonaCardPngBase64(props: PersonaCardProps): string {
@@ -64,6 +70,22 @@ export function generatePersonaCardPngBase64(props: PersonaCardProps): string {
     56,
     370
   );
+  if (props.tanggalLahir) {
+    ctx.fillText(
+      `Lahir/Weton : ${props.tanggalLahir}${props.weton ? ` (${props.weton})` : ''}`,
+      56,
+      406
+    );
+  }
+  if (props.heroTitle || props.relicTitle) {
+    ctx.fillStyle = '#FFB61B';
+    ctx.font = 'bold 17px sans-serif';
+    ctx.fillText(
+      `Fortune     : ${props.heroTitle || '-'} • ${props.relicTitle || '-'}`,
+      56,
+      442
+    );
+  }
 
   // Footer
   ctx.fillStyle = '#FFF0CC';
@@ -95,6 +117,8 @@ export function PersonaCard(props: PersonaCardProps) {
       `Salam Roso! Saya baru saja bergabung di *Komunitas Serawung Indonesia (KSI) / Toporoso* ✨\n\n` +
       `👤 Nama: ${props.namaLengkap} (${props.namaPanggilan})\n` +
       `📍 Asal Daerah: ${props.asalDaerah || '-'}\n` +
+      (props.tanggalLahir ? `🎂 Lahir / Weton: ${props.tanggalLahir} (${props.weton || '-'})\n` : '') +
+      (props.heroTitle ? `🛡️ Hero & Relic: ${props.heroTitle} • ${props.relicTitle || '-'}\n` : '') +
       `💼 Aktivitas / Inquiry: ${props.kategoriKegiatan}${props.namaWadah ? ` — ${props.namaWadah}` : ''}\n` +
       `🆔 ID Anggota: ${props.memberId}\n\n` +
       `Connect. Grow. Belong. Yuk gabung juga di https://s-roso-space.pages.dev/JoinSerawung`;
@@ -195,7 +219,52 @@ export function PersonaCard(props: PersonaCardProps) {
                   {props.namaWadah ? ` • ${props.namaWadah}` : ''}
                 </dd>
               </div>
+              {props.tanggalLahir && (
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
+                  <dt className="sr-only">Tanggal Lahir &amp; Weton</dt>
+                  <dd>
+                    {props.tanggalLahir}
+                    {props.weton ? ` • ${props.weton}` : ''}
+                  </dd>
+                </div>
+              )}
             </dl>
+
+            {(props.heroAvatarUrl || props.relicUrl) && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                {props.heroTitle && (
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-ksi-gold/30 bg-white/10 px-2.5 py-1.5 text-xs">
+                    {props.heroAvatarUrl && (
+                      <img
+                        src={props.heroAvatarUrl}
+                        alt={props.heroTitle}
+                        className="h-7 w-7 object-contain"
+                      />
+                    )}
+                    <span className="inline-flex items-center gap-1 font-semibold text-ksi-gold">
+                      <Sparkles className="h-3 w-3" aria-hidden="true" />
+                      {props.heroTitle}
+                    </span>
+                  </div>
+                )}
+                {props.relicTitle && (
+                  <div className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs">
+                    {props.relicUrl && (
+                      <img
+                        src={props.relicUrl}
+                        alt={props.relicTitle}
+                        className="h-7 w-7 object-contain"
+                      />
+                    )}
+                    <span className="inline-flex items-center gap-1 font-semibold text-ksi-softBlue">
+                      <Shield className="h-3 w-3 text-ksi-gold" aria-hidden="true" />
+                      {props.relicTitle}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
 
             {props.interestTags && props.interestTags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">

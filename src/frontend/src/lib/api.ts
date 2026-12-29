@@ -138,6 +138,15 @@ export interface MemberRecord {
   doodle_tujuan_url?: string;
   status_verifikasi?: string;
   created_at: string;
+  tanggal_lahir?: string;
+  weton?: string;
+  hero_tibo?: string;
+  hero_archetype?: string;
+  numerologi_core?: string;
+  numerologi_surface?: string;
+  relic_name?: string;
+  fortune_avatar_url?: string;
+  fortune_relic_url?: string;
 }
 
 export async function adminLogin(

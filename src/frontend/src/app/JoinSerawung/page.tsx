@@ -31,6 +31,8 @@ import { VoiceRecorderWaveform } from '@/components/join/VoiceRecorderWaveform';
 import { API_BASE } from '@/lib/api';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
 import { AgeTallyGalaxy } from '@/components/join/AgeTallyGalaxy';
+import { FortuneAvatarSection } from '@/components/join/FortuneAvatarSection';
+import { FortuneProfile } from '@/lib/fortuneAvatars';
 import {
   generatePersonaCardPngBase64,
   PersonaCard,
@@ -70,6 +72,15 @@ export interface JourneyFormData {
   voice_audio_base64: string;
   voice_durasi_detik: number;
   avatar_webp_base64: string;
+  tanggal_lahir: string;
+  weton: string;
+  hero_tibo: string;
+  hero_archetype: string;
+  numerologi_core: string;
+  numerologi_surface: string;
+  relic_name: string;
+  fortune_avatar_url: string;
+  fortune_relic_url: string;
 }
 
 const INITIAL_DATA: JourneyFormData = {
@@ -106,9 +117,18 @@ const INITIAL_DATA: JourneyFormData = {
   voice_audio_base64: '',
   voice_durasi_detik: 0,
   avatar_webp_base64: '',
+  tanggal_lahir: '17-08-1998',
+  weton: '',
+  hero_tibo: '',
+  hero_archetype: '',
+  numerologi_core: '',
+  numerologi_surface: '',
+  relic_name: '',
+  fortune_avatar_url: '',
+  fortune_relic_url: '',
 };
 
-const TOTAL_STEPS = 12;
+const TOTAL_STEPS = 13;
 
 function buildNormalizedWhatsapp(dial: string, rawLocal: string): string {
   const digits = rawLocal.replace(/\D/g, '').replace(/^0+/, '');
@@ -155,6 +175,10 @@ export default function JoinSerawungPage() {
         noWhatsapp: normalizedWa,
         kategoriKegiatan: form.kategori_kegiatan,
         namaWadah: form.nama_wadah,
+        tanggalLahir: form.tanggal_lahir,
+        weton: form.weton,
+        heroTitle: form.hero_archetype,
+        relicTitle: form.relic_name,
       });
 
       const res = await fetch(`${API_BASE}/api/join`, {
@@ -227,6 +251,12 @@ export default function JoinSerawungPage() {
           interestTags={form.interest_tags}
           email={form.email}
           avatarUrl={form.avatar_webp_base64}
+          tanggalLahir={form.tanggal_lahir}
+          weton={form.weton}
+          heroTitle={form.hero_archetype}
+          heroAvatarUrl={form.fortune_avatar_url}
+          relicTitle={form.relic_name}
+          relicUrl={form.fortune_relic_url}
         />
       </div>
     );
@@ -695,6 +725,39 @@ export default function JoinSerawungPage() {
                   className="ksi-input sm:col-span-2"
                 />
               </div>
+            </>
+          )}
+
+          {/* STEP 12: Tanggal Lahir Slot Dial + Fortune Avatars (Hero Weton + Relics Numerologi) */}
+          {step === 12 && (
+            <>
+              <div className="flex items-center gap-2.5 text-ksi-navy dark:text-ksi-gold">
+                <Sparkles className="h-6 w-6" aria-hidden="true" />
+                <span className="text-xs font-bold uppercase tracking-widest">
+                  Fortune Avatars • Hero &amp; Relics
+                </span>
+              </div>
+              <h2 className="font-heading text-2xl font-extrabold text-ksi-navy dark:text-white sm:text-3xl">
+                Pilih Tanggal Lahirmu (HH-BB-TTTT)
+              </h2>
+              <FortuneAvatarSection
+                jenisKelamin={form.jenis_kelamin}
+                initialDob={form.tanggal_lahir}
+                onChange={(profile: FortuneProfile) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    tanggal_lahir: profile.dobFormatted,
+                    weton: `${profile.hero.wetonLabel} (Neptu ${profile.hero.neptu})`,
+                    hero_tibo: profile.hero.tibo,
+                    hero_archetype: `${profile.hero.archetype} — ${profile.hero.title}`,
+                    numerologi_core: String(profile.relic.coreNumber),
+                    numerologi_surface: String(profile.relic.surfaceNumber),
+                    relic_name: `${profile.relic.relicName} (${profile.relic.formName})`,
+                    fortune_avatar_url: profile.hero.avatarWebp,
+                    fortune_relic_url: profile.relic.relicWebp,
+                  }));
+                }}
+              />
 
               {submitError && (
                 <div

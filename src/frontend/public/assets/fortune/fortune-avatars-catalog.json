@@ -1,0 +1,834 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-29T08:00:29.431Z",
+  "driveFolderId": "161VsLRMB9YrZWphF8Dl8Iaaxu95ff4Jp",
+  "javaUniverse": {
+    "collection": "TIBO: PANCA JIWA",
+    "tagline": "Five Archetypes. Two Expressions. One Universe.",
+    "heroes": [
+      {
+        "tibo": "Lahir",
+        "archetype": "ADIJATI",
+        "title": "The Originator",
+        "indonesianIdentity": "Sang Pencipta",
+        "personality": "Imaginative, creative, curious, visionary",
+        "visualTheme": "Celestial Creation",
+        "assets": {
+          "male": {
+            "avatar": "/assets/fortune/heroes/avatars/male/tibo_adijati_male.webp",
+            "poster": "/assets/fortune/heroes/posters/male/poster_adijati_male.webp"
+          },
+          "female": {
+            "avatar": "/assets/fortune/heroes/avatars/female/tibo_adijati_female.webp",
+            "poster": "/assets/fortune/heroes/posters/female/poster_adijati_female.webp"
+          }
+        }
+      },
+      {
+        "tibo": "Lungguh",
+        "archetype": "STHIRA",
+        "title": "The Architect",
+        "indonesianIdentity": "Sang Peneguh",
+        "personality": "Disciplined, strategic, structured, reliable",
+        "visualTheme": "Sacred Geometry and Architecture",
+        "assets": {
+          "male": {
+            "avatar": "/assets/fortune/heroes/avatars/male/tibo_sthira_male.webp",
+            "poster": "/assets/fortune/heroes/posters/male/poster_sthira_male.webp"
+          },
+          "female": {
+            "avatar": "/assets/fortune/heroes/avatars/female/tibo_sthira_female.webp",
+            "poster": "/assets/fortune/heroes/posters/female/poster_sthira_female.webp"
+          }
+        }
+      },
+      {
+        "tibo": "Rojo",
+        "archetype": "ADHIPATI",
+        "title": "The Sovereign",
+        "indonesianIdentity": "Sang Pemimpin",
+        "personality": "Charismatic, confident, decisive, inspiring",
+        "visualTheme": "Royal Leadership",
+        "assets": {
+          "male": {
+            "avatar": "/assets/fortune/heroes/avatars/male/tibo_adhipati_male.webp",
+            "poster": "/assets/fortune/heroes/posters/male/poster_adhipati_male.webp"
+          },
+          "female": {
+            "avatar": "/assets/fortune/heroes/avatars/female/tibo_adhipati_female.webp",
+            "poster": "/assets/fortune/heroes/posters/female/poster_adhipati_female.webp"
+          }
+        }
+      },
+      {
+        "tibo": "Loro",
+        "archetype": "RAKSHA",
+        "title": "The Sentinel",
+        "indonesianIdentity": "Sang Pelindung",
+        "personality": "Loyal, empathetic, brave, protective",
+        "visualTheme": "Guardian and Protection",
+        "assets": {
+          "male": {
+            "avatar": "/assets/fortune/heroes/avatars/male/tibo_raksha_male.webp",
+            "poster": "/assets/fortune/heroes/posters/male/poster_raksha_male.webp"
+          },
+          "female": {
+            "avatar": "/assets/fortune/heroes/avatars/female/tibo_raksha_female.webp",
+            "poster": "/assets/fortune/heroes/posters/female/poster_raksha_female.webp"
+          }
+        }
+      },
+      {
+        "tibo": "Pati",
+        "archetype": "MOKSHA",
+        "title": "The Transcendent",
+        "indonesianIdentity": "Sang Pembebas",
+        "personality": "Reflective, wise, peaceful, liberating",
+        "visualTheme": "Celestial Transcendence",
+        "assets": {
+          "male": {
+            "avatar": "/assets/fortune/heroes/avatars/male/tibo_moksha_male.webp",
+            "poster": "/assets/fortune/heroes/posters/male/poster_moksha_male.webp"
+          },
+          "female": {
+            "avatar": "/assets/fortune/heroes/avatars/female/tibo_moksha_female.webp",
+            "poster": "/assets/fortune/heroes/posters/female/poster_moksha_female.webp"
+          }
+        }
+      }
+    ]
+  },
+  "numerologyRelics": {
+    "cores": [
+      {
+        "core": 1,
+        "archetype": "The Guardian",
+        "relicId": "aegis_dominion",
+        "relic": "Aegis Dominion",
+        "title": "The Sovereign Protector",
+        "maleForm": "Dominion Gauntlet",
+        "femaleForm": "Aegis Halo",
+        "primaryColors": [
+          "royal gold",
+          "deep cobalt"
+        ],
+        "energyType": "protective radiance"
+      },
+      {
+        "core": 2,
+        "archetype": "The Nurturer",
+        "relicId": "celestial_lotus",
+        "relic": "Celestial Lotus",
+        "title": "The Heart of Compassion",
+        "maleForm": "Lotus Scepter",
+        "femaleForm": "Seraphic Lotus Fan",
+        "primaryColors": [
+          "rose pink",
+          "pearl white"
+        ],
+        "energyType": "healing light"
+      },
+      {
+        "core": 3,
+        "archetype": "The Devotee",
+        "relicId": "harmonic_twin",
+        "relic": "Harmonic Twin",
+        "title": "The Resonance of Unity",
+        "maleForm": "Resonance Bracers",
+        "femaleForm": "Harmony Rings",
+        "primaryColors": [
+          "amethyst",
+          "luminous aqua"
+        ],
+        "energyType": "harmonic resonance"
+      },
+      {
+        "core": 4,
+        "archetype": "The Architect",
+        "relicId": "titan_forge",
+        "relic": "Titan Forge",
+        "title": "The Master of Structure",
+        "maleForm": "Titan Energy Hammer",
+        "femaleForm": "Architect Matrix",
+        "primaryColors": [
+          "forged bronze",
+          "ember orange"
+        ],
+        "energyType": "forge energy"
+      },
+      {
+        "core": 5,
+        "archetype": "The Maverick",
+        "relicId": "chaos_drive",
+        "relic": "Chaos Drive",
+        "title": "The Unbound Catalyst",
+        "maleForm": "Chaos Disc",
+        "femaleForm": "Velocity Ribbons",
+        "primaryColors": [
+          "electric teal",
+          "vivid magenta"
+        ],
+        "energyType": "kinetic flux"
+      },
+      {
+        "core": 6,
+        "archetype": "The Visionary",
+        "relicId": "infinity_prism",
+        "relic": "Infinity Prism",
+        "title": "The Mind Beyond Reality",
+        "maleForm": "Quantum Lens",
+        "femaleForm": "Astral Diadem",
+        "primaryColors": [
+          "iridescent violet",
+          "cosmic blue"
+        ],
+        "energyType": "refracted astral light"
+      },
+      {
+        "core": 7,
+        "archetype": "The Philosopher",
+        "relicId": "akasha_codex",
+        "relic": "Akasha Codex",
+        "title": "The Keeper of Ancient Wisdom",
+        "maleForm": "Akasha Staff",
+        "femaleForm": "Oracle Codex",
+        "primaryColors": [
+          "antique gold",
+          "midnight indigo"
+        ],
+        "energyType": "ancient arcana"
+      },
+      {
+        "core": 8,
+        "archetype": "The Seeker",
+        "relicId": "truth_engine",
+        "relic": "Truth Engine",
+        "title": "The Eternal Seeker",
+        "maleForm": "Chronos Compass",
+        "femaleForm": "Oracle Pendulum",
+        "primaryColors": [
+          "silver",
+          "sapphire blue"
+        ],
+        "energyType": "revealing precision"
+      },
+      {
+        "core": 9,
+        "archetype": "The Fulfilled",
+        "relicId": "nirvana_core",
+        "relic": "Nirvana Core",
+        "title": "The Essence of Completion",
+        "maleForm": "Solar Singularity",
+        "femaleForm": "Nirvana Halo",
+        "primaryColors": [
+          "sun gold",
+          "soft white"
+        ],
+        "energyType": "balanced cosmic radiance"
+      }
+    ],
+    "surfaces": [
+      {
+        "surface": 1,
+        "character": "Sovereign",
+        "modifier": "Dominant accents, royal details, strong focal point"
+      },
+      {
+        "surface": 2,
+        "character": "Empathic",
+        "modifier": "Soft illumination, healing details, gentle curves"
+      },
+      {
+        "surface": 3,
+        "character": "Harmonious",
+        "modifier": "Paired geometry, linked rings, synchronized patterns"
+      },
+      {
+        "surface": 4,
+        "character": "Structured",
+        "modifier": "Precise lines, modular details, systematic geometry"
+      },
+      {
+        "surface": 5,
+        "character": "Adaptive",
+        "modifier": "Dynamic curves, flexible elements, motion trails"
+      },
+      {
+        "surface": 6,
+        "character": "Imaginative",
+        "modifier": "Creative crystal formations, unusual geometry, refracted light"
+      },
+      {
+        "surface": 7,
+        "character": "Philosophical",
+        "modifier": "Ancient symbols, mystical engravings, knowledge patterns"
+      },
+      {
+        "surface": 8,
+        "character": "Truthbound",
+        "modifier": "Precision indicators, revelation symbols, analytical geometry"
+      },
+      {
+        "surface": 9,
+        "character": "Transcendent",
+        "modifier": "Balanced orbits, expansive controlled glow, cosmic harmony"
+      }
+    ],
+    "evolutions": [
+      {
+        "id": "DORMANT",
+        "description": "Compact base artifact; contained energy; minimal glow; subtle engravings; hidden potential."
+      },
+      {
+        "id": "AWAKENED",
+        "description": "Activated energy core; glowing engravings and channels; additional luminous details; controlled magical particles."
+      },
+      {
+        "id": "ASCENDED",
+        "description": "Legendary manifestation; enhanced magical components; refined ornamentation; stronger controlled radiance."
+      }
+    ],
+    "assets": [
+      {
+        "core": 1,
+        "relicId": "aegis_dominion",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/01-GUARDIAN/MALE/001_SR_01_AEGIS_DOMINION_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 1,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/01-GUARDIAN/MALE/001_SR_01_AEGIS_DOMINION_MALE_DORMANT.webp"
+      },
+      {
+        "core": 1,
+        "relicId": "aegis_dominion",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/01-GUARDIAN/MALE/002_SR_01_AEGIS_DOMINION_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 2,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/01-GUARDIAN/MALE/002_SR_01_AEGIS_DOMINION_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 1,
+        "relicId": "aegis_dominion",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/01-GUARDIAN/MALE/003_SR_01_AEGIS_DOMINION_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 3,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/01-GUARDIAN/MALE/003_SR_01_AEGIS_DOMINION_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 1,
+        "relicId": "aegis_dominion",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/01-GUARDIAN/FEMALE/004_SR_01_AEGIS_DOMINION_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 4,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/01-GUARDIAN/FEMALE/004_SR_01_AEGIS_DOMINION_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 1,
+        "relicId": "aegis_dominion",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/01-GUARDIAN/FEMALE/005_SR_01_AEGIS_DOMINION_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 5,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/01-GUARDIAN/FEMALE/005_SR_01_AEGIS_DOMINION_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 1,
+        "relicId": "aegis_dominion",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/01-GUARDIAN/FEMALE/006_SR_01_AEGIS_DOMINION_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 6,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/01-GUARDIAN/FEMALE/006_SR_01_AEGIS_DOMINION_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 2,
+        "relicId": "celestial_lotus",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/02-NURTURER/MALE/007_SR_02_CELESTIAL_LOTUS_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 7,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/02-NURTURER/MALE/007_SR_02_CELESTIAL_LOTUS_MALE_DORMANT.webp"
+      },
+      {
+        "core": 2,
+        "relicId": "celestial_lotus",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/02-NURTURER/MALE/008_SR_02_CELESTIAL_LOTUS_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 8,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/02-NURTURER/MALE/008_SR_02_CELESTIAL_LOTUS_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 2,
+        "relicId": "celestial_lotus",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/02-NURTURER/MALE/009_SR_02_CELESTIAL_LOTUS_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 9,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/02-NURTURER/MALE/009_SR_02_CELESTIAL_LOTUS_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 2,
+        "relicId": "celestial_lotus",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/02-NURTURER/FEMALE/010_SR_02_CELESTIAL_LOTUS_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 10,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/02-NURTURER/FEMALE/010_SR_02_CELESTIAL_LOTUS_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 2,
+        "relicId": "celestial_lotus",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/02-NURTURER/FEMALE/011_SR_02_CELESTIAL_LOTUS_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 11,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/02-NURTURER/FEMALE/011_SR_02_CELESTIAL_LOTUS_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 2,
+        "relicId": "celestial_lotus",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/02-NURTURER/FEMALE/012_SR_02_CELESTIAL_LOTUS_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 12,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/02-NURTURER/FEMALE/012_SR_02_CELESTIAL_LOTUS_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 3,
+        "relicId": "harmonic_twin",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/03-DEVOTEE/MALE/013_SR_03_HARMONIC_TWIN_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 13,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/03-DEVOTEE/MALE/013_SR_03_HARMONIC_TWIN_MALE_DORMANT.webp"
+      },
+      {
+        "core": 3,
+        "relicId": "harmonic_twin",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/03-DEVOTEE/MALE/014_SR_03_HARMONIC_TWIN_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 14,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/03-DEVOTEE/MALE/014_SR_03_HARMONIC_TWIN_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 3,
+        "relicId": "harmonic_twin",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/03-DEVOTEE/MALE/015_SR_03_HARMONIC_TWIN_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 15,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/03-DEVOTEE/MALE/015_SR_03_HARMONIC_TWIN_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 3,
+        "relicId": "harmonic_twin",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/03-DEVOTEE/FEMALE/016_SR_03_HARMONIC_TWIN_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 16,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/03-DEVOTEE/FEMALE/016_SR_03_HARMONIC_TWIN_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 3,
+        "relicId": "harmonic_twin",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/03-DEVOTEE/FEMALE/017_SR_03_HARMONIC_TWIN_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 17,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/03-DEVOTEE/FEMALE/017_SR_03_HARMONIC_TWIN_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 3,
+        "relicId": "harmonic_twin",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/03-DEVOTEE/FEMALE/018_SR_03_HARMONIC_TWIN_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 18,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/03-DEVOTEE/FEMALE/018_SR_03_HARMONIC_TWIN_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 4,
+        "relicId": "titan_forge",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/04-ARCHITECT/MALE/019_SR_04_TITAN_FORGE_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 19,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/04-ARCHITECT/MALE/019_SR_04_TITAN_FORGE_MALE_DORMANT.webp"
+      },
+      {
+        "core": 4,
+        "relicId": "titan_forge",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/04-ARCHITECT/MALE/020_SR_04_TITAN_FORGE_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 20,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/04-ARCHITECT/MALE/020_SR_04_TITAN_FORGE_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 4,
+        "relicId": "titan_forge",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/04-ARCHITECT/MALE/021_SR_04_TITAN_FORGE_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 21,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/04-ARCHITECT/MALE/021_SR_04_TITAN_FORGE_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 4,
+        "relicId": "titan_forge",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/04-ARCHITECT/FEMALE/022_SR_04_TITAN_FORGE_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 22,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/04-ARCHITECT/FEMALE/022_SR_04_TITAN_FORGE_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 4,
+        "relicId": "titan_forge",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/04-ARCHITECT/FEMALE/023_SR_04_TITAN_FORGE_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 23,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/04-ARCHITECT/FEMALE/023_SR_04_TITAN_FORGE_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 4,
+        "relicId": "titan_forge",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/04-ARCHITECT/FEMALE/024_SR_04_TITAN_FORGE_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 24,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/04-ARCHITECT/FEMALE/024_SR_04_TITAN_FORGE_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 5,
+        "relicId": "chaos_drive",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/05-MAVERICK/MALE/025_SR_05_CHAOS_DRIVE_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 25,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/05-MAVERICK/MALE/025_SR_05_CHAOS_DRIVE_MALE_DORMANT.webp"
+      },
+      {
+        "core": 5,
+        "relicId": "chaos_drive",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/05-MAVERICK/MALE/026_SR_05_CHAOS_DRIVE_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 26,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/05-MAVERICK/MALE/026_SR_05_CHAOS_DRIVE_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 5,
+        "relicId": "chaos_drive",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/05-MAVERICK/MALE/027_SR_05_CHAOS_DRIVE_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 27,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/05-MAVERICK/MALE/027_SR_05_CHAOS_DRIVE_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 5,
+        "relicId": "chaos_drive",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/05-MAVERICK/FEMALE/028_SR_05_CHAOS_DRIVE_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 28,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/05-MAVERICK/FEMALE/028_SR_05_CHAOS_DRIVE_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 5,
+        "relicId": "chaos_drive",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/05-MAVERICK/FEMALE/029_SR_05_CHAOS_DRIVE_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 29,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/05-MAVERICK/FEMALE/029_SR_05_CHAOS_DRIVE_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 5,
+        "relicId": "chaos_drive",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/05-MAVERICK/FEMALE/030_SR_05_CHAOS_DRIVE_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 30,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/05-MAVERICK/FEMALE/030_SR_05_CHAOS_DRIVE_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 6,
+        "relicId": "infinity_prism",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/06-VISIONARY/MALE/031_SR_06_INFINITY_PRISM_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 31,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/06-VISIONARY/MALE/031_SR_06_INFINITY_PRISM_MALE_DORMANT.webp"
+      },
+      {
+        "core": 6,
+        "relicId": "infinity_prism",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/06-VISIONARY/MALE/032_SR_06_INFINITY_PRISM_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 32,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/06-VISIONARY/MALE/032_SR_06_INFINITY_PRISM_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 6,
+        "relicId": "infinity_prism",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/06-VISIONARY/MALE/033_SR_06_INFINITY_PRISM_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 33,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/06-VISIONARY/MALE/033_SR_06_INFINITY_PRISM_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 6,
+        "relicId": "infinity_prism",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/06-VISIONARY/FEMALE/034_SR_06_INFINITY_PRISM_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 34,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/06-VISIONARY/FEMALE/034_SR_06_INFINITY_PRISM_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 6,
+        "relicId": "infinity_prism",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/06-VISIONARY/FEMALE/035_SR_06_INFINITY_PRISM_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 35,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/06-VISIONARY/FEMALE/035_SR_06_INFINITY_PRISM_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 6,
+        "relicId": "infinity_prism",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/06-VISIONARY/FEMALE/036_SR_06_INFINITY_PRISM_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 36,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/06-VISIONARY/FEMALE/036_SR_06_INFINITY_PRISM_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 7,
+        "relicId": "akasha_codex",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/07-PHILOSOPHER/MALE/037_SR_07_AKASHA_CODEX_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 37,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/07-PHILOSOPHER/MALE/037_SR_07_AKASHA_CODEX_MALE_DORMANT.webp"
+      },
+      {
+        "core": 7,
+        "relicId": "akasha_codex",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/07-PHILOSOPHER/MALE/038_SR_07_AKASHA_CODEX_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 38,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/07-PHILOSOPHER/MALE/038_SR_07_AKASHA_CODEX_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 7,
+        "relicId": "akasha_codex",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/07-PHILOSOPHER/MALE/039_SR_07_AKASHA_CODEX_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 39,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/07-PHILOSOPHER/MALE/039_SR_07_AKASHA_CODEX_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 7,
+        "relicId": "akasha_codex",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/07-PHILOSOPHER/FEMALE/040_SR_07_AKASHA_CODEX_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 40,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/07-PHILOSOPHER/FEMALE/040_SR_07_AKASHA_CODEX_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 7,
+        "relicId": "akasha_codex",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/07-PHILOSOPHER/FEMALE/041_SR_07_AKASHA_CODEX_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 41,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/07-PHILOSOPHER/FEMALE/041_SR_07_AKASHA_CODEX_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 7,
+        "relicId": "akasha_codex",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/07-PHILOSOPHER/FEMALE/042_SR_07_AKASHA_CODEX_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 42,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/07-PHILOSOPHER/FEMALE/042_SR_07_AKASHA_CODEX_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 8,
+        "relicId": "truth_engine",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/08-SEEKER/MALE/043_SR_08_TRUTH_ENGINE_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 43,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/08-SEEKER/MALE/043_SR_08_TRUTH_ENGINE_MALE_DORMANT.webp"
+      },
+      {
+        "core": 8,
+        "relicId": "truth_engine",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/08-SEEKER/MALE/044_SR_08_TRUTH_ENGINE_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 44,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/08-SEEKER/MALE/044_SR_08_TRUTH_ENGINE_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 8,
+        "relicId": "truth_engine",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/08-SEEKER/MALE/045_SR_08_TRUTH_ENGINE_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 45,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/08-SEEKER/MALE/045_SR_08_TRUTH_ENGINE_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 8,
+        "relicId": "truth_engine",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/08-SEEKER/FEMALE/046_SR_08_TRUTH_ENGINE_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 46,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/08-SEEKER/FEMALE/046_SR_08_TRUTH_ENGINE_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 8,
+        "relicId": "truth_engine",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/08-SEEKER/FEMALE/047_SR_08_TRUTH_ENGINE_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 47,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/08-SEEKER/FEMALE/047_SR_08_TRUTH_ENGINE_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 8,
+        "relicId": "truth_engine",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/08-SEEKER/FEMALE/048_SR_08_TRUTH_ENGINE_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 48,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/08-SEEKER/FEMALE/048_SR_08_TRUTH_ENGINE_FEMALE_ASCENDED.webp"
+      },
+      {
+        "core": 9,
+        "relicId": "nirvana_core",
+        "gender": "MALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/09-FULFILLED/MALE/049_SR_09_NIRVANA_CORE_MALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 49,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/09-FULFILLED/MALE/049_SR_09_NIRVANA_CORE_MALE_DORMANT.webp"
+      },
+      {
+        "core": 9,
+        "relicId": "nirvana_core",
+        "gender": "MALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/09-FULFILLED/MALE/050_SR_09_NIRVANA_CORE_MALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 50,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/09-FULFILLED/MALE/050_SR_09_NIRVANA_CORE_MALE_AWAKENED.webp"
+      },
+      {
+        "core": 9,
+        "relicId": "nirvana_core",
+        "gender": "MALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/09-FULFILLED/MALE/051_SR_09_NIRVANA_CORE_MALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 51,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/09-FULFILLED/MALE/051_SR_09_NIRVANA_CORE_MALE_ASCENDED.webp"
+      },
+      {
+        "core": 9,
+        "relicId": "nirvana_core",
+        "gender": "FEMALE",
+        "evolution": "DORMANT",
+        "path": "01-ASSETS/09-FULFILLED/FEMALE/052_SR_09_NIRVANA_CORE_FEMALE_DORMANT.png",
+        "status": "generated",
+        "assetNumber": 52,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/09-FULFILLED/FEMALE/052_SR_09_NIRVANA_CORE_FEMALE_DORMANT.webp"
+      },
+      {
+        "core": 9,
+        "relicId": "nirvana_core",
+        "gender": "FEMALE",
+        "evolution": "AWAKENED",
+        "path": "01-ASSETS/09-FULFILLED/FEMALE/053_SR_09_NIRVANA_CORE_FEMALE_AWAKENED.png",
+        "status": "generated",
+        "assetNumber": 53,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/09-FULFILLED/FEMALE/053_SR_09_NIRVANA_CORE_FEMALE_AWAKENED.webp"
+      },
+      {
+        "core": 9,
+        "relicId": "nirvana_core",
+        "gender": "FEMALE",
+        "evolution": "ASCENDED",
+        "path": "01-ASSETS/09-FULFILLED/FEMALE/054_SR_09_NIRVANA_CORE_FEMALE_ASCENDED.png",
+        "status": "generated",
+        "assetNumber": 54,
+        "webpPath": "/assets/fortune/relics/01-ASSETS/09-FULFILLED/FEMALE/054_SR_09_NIRVANA_CORE_FEMALE_ASCENDED.webp"
+      }
+    ]
+  }
+}

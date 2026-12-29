@@ -10,6 +10,12 @@ function appendRowBySchema(sheetName, dataObj) {
   }
 
   var schema = SHEET_SCHEMAS[sheetName];
+  // Auto-sinkronkan kolom header baru jika sheet sudah ada sebelumnya
+  var lastCol = sheet.getLastColumn();
+  if (lastCol > 0 && lastCol < schema.length) {
+    var missingHeaders = schema.slice(lastCol);
+    sheet.getRange(1, lastCol + 1, 1, missingHeaders.length).setValues([missingHeaders]);
+  }
   var row = schema.map(function (col) {
     return dataObj[col] !== undefined && dataObj[col] !== null ? dataObj[col] : '';
   });

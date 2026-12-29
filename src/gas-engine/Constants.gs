@@ -75,7 +75,16 @@ var SHEET_SCHEMAS = {
     'qr_code_url',
     'kartu_anggota_url',
     'status_verifikasi',
-    'created_at'
+    'created_at',
+    'tanggal_lahir',
+    'weton',
+    'hero_tibo',
+    'hero_archetype',
+    'numerologi_core',
+    'numerologi_surface',
+    'relic_name',
+    'fortune_avatar_url',
+    'fortune_relic_url'
   ],
   Articles: [
     'id',
@@ -160,6 +169,7 @@ var DEFAULT_ADMIN_CONFIG = [
   ['GEMINI_API_KEY', '', 'API Key Gemini untuk transkripsi audio Bahasa Indonesia (isi di GSheet)'],
   ['admin_whatsapp', '6285772653454', 'Nomor WhatsApp Admin Serawung Roso untuk tombol Hubungi Admin'],
   ['admin_pin', '2026', 'PIN Keamanan untuk edit dan hapus artikel di CMS'],
+  ['fortune_drive_folder_id', '161VsLRMB9YrZWphF8Dl8Iaaxu95ff4Jp', 'Folder ID Google Drive untuk aset WebP & JSON Fortune Avatars'],
   ['maintenance_mode', 'false', 'Aktifkan mode maintenance (true/false)'],
   ['banner_announcement', 'Selamat datang di Serawung Roso Space — Mari bertumbuh dan berbagi rasa bersama.', 'Teks pengumuman top bar'],
   ['sumber_kenal_options', 'Instagram,Facebook,YouTube,WhatsApp,Teman dan Sanak Saudara,Referal / Diajak', 'Opsi dropdown sumber kenal'],
