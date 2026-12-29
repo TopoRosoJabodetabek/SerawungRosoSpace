@@ -12,8 +12,45 @@ interface AvatarPreviewProps {
   onAvatarWebp?: (webpBase64: string) => void;
 }
 
-const TOPS_MALE = ['shortFlat', 'shortCurly', 'shortRound', 'sides', 'theCaesar'];
+const TOPS_MALE = [
+  'shortFlat',
+  'shortCurly',
+  'shortRound',
+  'sides',
+  'theCaesar',
+  'longButNotTooLong', // Gondrong Rapi
+  'shaggy', // Gondrong Shaggy
+  'dreads', // Gondrong Gimbal
+  'curly', // Gondrong Ikal
+];
+const TOPS_MALE_GONDRONG = ['longButNotTooLong', 'shaggy', 'dreads', 'curly'];
 const TOPS_FEMALE = ['hijab', 'straight01', 'bob', 'curvy', 'bun'];
+const HEADWEARS = [
+  { id: 'none', label: 'Tanpa Headwear' },
+  { id: 'topi', label: 'Topi' },
+  { id: 'peci', label: 'Peci' },
+  { id: 'udeng', label: 'Udeng' },
+  { id: 'sorban', label: 'Sorban' },
+  { id: 'budha', label: 'Model Budha' },
+] as const;
+type HeadwearId = (typeof HEADWEARS)[number]['id'];
+
+function getHeadwearOverlaySvg(headwear: HeadwearId): string {
+  switch (headwear) {
+    case 'topi':
+      return `<g id="hw-topi"><path d="M68 78 C68 40, 188 40, 188 78 Z" fill="#0F4C81" stroke="#0B2746" stroke-width="3"/><path d="M62 76 Q128 66 206 82 Q178 90 128 84 Q80 80 62 76 Z" fill="#FFB61B" stroke="#0B2746" stroke-width="2.5"/><circle cx="128" cy="46" r="4" fill="#FFB61B"/></g>`;
+    case 'peci':
+      return `<g id="hw-peci"><path d="M74 78 L78 44 Q128 36 178 44 L182 78 Q128 70 74 78 Z" fill="#18181B" stroke="#09090B" stroke-width="2.5"/><path d="M76 72 Q128 65 180 72" fill="none" stroke="#FFB61B" stroke-width="2" stroke-dasharray="4 3"/></g>`;
+    case 'udeng':
+      return `<g id="hw-udeng"><path d="M70 80 Q128 64 186 80 L182 60 Q128 48 74 60 Z" fill="#B45309" stroke="#78350F" stroke-width="2.5"/><path d="M72 72 Q128 58 184 72" fill="none" stroke="#FDE68A" stroke-width="2" stroke-dasharray="5 3"/><path d="M114 54 L128 36 L142 54 L128 62 Z" fill="#D97706" stroke="#78350F" stroke-width="2"/></g>`;
+    case 'sorban':
+      return `<g id="hw-sorban"><ellipse cx="128" cy="58" rx="60" ry="26" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/><path d="M72 64 Q128 46 184 64" fill="none" stroke="#94A3B8" stroke-width="2.5"/><path d="M76 52 Q128 68 180 52" fill="none" stroke="#CBD5E1" stroke-width="2.5"/><circle cx="128" cy="52" r="7" fill="#FFB61B" stroke="#0B2746" stroke-width="1.8"/></g>`;
+    case 'budha':
+      return `<g id="hw-budha"><ellipse cx="128" cy="36" rx="18" ry="14" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="116" cy="46" r="7" fill="#1E293B"/><circle cx="128" cy="44" r="7" fill="#1E293B"/><circle cx="140" cy="46" r="7" fill="#1E293B"/><circle cx="122" cy="34" r="6" fill="#334155"/><circle cx="134" cy="34" r="6" fill="#334155"/><circle cx="128" cy="70" r="3" fill="#FFB61B"/></g>`;
+    default:
+      return '';
+  }
+}
 const ACCESSORIES = ['none', 'prescription02', 'round', 'sunglasses'] as const;
 const MOUTHS = ['smile', 'twinkle', 'default'] as const;
 const EYES = ['happy', 'wink', 'default'] as const;
@@ -29,6 +66,7 @@ const SKIN_TONES = [
 export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPreviewProps) {
   const clean = nickname.trim();
   const [topIdx, setTopIdx] = useState(0);
+  const [headwearIdx, setHeadwearIdx] = useState(0);
   const [accIdx, setAccIdx] = useState(0);
   const [mouthIdx, setMouthIdx] = useState(0);
   const [clothIdx, setClothIdx] = useState(0);
@@ -38,11 +76,13 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
 
   const topList = gender === 'Perempuan' ? TOPS_FEMALE : TOPS_MALE;
   const activeTop = topList[topIdx % topList.length];
+  const activeHeadwear = HEADWEARS[headwearIdx % HEADWEARS.length];
   const activeAcc = ACCESSORIES[accIdx % ACCESSORIES.length];
   const activeMouth = MOUTHS[mouthIdx % MOUTHS.length];
   const activeEye = EYES[mouthIdx % EYES.length];
   const activeCloth = CLOTHINGS[clothIdx % CLOTHINGS.length];
   const activeSkin = SKIN_TONES[skinIdx % SKIN_TONES.length];
+  const isMaleGondrong = gender !== 'Perempuan' && TOPS_MALE_GONDRONG.includes(activeTop);
 
   const svgString = useMemo(() => {
     const avatar = createAvatar(avataaars, {
@@ -58,8 +98,10 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
       clothesColor: ['103c6f', '2866a6', '3f7d68'],
       skinColor: [activeSkin.hex],
     });
-    return avatar.toString();
-  }, [clean, gender, seedSuffix, activeTop, activeAcc, activeEye, activeMouth, activeCloth, activeSkin.hex]);
+    const rawSvg = avatar.toString();
+    const overlay = getHeadwearOverlaySvg(activeHeadwear.id);
+    return overlay ? rawSvg.replace('</svg>', `${overlay}</svg>`) : rawSvg;
+  }, [clean, gender, seedSuffix, activeTop, activeHeadwear.id, activeAcc, activeEye, activeMouth, activeCloth, activeSkin.hex]);
 
   const svgDataUri = useMemo(
     () => `data:image/svg+xml;utf8,${encodeURIComponent(svgString)}`,
@@ -104,7 +146,7 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
       <div className="ksi-soft-section p-4 space-y-4">
         <div className="flex flex-wrap items-center gap-4">
           <motion.div
-            key={`${activeTop}-${activeAcc}-${activeMouth}-${activeSkin.hex}-${seedSuffix}`}
+            key={`${activeTop}-${activeHeadwear.id}-${activeAcc}-${activeMouth}-${activeSkin.hex}-${seedSuffix}`}
             initial={{ scale: 0.88, rotate: -4 }}
             animate={{ scale: 1, rotate: 0 }}
             whileHover={{ scale: 1.06 }}
@@ -169,6 +211,39 @@ export function AvatarPreview({ nickname, gender = '', onAvatarWebp }: AvatarPre
             className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-white"
           >
             Gaya Rambut / Hijab
+          </button>
+          {gender !== 'Perempuan' && (
+            <button
+              type="button"
+              onClick={() => {
+                const firstGondrongIdx = TOPS_MALE.indexOf(TOPS_MALE_GONDRONG[0]);
+                if (!isMaleGondrong) {
+                  setTopIdx(firstGondrongIdx);
+                } else {
+                  const curPos = TOPS_MALE_GONDRONG.indexOf(activeTop);
+                  const nextHair = TOPS_MALE_GONDRONG[(curPos + 1) % TOPS_MALE_GONDRONG.length];
+                  setTopIdx(TOPS_MALE.indexOf(nextHair));
+                }
+              }}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                isMaleGondrong
+                  ? 'border-ksi-gold bg-ksi-gold/20 text-ksi-navy dark:text-ksi-gold'
+                  : 'border-slate-200 bg-white text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-white'
+              }`}
+            >
+              {isMaleGondrong ? 'Mode Gondrong ✓' : 'Mode Gondrong'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setHeadwearIdx((i) => i + 1)}
+            className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+              activeHeadwear.id !== 'none'
+                ? 'border-ksi-gold bg-ksi-gold/20 text-ksi-navy dark:text-ksi-gold'
+                : 'border-slate-200 bg-white text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-white'
+            }`}
+          >
+            Headwear: {activeHeadwear.label}
           </button>
           <button
             type="button"

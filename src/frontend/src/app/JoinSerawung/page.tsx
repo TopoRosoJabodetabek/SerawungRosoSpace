@@ -222,6 +222,53 @@ const INITIAL_DATA: JourneyFormData = {
 
 const TOTAL_STEPS = 14;
 
+function isStepComplete(idx: number, form: JourneyFormData): boolean {
+  switch (idx) {
+    case 0:
+      return Boolean(form.nama_lengkap.trim() && form.nama_panggilan.trim() && form.jenis_kelamin);
+    case 1:
+      return Boolean(form.tanggal_lahir.trim());
+    case 2:
+      return Boolean(form.usia.trim());
+    case 3:
+      return Boolean(form.asal_daerah.trim());
+    case 4:
+      return Boolean(form.no_whatsapp.trim() && form.email.trim());
+    case 5:
+      return Boolean(
+        form.sosmed_ig.trim() ||
+          form.sosmed_x.trim() ||
+          form.sosmed_fb.trim() ||
+          form.sosmed_threads.trim() ||
+          form.web_karya.trim()
+      );
+    case 6:
+      return Boolean(form.sumber_kenal.trim());
+    case 7:
+      return Boolean(form.kesan_html.replace(/<[^>]*>/g, '').trim() || form.doodle_kesan_base64);
+    case 8:
+      return Boolean(form.perjalanan_spiritual_teks.trim() || form.voice_audio_base64);
+    case 9:
+      return Boolean(form.doodle_tujuan_teks.trim() || form.doodle_tujuan_base64);
+    case 10:
+      return form.interest_tags.length > 0;
+    case 11:
+      return Boolean(form.kategori_kegiatan.trim() && (form.nama_wadah.trim() || form.tujuan_goals.trim()));
+    case 12:
+      return Boolean(
+        form.usaha_ig.trim() ||
+          form.usaha_tokped.trim() ||
+          form.usaha_shopee.trim() ||
+          form.usaha_web.trim() ||
+          form.usaha_alamat_toko.trim()
+      );
+    case 13:
+      return Boolean(form.hero_archetype && form.relic_name);
+    default:
+      return false;
+  }
+}
+
 const STEP_LABELS = [
   '1. Kenalan Yuk',
   '2. Tanggal Lahir (Slot Dial)',
@@ -269,6 +316,10 @@ export default function JoinSerawungPage() {
   function prevStep() {
     if (step > 0) setStep((s) => s - 1);
   }
+
+  const completedSteps = STEP_LABELS.map((_, idx) => isStepComplete(idx, form));
+  const completedCount = completedSteps.filter(Boolean).length;
+  const completionPct = Math.round((completedCount / TOTAL_STEPS) * 100);
 
   async function handleSubmit() {
     if (!form.nama_lengkap.trim() || !form.no_whatsapp.trim()) {
@@ -397,19 +448,24 @@ export default function JoinSerawungPage() {
         <div className="sticky top-[60px] sm:top-[65px] z-30 mb-3.5 sm:mb-6 rounded-2xl border border-white/60 bg-white/85 px-3 py-2.5 sm:px-4 sm:py-3 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-ksi-deep/85">
           <div className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold">
             <span className="truncate text-ksi-navy dark:text-ksi-gold">{sectionLabel}</span>
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              className="shrink-0 rounded-full bg-ksi-softBlue px-2.5 py-0.5 text-[11px] font-bold text-ksi-navy hover:bg-ksi-softGold dark:bg-white/10 dark:text-ksi-gold"
-            >
-              Langkah {step + 1} / {TOTAL_STEPS} ▾
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300">
+                Terisi {completedCount}/{TOTAL_STEPS} ({completionPct}%)
+              </span>
+              <button
+                type="button"
+                onClick={() => setSheetOpen(true)}
+                className="rounded-full bg-ksi-softBlue px-2.5 py-0.5 text-[11px] font-bold text-ksi-navy hover:bg-ksi-softGold dark:bg-white/10 dark:text-ksi-gold"
+              >
+                Langkah {step + 1}/{TOTAL_STEPS} ▾
+              </button>
+            </div>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-ksi-softBlue dark:bg-white/10">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-ksi-softBlue dark:bg-white/10" aria-label={`Completion ${completionPct}%`}>
             <motion.div
-              className="h-full rounded-full bg-ksi-ocean dark:bg-ksi-gold-grad"
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-ksi-gold"
               initial={false}
-              animate={{ width: `${progressPct}%` }}
+              animate={{ width: `${Math.max(completionPct, progressPct * 0.15)}%` }}
               transition={{ type: 'spring', stiffness: 260, damping: 26 }}
             />
           </div>
@@ -1066,7 +1122,7 @@ export default function JoinSerawungPage() {
                     Navigasi Journey Roso ({TOTAL_STEPS} Langkah)
                   </h3>
                   <p className="text-xs text-ksi-slate dark:text-slate-300">
-                    Pilih langkah mana saja untuk melompat langsung.
+                    Terisi <strong>{completedCount}/{TOTAL_STEPS}</strong> langkah ({completionPct}%). Pilih langkah mana saja untuk melompat langsung.
                   </p>
                 </div>
                 <button
@@ -1082,6 +1138,7 @@ export default function JoinSerawungPage() {
               <div className="grid gap-2 sm:grid-cols-2">
                 {STEP_LABELS.map((label, idx) => {
                   const active = idx === step;
+                  const done = completedSteps[idx];
                   return (
                     <button
                       key={label}
@@ -1091,14 +1148,38 @@ export default function JoinSerawungPage() {
                         setSheetOpen(false);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-xs font-bold transition-all ${
+                      className={`flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left text-xs font-bold transition-all ${
                         active
                           ? 'bg-gradient-to-r from-ksi-navy to-ksi-ocean text-white shadow-md dark:from-ksi-gold dark:to-amber-400 dark:text-ksi-deep'
-                          : 'border border-slate-200 bg-ksi-softBlue/40 text-ksi-charcoal hover:bg-ksi-softBlue dark:border-white/10 dark:bg-white/5 dark:text-slate-200'
+                          : done
+                            ? 'border border-emerald-300/70 bg-emerald-50/70 text-ksi-navy hover:bg-emerald-100/70 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200'
+                            : 'border border-slate-200 bg-ksi-softBlue/40 text-ksi-charcoal hover:bg-ksi-softBlue dark:border-white/10 dark:bg-white/5 dark:text-slate-200'
                       }`}
                     >
-                      <span>{label}</span>
-                      {active && <span className="text-[10px] uppercase">Aktif</span>}
+                      <span className="truncate">{label}</span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {done ? (
+                          <span
+                            className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              active
+                                ? 'bg-emerald-400 text-ksi-deep'
+                                : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                            }`}
+                          >
+                            ✓ Selesai
+                          </span>
+                        ) : (
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              active
+                                ? 'bg-white/20 text-white dark:bg-ksi-deep/20 dark:text-ksi-deep'
+                                : 'bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-slate-400'
+                            }`}
+                          >
+                            Belum
+                          </span>
+                        )}
+                      </div>
                     </button>
                   );
                 })}
