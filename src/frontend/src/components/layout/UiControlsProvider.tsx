@@ -46,7 +46,7 @@ export function UiControlsProvider({ children }: { children: ReactNode }) {
 
   return (
     <UiControlsContext.Provider value={{ theme, toggleTheme, viewMode, setViewMode }}>
-      <div className="relative min-h-screen overflow-x-hidden">
+      <div className="relative min-h-screen overflow-x-clip">
         {/* Ambient Gradient Mesh & Floating Shapes */}
         <div
           aria-hidden="true"
@@ -66,7 +66,7 @@ export function UiControlsProvider({ children }: { children: ReactNode }) {
         <div
           className={
             viewMode === 'mobile'
-              ? 'mx-auto my-4 max-w-[430px] overflow-x-hidden rounded-[2rem] border-4 border-ksi-navy/25 bg-ksi-ambient shadow-2xl dark:border-white/20 dark:bg-ksi-midnight'
+              ? 'mx-auto my-4 max-w-[430px] overflow-x-clip rounded-[2rem] border-4 border-ksi-navy/25 bg-ksi-ambient shadow-2xl dark:border-white/20 dark:bg-ksi-midnight'
               : 'min-h-screen'
           }
         >
