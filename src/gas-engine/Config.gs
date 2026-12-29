@@ -33,6 +33,7 @@ function setupDriveFolders() {
   var fDoodleTujuan = getOrCreateSubFolder(fReg, FOLDER_NAMES.DOODLE_TUJUAN);
   var fVoice = getOrCreateSubFolder(fReg, FOLDER_NAMES.VOICE_AUDIO);
   var fKartu = getOrCreateSubFolder(fReg, FOLDER_NAMES.KARTU_ANGGOTA);
+  var fTemplateKartu = getOrCreateSubFolder(fReg, FOLDER_NAMES.TEMPLATE_KARTU);
 
   var fArt = getOrCreateSubFolder(root, FOLDER_NAMES.ARTIKEL_ROOT);
   var fGDocs = getOrCreateSubFolder(fArt, FOLDER_NAMES.ARTIKEL_GDOCS);
@@ -49,6 +50,7 @@ function setupDriveFolders() {
     FOLDER_DOODLE_TUJUAN_ID: fDoodleTujuan.getId(),
     FOLDER_VOICE_AUDIO_ID: fVoice.getId(),
     FOLDER_KARTU_ANGGOTA_ID: fKartu.getId(),
+    FOLDER_TEMPLATE_KARTU_ID: fTemplateKartu.getId(),
     FOLDER_ARTIKEL_GDOCS_ID: fGDocs.getId(),
     FOLDER_ARTIKEL_LIVERY_ID: fLivery.getId(),
     FOLDER_ARTIKEL_FOTO_ID: fFoto.getId(),
@@ -64,6 +66,7 @@ function setupDriveFolders() {
       DOODLE_TUJUAN: fDoodleTujuan.getId(),
       VOICE_AUDIO: fVoice.getId(),
       KARTU_ANGGOTA: fKartu.getId(),
+      TEMPLATE_KARTU: fTemplateKartu.getId(),
       ARTIKEL_GDOCS: fGDocs.getId(),
       ARTIKEL_LIVERY: fLivery.getId(),
       ARTIKEL_FOTO: fFoto.getId(),

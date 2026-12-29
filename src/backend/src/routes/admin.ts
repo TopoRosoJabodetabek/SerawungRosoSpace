@@ -284,4 +284,30 @@ admin.post('/config', async (c) => {
   return c.json({ ok: true });
 });
 
+admin.post('/card-template', async (c) => {
+  const body = await c.req.json<{ image_base64?: string; mime_type?: string }>();
+  if (!body.image_base64) {
+    return c.json({ ok: false, error: 'Gambar template wajib diunggah.' }, 400);
+  }
+  const res = await gasPost<{ url?: string; fileId?: string }>(c.env, 'upload_card_template', {
+    image_base64: body.image_base64,
+    mime_type: body.mime_type || 'image/webp',
+  });
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal mengunggah template ke Drive' }, 502);
+  }
+  await c.env.SERAWUNG_KV.delete('cache:admin_config:public');
+  const fileId = res.data?.fileId || '';
+  const origin = new URL(c.req.url).origin;
+  const proxyUrl = fileId ? `${origin}/api/media/drive/${fileId}` : res.data?.url || '';
+  return c.json({
+    ok: true,
+    data: {
+      url: res.data?.url || '',
+      proxy_url: proxyUrl,
+      fileId,
+    },
+  });
+});
+
 export default admin;

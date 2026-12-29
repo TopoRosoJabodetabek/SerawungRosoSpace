@@ -419,16 +419,47 @@ export interface AdminConfigItem {
   updated_at?: string;
 }
 
-export async function fetchPublicConfig(): Promise<{ admin_whatsapp: string }> {
+export async function fetchPublicConfig(): Promise<{
+  admin_whatsapp: string;
+  card_template_url: string;
+}> {
   try {
     const res = await fetch(`${API_BASE}/api/config/public`, { cache: 'no-store' });
-    if (!res.ok) return { admin_whatsapp: '6285772653454' };
-    const json = (await res.json()) as { ok?: boolean; data?: { admin_whatsapp?: string } };
+    if (!res.ok) return { admin_whatsapp: '6285772653454', card_template_url: '' };
+    const json = (await res.json()) as {
+      ok?: boolean;
+      data?: { admin_whatsapp?: string; card_template_url?: string };
+    };
     return {
       admin_whatsapp: json.data?.admin_whatsapp || '6285772653454',
+      card_template_url: json.data?.card_template_url || '',
     };
   } catch {
-    return { admin_whatsapp: '6285772653454' };
+    return { admin_whatsapp: '6285772653454', card_template_url: '' };
+  }
+}
+
+export async function uploadAdminCardTemplate(
+  token: string,
+  imageBase64: string,
+  mimeType = 'image/webp'
+): Promise<{ ok: boolean; data?: { url: string; proxy_url: string; fileId?: string }; error?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/card-template`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ image_base64: imageBase64, mime_type: mimeType }),
+    });
+    return (await res.json()) as {
+      ok: boolean;
+      data?: { url: string; proxy_url: string; fileId?: string };
+      error?: string;
+    };
+  } catch {
+    return { ok: false, error: 'Gagal mengunggah template kartu.' };
   }
 }
 

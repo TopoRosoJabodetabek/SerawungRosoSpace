@@ -49,6 +49,7 @@ import {
   saveRolePolicy,
   seedDummyArticles,
   toggleArticleStatus,
+  uploadAdminCardTemplate,
   upsertAdminConfig,
   verifyAdminPin,
 } from '@/lib/api';
@@ -138,6 +139,8 @@ export default function AdminDashboardPage() {
   const [adminWaInput, setAdminWaInput] = useState('6285772653454');
   const [geminiKeyInput, setGeminiKeyInput] = useState('');
   const [adminPinInput, setAdminPinInput] = useState('2026');
+  const [cardTemplateUrl, setCardTemplateUrl] = useState('');
+  const [uploadingTemplate, setUploadingTemplate] = useState(false);
   const [loadingConfig, setLoadingConfig] = useState(false);
   const [savingConfig, setSavingConfig] = useState(false);
   const [configMsg, setConfigMsg] = useState('');
@@ -206,9 +209,11 @@ export default function AdminDashboardPage() {
     const waItem = items.find((i) => i.config_key === 'admin_whatsapp');
     const geminiItem = items.find((i) => i.config_key === 'GEMINI_API_KEY');
     const pinItem = items.find((i) => i.config_key === 'admin_pin');
+    const tplItem = items.find((i) => i.config_key === 'card_template_url');
     if (waItem?.config_value) setAdminWaInput(String(waItem.config_value));
     if (geminiItem?.config_value !== undefined) setGeminiKeyInput(String(geminiItem.config_value));
     if (pinItem?.config_value) setAdminPinInput(String(pinItem.config_value));
+    if (tplItem?.config_value) setCardTemplateUrl(String(tplItem.config_value));
     setLoadingConfig(false);
   }
 
@@ -1592,6 +1597,106 @@ export default function AdminDashboardPage() {
                     <Save className="h-4 w-4" aria-hidden="true" />
                     <span>{savingConfig ? 'Menyimpan...' : 'Simpan PIN Keamanan'}</span>
                   </button>
+                </div>
+              </div>
+
+              {/* Upload Template Kartu ID Membership (Drive 01e_Template_Kartu_ID) */}
+              <div className="ksi-soft-section p-5 space-y-3 md:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <ImagePlus className="h-4 w-4 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+                    <h3 className="font-heading text-sm font-bold text-ksi-navy dark:text-white">
+                      Template Background Kartu ID Membership (Landscape 16:9)
+                    </h3>
+                  </div>
+                  <span className="rounded-full bg-ksi-softBlue px-2.5 py-0.5 text-[10px] font-bold text-ksi-navy dark:bg-white/10 dark:text-ksi-gold">
+                    Drive: 01_Registrasi_Media / 01e_Template_Kartu_ID
+                  </span>
+                </div>
+                <p className="text-xs text-ksi-slate dark:text-slate-300">
+                  Upload desain background kartu kosong (`.png`/`.jpg`/`.webp`). Engine akan otomatis menempelkan Avatar, Nama, Weton, QR Code berlogo KSI, Hero/Relic, Hashtag, dan Tanggal Daftar langsung di atas template ini.
+                </p>
+                {cardTemplateUrl && (
+                  <div className="overflow-hidden rounded-2xl border border-ksi-gold/50 bg-ksi-deep/20 p-2 max-w-md">
+                    <img
+                      src={resolveMediaThumb(cardTemplateUrl)}
+                      alt="Template Kartu ID Aktif"
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-[16/9] w-full rounded-xl object-cover"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="ksi-btn-gold inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold">
+                    <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                    <span>{uploadingTemplate ? 'Mengunggah ke Drive...' : 'Upload Template Kartu ID (.WebP)'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingTemplate}
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file || !token) return;
+                        setUploadingTemplate(true);
+                        try {
+                          const dataUrl = await new Promise<string>((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              const img = new Image();
+                              img.onload = () => {
+                                const c = document.createElement('canvas');
+                                c.width = 1200;
+                                c.height = 675;
+                                const ctx = c.getContext('2d');
+                                if (!ctx) return reject(new Error('Canvas error'));
+                                ctx.drawImage(img, 0, 0, 1200, 675);
+                                resolve(c.toDataURL('image/webp', 0.92));
+                              };
+                              img.onerror = () => reject(new Error('Gagal membaca gambar'));
+                              img.src = String(reader.result || '');
+                            };
+                            reader.onerror = () => reject(new Error('Gagal membaca file'));
+                            reader.readAsDataURL(file);
+                          });
+                          const res = await uploadAdminCardTemplate(token, dataUrl, 'image/webp');
+                          if (res.ok && res.data?.url) {
+                            setCardTemplateUrl(res.data.proxy_url || res.data.url);
+                            await swalSuccess('Template Tersimpan', 'Template Kartu ID berhasil diunggah ke Drive & diaktifkan!');
+                          } else {
+                            await swalError('Gagal Upload', res.error || 'Gagal mengunggah template.');
+                          }
+                        } catch {
+                          await swalError('Gagal Memproses', 'Pastikan file berupa gambar yang valid.');
+                        } finally {
+                          setUploadingTemplate(false);
+                          e.target.value = '';
+                        }
+                      }}
+                    />
+                  </label>
+                  {cardTemplateUrl && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setSavingConfig(true);
+                        const res = await upsertAdminConfig(token, {
+                          config_key: 'card_template_url',
+                          config_value: '',
+                          description: 'URL gambar template Kartu ID Membership KSI di Google Drive',
+                        });
+                        setSavingConfig(false);
+                        if (res.ok) {
+                          setCardTemplateUrl('');
+                          await swalSuccess('Direset', 'Template kustom dihapus, kembali ke background default.');
+                        }
+                      }}
+                      className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200"
+                    >
+                      Reset ke Default
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

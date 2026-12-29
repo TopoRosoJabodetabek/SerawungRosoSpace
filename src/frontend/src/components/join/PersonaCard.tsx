@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
   Briefcase,
@@ -11,9 +11,9 @@ import {
   Printer,
   QrCode,
   Share2,
-  Shield,
   Sparkles,
 } from 'lucide-react';
+import { fetchPublicConfig } from '@/lib/api';
 
 export interface SocialMediaMap {
   instagram?: string;
@@ -42,6 +42,7 @@ export interface PersonaCardProps {
   relicUrl?: string;
   socialMedia?: SocialMediaMap;
   registrationDate?: string; // YYYY-MM-DD
+  templateUrl?: string;
 }
 
 const ID_MONTHS = [
@@ -245,13 +246,110 @@ export async function generatePersonaCardPngBase64(
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  const [emblemImg, avatarImg, heroImg, relicImg, qrImg] = await Promise.all([
+  const [emblemImg, avatarImg, heroImg, relicImg, qrImg, templateImg] = await Promise.all([
     loadCanvasImage('/favicon-emblem.webp'),
     loadCanvasImage(props.avatarUrl),
     loadCanvasImage(props.heroAvatarUrl),
     loadCanvasImage(props.relicUrl),
     svgElementToImage(options?.qrSvgElement || null),
+    loadCanvasImage(props.templateUrl),
   ]);
+
+  // MODE TEMPLATE CUSTOM: Background penuh dari Admin Upload, engine hanya menempelkan data di atasnya!
+  if (templateImg) {
+    ctx.drawImage(templateImg, 0, 0, 1200, 675);
+
+    // 1. ID ANGGOTA (kanan atas)
+    ctx.fillStyle = '#FFF4D9';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(props.memberId, 922, 74);
+
+    // 2. Avatar Box (kiri)
+    const tAvX = 50;
+    const tAvY = 216;
+    const tAvSize = 130;
+    if (avatarImg) {
+      ctx.save();
+      drawRoundedRect(ctx, tAvX, tAvY, tAvSize, tAvSize, 22);
+      ctx.clip();
+      ctx.drawImage(avatarImg, tAvX, tAvY, tAvSize, tAvSize);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#FFF4D9';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase(), tAvX + tAvSize / 2, tAvY + 78);
+      ctx.textAlign = 'left';
+    }
+
+    // 3. Nama Lengkap & Panggilan
+    ctx.fillStyle = '#FFF4D9';
+    ctx.font = 'bold 31px sans-serif';
+    drawFittedText(ctx, props.namaLengkap || 'Sahabat Roso', 206, 254, 540, 34, 2);
+    ctx.fillStyle = '#E7AD32';
+    ctx.font = 'italic bold 20px sans-serif';
+    ctx.fillText(`"${props.namaPanggilan || 'Sahabat Roso'}"`, 206, 318);
+
+    // 4. 4 Baris Info (Lokasi, WhatsApp, Inquiry, Lahir | Weton)
+    const dobTextTpl = `${formatIndonesianDob(props.tanggalLahir)}${props.weton ? ` | ${props.weton}` : ''}`;
+    const tplLines = [
+      props.asalDaerah || 'Nusantara',
+      formatPhoneDisplay(props.noWhatsapp),
+      `${props.kategoriKegiatan || 'Sahabat Roso'}${props.namaWadah ? ` • ${props.namaWadah}` : ''}`,
+      dobTextTpl,
+    ];
+    tplLines.forEach((txt, idx) => {
+      const ly = 387 + idx * 31;
+      ctx.fillStyle = idx === 1 ? '#A7F3D0' : '#FFF4D9';
+      ctx.font = idx === 1 ? 'bold 17px monospace' : '600 15px sans-serif';
+      drawFittedText(ctx, txt, 96, ly, 590, 18, 1);
+    });
+
+    // 5. 2 Pill Personality Badges (Hero & Relic)
+    if (heroImg) ctx.drawImage(heroImg, 62, 504, 42, 42);
+    ctx.fillStyle = '#FFF4D9';
+    ctx.font = 'bold 14px sans-serif';
+    drawFittedText(ctx, props.heroTitle || 'Hero Nusantara', 112, 530, 290, 16, 1);
+
+    if (relicImg) ctx.drawImage(relicImg, 424, 504, 42, 42);
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = 'bold 14px sans-serif';
+    drawFittedText(ctx, props.relicTitle || 'Relic Nusantara', 474, 530, 310, 16, 1);
+
+    // 6. 4 Hashtag Pills
+    const tplTags = (props.interestTags && props.interestTags.length > 0
+      ? props.interestTags
+      : ['Spiritualitas', 'Literasi', 'Teknologi', 'Karya']
+    ).slice(0, 4);
+    const pillX = [94, 276, 458, 640];
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 13px sans-serif';
+    tplTags.forEach((tag, i) => {
+      const cleanTag = tag.replace(/^#/, '');
+      drawFittedText(ctx, cleanTag, pillX[i], 591, 130, 15, 1);
+    });
+
+    // 7. QR Code dengan Logo KSI di Tengah (Slot Kanan)
+    if (qrImg) {
+      ctx.drawImage(qrImg, 944, 240, 174, 174);
+    }
+    if (emblemImg) {
+      drawRoundedRect(ctx, 1011, 307, 40, 40, 9);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.drawImage(emblemImg, 1015, 311, 32, 32);
+    }
+
+    // 8. Tanggal Daftar (Pojok Kanan Bawah)
+    ctx.fillStyle = '#062B48';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(formatIndonesianIsoDate(props.registrationDate), 1064, 608);
+    ctx.textAlign = 'left';
+
+    const mime = options?.mimeType || 'image/png';
+    return canvas.toDataURL(mime, 0.96);
+  }
 
   // 1. Nusantara Sunset x Midnight Navy Background
   const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
@@ -479,6 +577,12 @@ export async function generatePersonaCardPngBase64(
 
   if (qrImg) {
     ctx.drawImage(qrImg, 932, 146, 204, 204);
+    if (emblemImg) {
+      drawRoundedRect(ctx, 1012, 226, 44, 44, 10);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.drawImage(emblemImg, 1016, 230, 36, 36);
+    }
   } else {
     ctx.fillStyle = '#062B48';
     ctx.font = 'bold 14px monospace';
@@ -522,6 +626,26 @@ export async function generatePersonaCardPngBase64(
 export function PersonaCard(props: PersonaCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const qrWrapRef = useRef<HTMLDivElement>(null);
+  const [fetchedTemplateUrl, setFetchedTemplateUrl] = useState(props.templateUrl || '');
+
+  useEffect(() => {
+    if (props.templateUrl) {
+      setFetchedTemplateUrl(props.templateUrl);
+      return;
+    }
+    let active = true;
+    fetchPublicConfig().then((cfg) => {
+      if (active && cfg.card_template_url) {
+        setFetchedTemplateUrl(cfg.card_template_url);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [props.templateUrl]);
+
+  const effectiveTemplateUrl = props.templateUrl || fetchedTemplateUrl;
+  const exportProps: PersonaCardProps = { ...props, templateUrl: effectiveTemplateUrl };
 
   const cleanWa = props.noWhatsapp.replace(/[^0-9]/g, '');
   const inquiryUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
@@ -544,7 +668,7 @@ export function PersonaCard(props: PersonaCardProps) {
 
   async function renderExport(mimeType: 'image/png' | 'image/jpeg') {
     const svgEl = qrWrapRef.current?.querySelector('svg') || null;
-    const dataUrl = await generatePersonaCardPngBase64(props, {
+    const dataUrl = await generatePersonaCardPngBase64(exportProps, {
       mimeType,
       qrSvgElement: svgEl,
     });
@@ -558,7 +682,7 @@ export function PersonaCard(props: PersonaCardProps) {
 
   async function handlePrintCard() {
     const svgEl = qrWrapRef.current?.querySelector('svg') || null;
-    const dataUrl = await generatePersonaCardPngBase64(props, {
+    const dataUrl = await generatePersonaCardPngBase64(exportProps, {
       mimeType: 'image/png',
       qrSvgElement: svgEl,
     });
@@ -601,7 +725,7 @@ export function PersonaCard(props: PersonaCardProps) {
 
     try {
       const svgEl = qrWrapRef.current?.querySelector('svg') || null;
-      const dataUrl = await generatePersonaCardPngBase64(props, {
+      const dataUrl = await generatePersonaCardPngBase64(exportProps, {
         mimeType: 'image/png',
         qrSvgElement: svgEl,
       });
@@ -646,11 +770,118 @@ export function PersonaCard(props: PersonaCardProps) {
 
   return (
     <div className="space-y-6">
-      {/* KSI Membership Card (Landscape 16:9 Nusantara x Midnight Navy x Antique Gold) */}
-      <div
-        ref={cardRef}
-        className="relative overflow-hidden rounded-[26px] border-[3px] border-[#E7AD32] bg-gradient-to-br from-[#062B48] via-[#073B60] to-[#124E78] p-5 sm:p-7 text-[#FFF4D9] shadow-[0_20px_50px_rgba(6,43,72,0.45)]"
-      >
+      {effectiveTemplateUrl ? (
+        /* MODE TEMPLATE KUSTOM: Background Template dari Drive + Overlay Data Otomatis */
+        <div
+          ref={cardRef}
+          className="relative aspect-[16/9] w-full overflow-hidden rounded-[22px] border-2 border-[#E7AD32] bg-[#062B48] shadow-[0_20px_50px_rgba(6,43,72,0.45)]"
+        >
+          <img
+            src={effectiveTemplateUrl}
+            alt="Template Kartu ID KSI"
+            crossOrigin="anonymous"
+            className="h-full w-full object-fill select-none"
+          />
+
+          {/* ID Anggota (Kanan Atas) */}
+          <div className="absolute left-[76.5%] top-[8.2%] w-[19%] truncate font-mono text-[10px] sm:text-sm md:text-base font-extrabold text-[#FFF4D9]">
+            {props.memberId}
+          </div>
+
+          {/* Avatar Box (Kiri) */}
+          <div className="absolute left-[4.2%] top-[32%] h-[19.2%] w-[10.8%] overflow-hidden rounded-xl sm:rounded-2xl">
+            {props.avatarUrl ? (
+              <img
+                src={props.avatarUrl}
+                alt={props.namaPanggilan}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-[#FFF4D9] font-heading text-sm sm:text-xl font-extrabold text-[#062B48]">
+                {(props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase()}
+              </div>
+            )}
+          </div>
+
+          {/* Nama Lengkap & Panggilan */}
+          <div className="absolute left-[17.2%] top-[33.5%] w-[45%]">
+            <p className="truncate font-heading text-xs sm:text-lg md:text-2xl font-extrabold text-[#FFF4D9]">
+              {props.namaLengkap}
+            </p>
+            <p className="truncate text-[10px] sm:text-sm md:text-base italic font-bold text-[#E7AD32]">
+              &ldquo;{props.namaPanggilan}&rdquo;
+            </p>
+          </div>
+
+          {/* 4 Baris Info Personal */}
+          <div className="absolute left-[8%] top-[55.5%] w-[48%] space-y-[1.2%] text-[8px] sm:text-xs md:text-sm font-semibold text-[#FFF4D9]">
+            <p className="truncate">{props.asalDaerah || 'Nusantara'}</p>
+            <p className="truncate font-mono font-bold text-[#A7F3D0]">{formattedPhone}</p>
+            <p className="truncate">
+              {props.kategoriKegiatan}
+              {props.namaWadah ? ` • ${props.namaWadah}` : ''}
+            </p>
+            <p className="truncate">{formattedDobWeton}</p>
+          </div>
+
+          {/* 2 Personality Pills */}
+          <div className="absolute left-[9.3%] top-[76.2%] w-[24%] truncate text-[8px] sm:text-xs font-bold text-[#FFF4D9]">
+            {props.heroTitle || 'Hero Nusantara'}
+          </div>
+          <div className="absolute left-[39.5%] top-[76.2%] w-[25%] truncate text-[8px] sm:text-xs font-bold text-[#FDE68A]">
+            {props.relicTitle || 'Relic Nusantara'}
+          </div>
+
+          {/* 4 Hashtags */}
+          {(props.interestTags && props.interestTags.length > 0
+            ? props.interestTags
+            : ['Spiritualitas', 'Literasi', 'Teknologi', 'Karya']
+          )
+            .slice(0, 4)
+            .map((tag, i) => {
+              const leftPct = ['7.8%', '23%', '38.2%', '53.3%'][i];
+              return (
+                <div
+                  key={tag}
+                  style={{ left: leftPct }}
+                  className="absolute top-[85.8%] w-[11%] truncate text-[7px] sm:text-[11px] font-bold text-white"
+                >
+                  {tag.replace(/^#/, '')}
+                </div>
+              );
+            })}
+
+          {/* QR Code berlogo KSI di Tengah */}
+          <div
+            ref={qrWrapRef}
+            className="absolute left-[78.6%] top-[35.5%] flex h-[25.8%] w-[14.5%] items-center justify-center rounded-lg bg-white p-1"
+          >
+            <QRCodeSVG
+              value={inquiryUrl}
+              size={148}
+              level="H"
+              fgColor="#062B48"
+              className="h-full w-full"
+              imageSettings={{
+                src: '/favicon-emblem.webp',
+                height: 32,
+                width: 32,
+                excavate: true,
+              }}
+            />
+          </div>
+
+          {/* Tanggal Daftar (Kanan Bawah) */}
+          <div className="absolute left-[82.5%] top-[88.2%] w-[13%] text-center text-[8px] sm:text-xs font-extrabold text-[#062B48]">
+            {formattedRegDate}
+          </div>
+        </div>
+      ) : (
+        /* MODE DEFAULT: KSI Membership Card (Landscape 16:9 Nusantara x Midnight Navy x Antique Gold) */
+        <div
+          ref={cardRef}
+          className="relative overflow-hidden rounded-[26px] border-[3px] border-[#E7AD32] bg-gradient-to-br from-[#062B48] via-[#073B60] to-[#124E78] p-5 sm:p-7 text-[#FFF4D9] shadow-[0_20px_50px_rgba(6,43,72,0.45)]"
+        >
         {/* Ambient Nusantara Sunset Glow & Joglo Silhouette */}
         <div
           aria-hidden="true"
@@ -834,7 +1065,18 @@ export function PersonaCard(props: PersonaCardProps) {
               ref={qrWrapRef}
               className="flex w-full max-w-[210px] flex-col items-center rounded-2xl border-2 border-[#E7AD32] bg-white p-3.5 text-[#062B48] shadow-lg"
             >
-              <QRCodeSVG value={inquiryUrl} size={148} level="H" fgColor="#062B48" />
+              <QRCodeSVG
+                value={inquiryUrl}
+                size={148}
+                level="H"
+                fgColor="#062B48"
+                imageSettings={{
+                  src: '/favicon-emblem.webp',
+                  height: 34,
+                  width: 34,
+                  excavate: true,
+                }}
+              />
               <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#062B48]">
                 <QrCode className="h-3.5 w-3.5 text-[#124E78]" aria-hidden="true" />
                 SCAN INQUIRY WA
@@ -853,7 +1095,8 @@ export function PersonaCard(props: PersonaCardProps) {
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Export & Share Toolbar */}
       <div className="flex flex-wrap items-center justify-center gap-2.5">

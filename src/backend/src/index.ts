@@ -41,31 +41,45 @@ app.get('/', (c) => {
   });
 });
 
+function extractDriveId(url?: string): string {
+  const raw = String(url || '').trim();
+  const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return match ? match[1] : '';
+}
+
 app.get('/api/config/public', async (c) => {
   const cacheKey = 'cache:admin_config:public';
-  const cached = await c.env.SERAWUNG_KV.get<{ admin_whatsapp: string }>(cacheKey, 'json');
+  const cached = await c.env.SERAWUNG_KV.get<{ admin_whatsapp: string; card_template_url?: string }>(cacheKey, 'json');
   if (cached?.admin_whatsapp) {
     return c.json({ ok: true, data: cached });
   }
 
   let adminWhatsapp = '6285772653454';
+  let cardTemplateUrl = '';
   try {
     const cfgRes = await gasGet<Array<{ config_key: string; config_value: string }>>(
       c.env,
       'get_config'
     );
     if (cfgRes.ok && Array.isArray(cfgRes.data)) {
-      const found = cfgRes.data.find((item) => item.config_key === 'admin_whatsapp');
-      const raw = String(found?.config_value || '').replace(/\D/g, '');
-      if (raw) {
-        adminWhatsapp = raw.startsWith('0') ? `62${raw.slice(1)}` : raw;
+      const foundWa = cfgRes.data.find((item) => item.config_key === 'admin_whatsapp');
+      const rawWa = String(foundWa?.config_value || '').replace(/\D/g, '');
+      if (rawWa) {
+        adminWhatsapp = rawWa.startsWith('0') ? `62${rawWa.slice(1)}` : rawWa;
+      }
+      const foundTpl = cfgRes.data.find((item) => item.config_key === 'card_template_url');
+      const rawTpl = String(foundTpl?.config_value || '').trim();
+      if (rawTpl) {
+        const driveId = extractDriveId(rawTpl);
+        const origin = new URL(c.req.url).origin;
+        cardTemplateUrl = driveId ? `${origin}/api/media/drive/${driveId}` : rawTpl;
       }
     }
   } catch {
     // Fallback ke default jika GAS belum merespons
   }
 
-  const data = { admin_whatsapp: adminWhatsapp };
+  const data = { admin_whatsapp: adminWhatsapp, card_template_url: cardTemplateUrl };
   await c.env.SERAWUNG_KV.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
   return c.json({ ok: true, data });
 });

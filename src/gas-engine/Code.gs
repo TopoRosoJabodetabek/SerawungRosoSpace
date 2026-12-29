@@ -426,6 +426,47 @@ function doPost(e) {
       return jsonResponse({ ok: true });
     }
 
+    if (action === 'upload_card_template') {
+      var tplBase64 = String(body.image_base64 || '');
+      if (!tplBase64) return jsonResponse({ ok: false, error: 'Gambar template wajib diisi' });
+
+      if (!getConfigProp('FOLDER_TEMPLATE_KARTU_ID')) {
+        var rootIdTpl = getConfigProp(PROP_KEYS.ROOT_DRIVE_FOLDER_ID) || DEFAULT_ROOT_DRIVE_FOLDER_ID;
+        var rootTpl = DriveApp.getFolderById(rootIdTpl);
+        var fRegTpl = getOrCreateSubFolder(rootTpl, FOLDER_NAMES.REGISTRASI_ROOT);
+        var fTplFolder = getOrCreateSubFolder(fRegTpl, FOLDER_NAMES.TEMPLATE_KARTU);
+        PropertiesService.getScriptProperties().setProperty('FOLDER_TEMPLATE_KARTU_ID', fTplFolder.getId());
+      }
+
+      var savedTpl = saveBase64ToDrive(
+        tplBase64,
+        'template_kartu_ksi_' + Date.now() + '.webp',
+        body.mime_type || 'image/webp',
+        'FOLDER_TEMPLATE_KARTU_ID'
+      );
+      if (!savedTpl || !savedTpl.url) {
+        return jsonResponse({ ok: false, error: 'Gagal menyimpan template ke Google Drive' });
+      }
+
+      var ssTpl = getMasterSpreadsheet();
+      var shTpl = ssTpl.getSheetByName('Admin_Config');
+      var tplRows = shTpl.getDataRange().getValues();
+      var nowTpl = new Date().toISOString();
+      var foundTpl = false;
+      for (var ti = 1; ti < tplRows.length; ti++) {
+        if (String(tplRows[ti][0]) === 'card_template_url') {
+          shTpl.getRange(ti + 1, 2, 1, 3).setValues([[savedTpl.url, 'URL gambar template Kartu ID Membership KSI di Google Drive', nowTpl]]);
+          foundTpl = true;
+          break;
+        }
+      }
+      if (!foundTpl) {
+        shTpl.appendRow(['card_template_url', savedTpl.url, 'URL gambar template Kartu ID Membership KSI di Google Drive', nowTpl]);
+      }
+
+      return jsonResponse({ ok: true, data: { url: savedTpl.url, fileId: savedTpl.fileId } });
+    }
+
     if (action === 'verify_user') {
       var uName = String(body.username || '').trim();
       var uPass = String(body.password || '');

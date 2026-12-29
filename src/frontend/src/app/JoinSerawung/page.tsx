@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { AvatarPreview } from '@/components/join/AvatarPreview';
 import { InterestTagger } from '@/components/join/InterestTagger';
-import { API_BASE } from '@/lib/api';
+import { API_BASE, fetchPublicConfig } from '@/lib/api';
 import { swalCloseLoading, swalError, swalShowLoadingProgress, swalSuccess, swalWarning } from '@/lib/swal';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
 import { JoinFormSkeleton } from '@/components/ui/Skeleton';
@@ -346,6 +346,7 @@ export default function JoinSerawungPage() {
       );
       const normalizedWa = buildNormalizedWhatsapp(countryDial, form.no_whatsapp);
       const tempId = `SRW-${Date.now().toString(36).toUpperCase()}`;
+      const pubCfg = await fetchPublicConfig();
       const kartuPngBase64 = await generatePersonaCardPngBase64({
         memberId: tempId,
         namaLengkap: form.nama_lengkap,
@@ -370,6 +371,7 @@ export default function JoinSerawungPage() {
           website: form.web_karya,
         },
         registrationDate: new Date().toISOString().slice(0, 10),
+        templateUrl: pubCfg.card_template_url || undefined,
       });
 
       swalShowLoadingProgress(
