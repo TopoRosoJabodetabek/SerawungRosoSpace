@@ -147,6 +147,30 @@ export interface MemberRecord {
   relic_name?: string;
   fortune_avatar_url?: string;
   fortune_relic_url?: string;
+  jenis_kelamin?: string;
+  hero_nama?: string;
+  hero_title?: string;
+  hero_persona_deskripsi?: string;
+  hero_kemampuan_utama?: string;
+  hero_peran_rekomendasi?: string;
+  core_archetype?: string;
+  core_relic_title?: string;
+  surface_character?: string;
+  surface_manifestation?: string;
+  relic_form?: string;
+  relic_energy_type?: string;
+  relic_evolution?: string;
+  attr_leadership?: number | string;
+  attr_empathy?: number | string;
+  attr_creativity?: number | string;
+  attr_strategy?: number | string;
+  attr_resilience?: number | string;
+  kekuatan_utama?: string;
+  potensi_bayangan?: string;
+  arah_pengembangan?: string;
+  warna_palet?: string;
+  simbol_persona?: string;
+  hero_prompt?: string;
 }
 
 export async function adminLogin(

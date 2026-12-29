@@ -707,3 +707,48 @@ export function computeFortuneProfile(
     universe,
   };
 }
+
+/**
+ * Memetakan objek FortuneProfile menjadi field flat siap simpan ke Google Sheets (tab Members).
+ */
+export function buildMemberFortuneFields(fortune: FortuneProfile, jenisKelamin?: 'Laki-laki' | 'Perempuan' | '') {
+  const { hero, relic, universe } = fortune;
+  const resolvedGender: 'Laki-laki' | 'Perempuan' =
+    jenisKelamin === 'Perempuan' || (!jenisKelamin && fortune.genderKey === 'female')
+      ? 'Perempuan'
+      : 'Laki-laki';
+  return {
+    weton: `${hero.wetonLabel} (Neptu ${hero.neptu})`,
+    hero_tibo: hero.tibo,
+    hero_archetype: `${hero.archetype} — ${hero.title}`,
+    numerologi_core: String(relic.coreNumber).padStart(2, '0'),
+    numerologi_surface: String(relic.surfaceNumber).padStart(2, '0'),
+    relic_name: `${relic.relicName} (${relic.formName})`,
+    fortune_avatar_url: hero.avatarWebp,
+    fortune_relic_url: relic.relicWebp,
+    jenis_kelamin: resolvedGender,
+    hero_nama: universe.heroPersonaName,
+    hero_title: universe.heroPersonaTitle,
+    hero_persona_deskripsi: universe.personaDescription,
+    hero_kemampuan_utama: universe.signatureAbility,
+    hero_peran_rekomendasi: universe.recommendedRoles.join(', '),
+    core_archetype: `CORE ${String(relic.coreNumber).padStart(2, '0')} — ${relic.archetype}`,
+    core_relic_title: relic.relicTitle,
+    surface_character: `SURFACE ${String(relic.surfaceNumber).padStart(2, '0')} — ${relic.surfaceCharacter}`,
+    surface_manifestation: relic.surfaceModifier,
+    relic_form: relic.formName,
+    relic_energy_type: relic.energyType,
+    relic_evolution: relic.evolution,
+    attr_leadership: universe.attributes.leadership,
+    attr_empathy: universe.attributes.empathy,
+    attr_creativity: universe.attributes.creativity,
+    attr_strategy: universe.attributes.strategy,
+    attr_resilience: universe.attributes.resilience,
+    kekuatan_utama: universe.strengths.map((s) => `${s.name}: ${s.description}`).join(' | '),
+    potensi_bayangan: universe.shadows.map((sh) => `${sh.name}: ${sh.context}`).join(' | '),
+    arah_pengembangan: `Utama: ${universe.development.primary} | Sekunder: ${universe.development.secondary} | Aksi: ${universe.development.actions.join('; ')}`,
+    warna_palet: universe.palette.map((c) => `${c.name} (${c.hex})`).join(', '),
+    simbol_persona: `${universe.symbol.name} — ${universe.symbol.meaning}`,
+    hero_prompt: universe.dynamicPrompt,
+  };
+}

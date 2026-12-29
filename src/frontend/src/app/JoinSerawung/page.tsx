@@ -55,7 +55,7 @@ import {
   WebsiteFloatingIcon,
   XLogo,
 } from '@/components/join/StepFloatingVisuals';
-import { FortuneProfile } from '@/lib/fortuneAvatars';
+import { buildMemberFortuneFields, FortuneProfile } from '@/lib/fortuneAvatars';
 import {
   generatePersonaCardPngBase64,
   PersonaCard,
@@ -104,6 +104,29 @@ export interface JourneyFormData {
   relic_name: string;
   fortune_avatar_url: string;
   fortune_relic_url: string;
+  hero_nama: string;
+  hero_title: string;
+  hero_persona_deskripsi: string;
+  hero_kemampuan_utama: string;
+  hero_peran_rekomendasi: string;
+  core_archetype: string;
+  core_relic_title: string;
+  surface_character: string;
+  surface_manifestation: string;
+  relic_form: string;
+  relic_energy_type: string;
+  relic_evolution: string;
+  attr_leadership: number;
+  attr_empathy: number;
+  attr_creativity: number;
+  attr_strategy: number;
+  attr_resilience: number;
+  kekuatan_utama: string;
+  potensi_bayangan: string;
+  arah_pengembangan: string;
+  warna_palet: string;
+  simbol_persona: string;
+  hero_prompt: string;
 }
 
 const INITIAL_DATA: JourneyFormData = {
@@ -149,6 +172,29 @@ const INITIAL_DATA: JourneyFormData = {
   relic_name: '',
   fortune_avatar_url: '',
   fortune_relic_url: '',
+  hero_nama: '',
+  hero_title: '',
+  hero_persona_deskripsi: '',
+  hero_kemampuan_utama: '',
+  hero_peran_rekomendasi: '',
+  core_archetype: '',
+  core_relic_title: '',
+  surface_character: '',
+  surface_manifestation: '',
+  relic_form: '',
+  relic_energy_type: '',
+  relic_evolution: '',
+  attr_leadership: 0,
+  attr_empathy: 0,
+  attr_creativity: 0,
+  attr_strategy: 0,
+  attr_resilience: 0,
+  kekuatan_utama: '',
+  potensi_bayangan: '',
+  arah_pengembangan: '',
+  warna_palet: '',
+  simbol_persona: '',
+  hero_prompt: '',
 };
 
 const TOTAL_STEPS = 14;
@@ -456,14 +502,7 @@ export default function JoinSerawungPage() {
                     ...prev,
                     tanggal_lahir: dob,
                     usia: String(age),
-                    weton: `${fortune.hero.wetonLabel} (Neptu ${fortune.hero.neptu})`,
-                    hero_tibo: fortune.hero.tibo,
-                    hero_archetype: `${fortune.hero.archetype} — ${fortune.hero.title}`,
-                    numerologi_core: String(fortune.relic.coreNumber),
-                    numerologi_surface: String(fortune.relic.surfaceNumber),
-                    relic_name: `${fortune.relic.relicName} (${fortune.relic.formName})`,
-                    fortune_avatar_url: fortune.hero.avatarWebp,
-                    fortune_relic_url: fortune.relic.relicWebp,
+                    ...buildMemberFortuneFields(fortune, prev.jenis_kelamin),
                   }));
                 }}
               />
@@ -903,10 +942,7 @@ export default function JoinSerawungPage() {
                 onProfileChange={(fortune: FortuneProfile) => {
                   setForm((prev) => ({
                     ...prev,
-                    hero_tibo: fortune.hero.tibo,
-                    hero_archetype: `${fortune.hero.archetype} — ${fortune.hero.title}`,
-                    fortune_avatar_url: fortune.hero.avatarWebp,
-                    fortune_relic_url: fortune.relic.relicWebp,
+                    ...buildMemberFortuneFields(fortune, prev.jenis_kelamin),
                   }));
                 }}
               />
