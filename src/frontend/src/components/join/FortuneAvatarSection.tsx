@@ -2,11 +2,24 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronDown, ChevronUp, Shield, Sparkles } from 'lucide-react';
 import {
+  AlertTriangle,
+  Briefcase,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  Palette,
+  Shield,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react';
+import {
+  CharacterAttributes,
   computeFortuneProfile,
   EvolutionStage,
   FortuneProfile,
+  HeroArchetypeId,
+  TIBO_HEROES,
 } from '@/lib/fortuneAvatars';
 
 const MONTH_LABELS = [
@@ -135,7 +148,7 @@ interface DobSlotDialProps {
 
 /**
  * Slot Dial Tanggal Lahir (HH-BB-TTTT) yang langsung menghitung Usia
- * dan profil Fortune Avatars secara real-time.
+ * dan profil Numerology Universe secara real-time.
  */
 export function DobSlotDial({ value, jenisKelamin, onChange }: DobSlotDialProps) {
   const parsed = parseDobParts(value);
@@ -221,162 +234,414 @@ export function DobSlotDial({ value, jenisKelamin, onChange }: DobSlotDialProps)
       </div>
 
       <p className="text-center text-xs text-ksi-slate dark:text-slate-300">
-        Weton terdeteksi: <strong className="text-ksi-navy dark:text-ksi-gold">{fortune.hero.wetonLabel}</strong> (Neptu {fortune.hero.neptu}) • Usia otomatis terisi ke langkah berikutnya.
+        Weton: <strong className="text-ksi-navy dark:text-ksi-gold">{fortune.hero.wetonLabel}</strong> (Neptu {fortune.hero.neptu}) • Core{' '}
+        <strong>{String(fortune.relic.coreNumber).padStart(2, '0')}</strong> • Surface{' '}
+        <strong>{String(fortune.relic.surfaceNumber).padStart(2, '0')}</strong> — Usia otomatis terisi!
       </p>
     </div>
   );
 }
 
+/**
+ * Diagram Pentagon / Radar 5 Sumbu untuk Atribut Karakter Hero.
+ */
+function PentagonAttributeRadar({
+  attributes,
+  accentHex,
+}: {
+  attributes: CharacterAttributes;
+  accentHex: string;
+}) {
+  const axes: Array<{ key: keyof CharacterAttributes; label: string }> = [
+    { key: 'leadership', label: 'Leadership' },
+    { key: 'empathy', label: 'Empathy' },
+    { key: 'creativity', label: 'Creativity' },
+    { key: 'strategy', label: 'Strategy' },
+    { key: 'resilience', label: 'Resilience' },
+  ];
+
+  const cx = 140;
+  const cy = 128;
+  const maxR = 78;
+
+  const pointAt = (idx: number, pct: number) => {
+    const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
+    const r = (pct / 100) * maxR;
+    return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+  };
+
+  const rings = [25, 50, 75, 100];
+  const dataPoints = axes.map((ax, i) => pointAt(i, attributes[ax.key]));
+  const polygonPoints = dataPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+  return (
+    <svg viewBox="0 0 280 256" className="mx-auto w-full max-w-[270px]" role="img" aria-label="Diagram Pentagon Atribut Karakter">
+      {/* Grid Rings */}
+      {rings.map((pct) => {
+        const pts = axes.map((_, i) => pointAt(i, pct));
+        return (
+          <polygon
+            key={pct}
+            points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+            fill="none"
+            stroke="rgba(148, 163, 184, 0.28)"
+            strokeWidth="1"
+          />
+        );
+      })}
+
+      {/* Axis Spokes */}
+      {axes.map((ax, i) => {
+        const outer = pointAt(i, 100);
+        const labelPos = pointAt(i, 124);
+        return (
+          <g key={ax.key}>
+            <line
+              x1={cx}
+              y1={cy}
+              x2={outer.x}
+              y2={outer.y}
+              stroke="rgba(148, 163, 184, 0.35)"
+              strokeWidth="1"
+            />
+            <text
+              x={labelPos.x}
+              y={labelPos.y}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              className="fill-current text-[9.5px] font-bold uppercase tracking-wider text-ksi-navy dark:text-slate-200"
+            >
+              {ax.label} ({attributes[ax.key]})
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Connected Attribute Shape */}
+      <polygon
+        points={polygonPoints}
+        fill={accentHex}
+        fillOpacity="0.28"
+        stroke={accentHex}
+        strokeWidth="2.4"
+      />
+      {dataPoints.map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r="4" fill="#FFB61B" stroke="#0B2746" strokeWidth="1.5" />
+      ))}
+    </svg>
+  );
+}
+
 interface FortuneAvatarRevealProps {
   dob: string; // HH-BB-TTTT
+  namaLengkap?: string;
   jenisKelamin: 'Laki-laki' | 'Perempuan' | '';
-  onEvolutionChange?: (fortune: FortuneProfile) => void;
+  onProfileChange?: (fortune: FortuneProfile) => void;
 }
 
 /**
- * Menampilkan kartu Fortune Avatars (Hero Weton + Soul Relic Numerologi)
- * di akhir formulir tepat sebelum Submit & Buat Kartu.
+ * NUMEROLOGY UNIVERSE — Dynamic Hero & Soul Relic Generator + Custom Hero Picker.
+ * Tampil lengkap dalam 1 halaman sebelum Submit & Buat Kartu.
  */
 export function FortuneAvatarReveal({
   dob,
+  namaLengkap,
   jenisKelamin,
-  onEvolutionChange,
+  onProfileChange,
 }: FortuneAvatarRevealProps) {
   const parsed = parseDobParts(dob);
   const [heroView, setHeroView] = useState<'avatar' | 'poster'>('avatar');
   const [evolution, setEvolution] = useState<EvolutionStage>('AWAKENED');
+  const [heroOverride, setHeroOverride] = useState<HeroArchetypeId | 'AUTO'>('AUTO');
 
   const fortune = useMemo(
-    () => computeFortuneProfile(parsed.day, parsed.month, parsed.year, jenisKelamin, evolution),
-    [parsed.day, parsed.month, parsed.year, jenisKelamin, evolution]
+    () =>
+      computeFortuneProfile(
+        parsed.day,
+        parsed.month,
+        parsed.year,
+        jenisKelamin,
+        evolution,
+        heroOverride
+      ),
+    [parsed.day, parsed.month, parsed.year, jenisKelamin, evolution, heroOverride]
   );
 
   useEffect(() => {
-    onEvolutionChange?.(fortune);
-  }, [fortune, onEvolutionChange]);
+    onProfileChange?.(fortune);
+  }, [fortune, onProfileChange]);
+
+  const corePad = String(fortune.relic.coreNumber).padStart(2, '0');
+  const surfPad = String(fortune.relic.surfaceNumber).padStart(2, '0');
+  const accentHex = fortune.universe.palette[2]?.hex || '#FFB61B';
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-2 text-ksi-navy dark:text-ksi-gold">
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          <span className="text-xs font-bold uppercase tracking-widest">
-            Fortune Avatars Terbuka! ({fortune.dobFormatted})
-          </span>
-        </div>
-        <span className="text-xs font-medium text-ksi-slate dark:text-slate-300">
-          Weton: <strong>{fortune.hero.wetonLabel}</strong> (Neptu {fortune.hero.neptu})
-        </span>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {/* Card 1: HERO (Weton -> Tibo Panca Jiwa) */}
-        <motion.div
-          key={`${fortune.hero.archetype}-${fortune.genderKey}-${heroView}`}
-          initial={{ opacity: 0.7, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.2 }}
-          className="flex flex-col justify-between rounded-3xl border border-ksi-gold/40 bg-gradient-to-br from-ksi-deep via-ksi-navy to-ksi-ocean p-5 text-white shadow-lg"
-        >
+    <div className="space-y-5">
+      {/* HEADER: NUMEROLOGY UNIVERSE */}
+      <div className="rounded-3xl border border-ksi-gold/40 bg-gradient-to-br from-ksi-deep via-ksi-navy to-ksi-ocean p-5 text-white shadow-xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-ksi-gold/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ksi-gold">
-                HERO • TIBO {fortune.hero.tibo.toUpperCase()}
-              </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-ksi-gold/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ksi-gold">
+              <Sparkles className="h-3 w-3" aria-hidden="true" />
+              NUMEROLOGY UNIVERSE • PERSONAL HERO PROFILE
+            </span>
+            <h3 className="mt-1.5 font-heading text-xl font-extrabold text-white sm:text-2xl">
+              {fortune.universe.heroPersonaName}
+            </h3>
+            <p className="text-xs font-semibold text-ksi-gold">
+              {fortune.universe.heroPersonaTitle} • {namaLengkap || 'Sahabat Roso'} ({fortune.dobFormatted})
+            </p>
+          </div>
+          <div className="text-right text-xs text-ksi-softBlue">
+            <p>Weton: <strong className="text-white">{fortune.hero.wetonLabel}</strong></p>
+            <p>Neptu {fortune.hero.neptu} • Tibo {fortune.hero.tibo}</p>
+          </div>
+        </div>
+
+        {/* Customizer Bar: Pilih Hero (Dynamic / Custom) + View Mode + Evolution */}
+        <div className="mt-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-ksi-softBlue">
+              Kustomisasi Hero (Auto Weton / Pilih Sendiri):
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[10px]">
                 <button
                   type="button"
                   onClick={() => setHeroView('avatar')}
-                  className={`rounded-md px-2 py-0.5 font-semibold ${
+                  className={`rounded-md px-2.5 py-1 font-semibold ${
                     heroView === 'avatar' ? 'bg-ksi-gold text-ksi-deep' : 'text-white/80'
                   }`}
                 >
-                  Avatar
+                  Clean Avatar
                 </button>
                 <button
                   type="button"
                   onClick={() => setHeroView('poster')}
-                  className={`rounded-md px-2 py-0.5 font-semibold ${
+                  className={`rounded-md px-2.5 py-1 font-semibold ${
                     heroView === 'poster' ? 'bg-ksi-gold text-ksi-deep' : 'text-white/80'
                   }`}
                 >
                   Poster
                 </button>
               </div>
-            </div>
-
-            <div className="my-4 flex justify-center">
-              <img
-                src={heroView === 'avatar' ? fortune.hero.avatarWebp : fortune.hero.posterWebp}
-                alt={`${fortune.hero.archetype} (${fortune.genderKey})`}
-                className="h-44 w-44 object-contain drop-shadow-[0_10px_22px_rgba(255,182,27,0.35)]"
-              />
-            </div>
-
-            <h3 className="font-heading text-lg font-extrabold text-ksi-gold">
-              {fortune.hero.archetype} — {fortune.hero.title}
-            </h3>
-            <p className="text-xs font-semibold text-ksi-softBlue">
-              {fortune.hero.indonesianIdentity} • {fortune.hero.visualTheme}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-200">
-              {fortune.hero.personality}
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Card 2: SOUL RELIC (Numerologi Core + Surface) */}
-        <motion.div
-          key={`${fortune.relic.relicId}-${fortune.genderKey}-${evolution}`}
-          initial={{ opacity: 0.7, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.2 }}
-          className="flex flex-col justify-between rounded-3xl border border-ksi-navy/15 bg-gradient-to-br from-ksi-ivory via-white to-ksi-softBlue/70 p-5 text-ksi-charcoal shadow-lg dark:border-white/15 dark:from-ksi-deep/95 dark:via-ksi-navy/60 dark:to-ksi-deep dark:text-white"
-        >
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-ksi-navy px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ksi-gold">
-                <Shield className="h-3 w-3" aria-hidden="true" />
-                RELIC • CORE {fortune.relic.coreNumber}
-              </span>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-[10px] dark:border-white/15 dark:bg-white/10">
+              <div className="inline-flex rounded-lg bg-white/10 p-0.5 text-[10px]">
                 {(['DORMANT', 'AWAKENED', 'ASCENDED'] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => setEvolution(st)}
-                    className={`rounded-md px-1.5 py-0.5 font-semibold ${
-                      evolution === st
-                        ? 'bg-ksi-ocean text-white dark:bg-ksi-gold dark:text-ksi-deep'
-                        : 'text-ksi-slate dark:text-slate-300'
+                    className={`rounded-md px-2 py-1 font-semibold ${
+                      evolution === st ? 'bg-emerald-400 text-ksi-deep' : 'text-white/80'
                     }`}
                   >
-                    {st.slice(0, 4)}
+                    {st}
                   </button>
                 ))}
               </div>
             </div>
+          </div>
 
-            <div className="my-4 flex justify-center">
-              <img
-                src={fortune.relic.relicWebp}
-                alt={fortune.relic.relicName}
-                className="h-44 w-44 object-contain drop-shadow-[0_10px_22px_rgba(16,60,111,0.28)]"
-              />
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setHeroOverride('AUTO')}
+              className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+                heroOverride === 'AUTO'
+                  ? 'bg-ksi-gold text-ksi-deep shadow'
+                  : 'bg-white/10 text-white hover:bg-white/20'
+              }`}
+            >
+              Auto (Weton)
+            </button>
+            {TIBO_HEROES.map((h) => (
+              <button
+                key={h.archetype}
+                type="button"
+                onClick={() => setHeroOverride(h.archetype)}
+                className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-all ${
+                  (heroOverride === 'AUTO'
+                    ? fortune.hero.archetype === h.archetype
+                    : heroOverride === h.archetype)
+                    ? 'border border-ksi-gold bg-white/25 text-ksi-gold'
+                    : 'bg-white/10 text-white/80 hover:bg-white/20'
+                }`}
+              >
+                {h.archetype} ({h.tibo})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* HERO ILLUSTRATION + SOUL RELIC SIDE-BY-SIDE */}
+        <div className="mt-5 grid items-center gap-5 md:grid-cols-5">
+          <div className="relative flex items-center justify-center md:col-span-3">
+            <div
+              aria-hidden="true"
+              className="absolute h-48 w-48 rounded-full blur-3xl opacity-35"
+              style={{ backgroundColor: accentHex }}
+            />
+            <motion.img
+              key={`${fortune.hero.archetype}-${fortune.genderKey}-${heroView}`}
+              initial={{ opacity: 0.6, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              src={heroView === 'avatar' ? fortune.hero.avatarWebp : fortune.hero.posterWebp}
+              alt={`${fortune.hero.archetype} (${fortune.genderKey})`}
+              className="relative z-10 h-56 w-56 object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.45)]"
+            />
+            <motion.img
+              key={`${fortune.relic.relicId}-${evolution}`}
+              initial={{ opacity: 0.6, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              src={fortune.relic.relicWebp}
+              alt={fortune.relic.relicName}
+              className="relative z-20 -ml-10 mt-16 h-28 w-28 object-contain drop-shadow-[0_8px_20px_rgba(255,182,27,0.45)]"
+            />
+          </div>
+
+          <div className="space-y-3 md:col-span-2">
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-ksi-gold">
+                CORE {corePad} — {fortune.relic.archetype.toUpperCase()}
+              </p>
+              <p className="font-heading text-sm font-extrabold text-white">
+                SOUL RELIC {corePad} — {fortune.relic.relicName}
+              </p>
+              <p className="text-[11px] text-ksi-softBlue">{fortune.relic.relicTitle} ({fortune.relic.formName})</p>
             </div>
 
-            <h3 className="font-heading text-lg font-extrabold text-ksi-navy dark:text-ksi-gold">
-              {fortune.relic.relicName} ({fortune.relic.formName})
-            </h3>
-            <p className="text-xs font-semibold text-ksi-royal dark:text-sky-300">
-              {fortune.relic.archetype} • {fortune.relic.relicTitle}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-ksi-slate dark:text-slate-300">
-              Surface {fortune.relic.surfaceNumber} (<strong>{fortune.relic.surfaceCharacter}</strong>):{' '}
-              {fortune.relic.surfaceModifier}. Energi: {fortune.relic.energyType}.
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                SURFACE {surfPad} — {fortune.relic.surfaceCharacter.toUpperCase()}
+              </p>
+              <p className="text-[11px] leading-relaxed text-slate-200">
+                {fortune.relic.surfaceModifier}
+              </p>
+            </div>
+
+            <p className="text-xs leading-relaxed text-slate-200">
+              {fortune.universe.personaDescription}
             </p>
           </div>
-        </motion.div>
+        </div>
+      </div>
+
+      {/* PENTAGON ATTRIBUTES + SIGNATURE PALETTE + EMBLEM + ROLES */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="ksi-card p-5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span>Peta Karakter (5 Sumbu)</span>
+          </div>
+          <PentagonAttributeRadar attributes={fortune.universe.attributes} accentHex={accentHex} />
+        </div>
+
+        <div className="space-y-4">
+          {/* Signature 5-Color Palette */}
+          <div className="ksi-card p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+              <Palette className="h-4 w-4" aria-hidden="true" />
+              <span>Signature Color Palette</span>
+            </div>
+            <div className="grid grid-cols-5 gap-2">
+              {fortune.universe.palette.map((sw) => (
+                <div key={sw.role} className="text-center">
+                  <div
+                    className="mx-auto h-9 w-9 rounded-full border border-black/15 shadow-sm"
+                    style={{ backgroundColor: sw.hex }}
+                    title={`${sw.name} (${sw.hex}) — ${sw.meaning}`}
+                  />
+                  <p className="mt-1 truncate text-[10px] font-bold text-ksi-charcoal dark:text-white">
+                    {sw.role}
+                  </p>
+                  <p className="font-mono text-[9px] text-ksi-slate dark:text-slate-400">{sw.hex}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Persona Symbol & Emblem + Recommended Roles */}
+          <div className="ksi-card p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+              <Shield className="h-4 w-4" aria-hidden="true" />
+              <span>{fortune.universe.symbol.name}</span>
+            </div>
+            <p className="text-xs text-ksi-slate dark:text-slate-300">
+              {fortune.universe.symbol.description} ({fortune.universe.symbol.structure})
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <Briefcase className="h-3.5 w-3.5 text-ksi-royal dark:text-ksi-gold" aria-hidden="true" />
+              {fortune.universe.recommendedRoles.map((role) => (
+                <span
+                  key={role}
+                  className="rounded-full bg-ksi-softBlue px-2.5 py-0.5 text-[10px] font-semibold text-ksi-navy dark:bg-white/10 dark:text-slate-200"
+                >
+                  {role}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* STRENGTHS & SHADOW POTENTIAL */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="ksi-card p-5 space-y-3">
+          <h4 className="font-heading text-xs font-extrabold uppercase tracking-wider text-ksi-teal dark:text-emerald-300">
+            Kekuatan Utama (Strengths &amp; Potential)
+          </h4>
+          <ul className="space-y-2.5 text-xs">
+            {fortune.universe.strengths.map((s) => (
+              <li key={s.name} className="rounded-xl bg-ksi-softBlue/45 p-3 dark:bg-white/5">
+                <p className="font-bold text-ksi-navy dark:text-white">{s.name}</p>
+                <p className="mt-0.5 text-ksi-slate dark:text-slate-300">{s.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="ksi-card p-5 space-y-3">
+          <div className="flex items-center gap-1.5 text-amber-700 dark:text-ksi-gold">
+            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <h4 className="font-heading text-xs font-extrabold uppercase tracking-wider">
+              Shadow Potential • Tantangan Pertumbuhan
+            </h4>
+          </div>
+          <ul className="space-y-2.5 text-xs">
+            {fortune.universe.shadows.map((sh) => (
+              <li key={sh.name} className="rounded-xl bg-amber-50/80 p-3 dark:bg-amber-500/10">
+                <p className="font-bold text-ksi-navy dark:text-ksi-gold">{sh.name}</p>
+                <p className="mt-0.5 text-ksi-slate dark:text-slate-300">
+                  {sh.context} <strong>Kelola:</strong> {sh.management}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* YOUR PATH OF DEVELOPMENT */}
+      <div className="ksi-soft-section border border-ksi-navy/15 p-5 space-y-2.5 dark:border-ksi-gold/25">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+          <TrendingUp className="h-4 w-4" aria-hidden="true" />
+          <span>Your Path of Development</span>
+        </div>
+        <p className="text-xs text-ksi-charcoal dark:text-slate-200">
+          <strong>Arah Utama:</strong> {fortune.universe.development.primary}
+        </p>
+        <div className="flex flex-wrap gap-2 pt-1">
+          {fortune.universe.development.actions.map((act, idx) => (
+            <span
+              key={idx}
+              className="rounded-xl bg-white px-3 py-1.5 text-[11px] font-medium text-ksi-navy shadow-sm dark:bg-ksi-deep dark:text-slate-200"
+            >
+              {idx + 1}. {act}
+            </span>
+          ))}
+        </div>
+        <p className="pt-1 text-[11px] italic text-ksi-slate dark:text-ksi-gold/90">
+          &ldquo;{fortune.universe.development.reminder}&rdquo;
+        </p>
       </div>
     </div>
   );

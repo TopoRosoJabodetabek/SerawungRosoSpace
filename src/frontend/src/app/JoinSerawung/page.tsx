@@ -789,10 +789,14 @@ export default function JoinSerawungPage() {
               </h2>
               <FortuneAvatarReveal
                 dob={form.tanggal_lahir}
+                namaLengkap={form.nama_lengkap || form.nama_panggilan}
                 jenisKelamin={form.jenis_kelamin}
-                onEvolutionChange={(fortune: FortuneProfile) => {
+                onProfileChange={(fortune: FortuneProfile) => {
                   setForm((prev) => ({
                     ...prev,
+                    hero_tibo: fortune.hero.tibo,
+                    hero_archetype: `${fortune.hero.archetype} — ${fortune.hero.title}`,
+                    fortune_avatar_url: fortune.hero.avatarWebp,
                     fortune_relic_url: fortune.relic.relicWebp,
                   }));
                 }}
