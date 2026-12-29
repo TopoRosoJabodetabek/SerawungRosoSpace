@@ -28,7 +28,7 @@ import {
 import { AvatarPreview } from '@/components/join/AvatarPreview';
 import { InterestTagger } from '@/components/join/InterestTagger';
 import { API_BASE } from '@/lib/api';
-import { swalError, swalSuccess, swalWarning } from '@/lib/swal';
+import { swalCloseLoading, swalError, swalShowLoadingProgress, swalSuccess, swalWarning } from '@/lib/swal';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
 import { JoinFormSkeleton } from '@/components/ui/Skeleton';
 import { DobSlotDial } from '@/components/join/FortuneAvatarSection';
@@ -337,7 +337,13 @@ export default function JoinSerawungPage() {
     setSubmitting(true);
     setSubmitError('');
 
+    let progressTimer: ReturnType<typeof setInterval> | null = null;
     try {
+      swalShowLoadingProgress(
+        'Memproses Journey Roso...',
+        '1/4 • Merender Kartu Anggota HD (.PNG)...',
+        25
+      );
       const normalizedWa = buildNormalizedWhatsapp(countryDial, form.no_whatsapp);
       const tempId = `SRW-${Date.now().toString(36).toUpperCase()}`;
       const kartuPngBase64 = await generatePersonaCardPngBase64({
@@ -356,6 +362,22 @@ export default function JoinSerawungPage() {
         relicTitle: form.relic_name,
         relicUrl: form.fortune_relic_url,
       });
+
+      swalShowLoadingProgress(
+        'Mengunggah Media & Data...',
+        '2/4 • Mengunggah Avatar, Doodle & Audio ke Google Drive...',
+        55
+      );
+
+      let livePct = 58;
+      progressTimer = setInterval(() => {
+        livePct = Math.min(90, livePct + 4);
+        swalShowLoadingProgress(
+          'Menyimpan ke Database KSI...',
+          '3/4 • Mencatat Persona Lengkap & Mengirim Email Kartu...',
+          livePct
+        );
+      }, 900);
 
       const res = await fetch(`${API_BASE}/api/join`, {
         method: 'POST',
@@ -376,12 +398,21 @@ export default function JoinSerawungPage() {
           kartu_mime_type: 'image/png',
         }),
       });
+      if (progressTimer) clearInterval(progressTimer);
       const json = (await res.json()) as { ok?: boolean; data?: { id?: string }; error?: string };
       if (!res.ok || !json.ok) {
+        swalCloseLoading();
         const msg = json.error || 'Gagal mengirim formulir.';
         setSubmitError(msg);
         await swalError('Gagal Mengirim', msg);
       } else {
+        swalShowLoadingProgress(
+          'Hampir Selesai!',
+          '4/4 • Kartu Anggota Sahabat Roso siap ditampilkan...',
+          100
+        );
+        await new Promise((r) => setTimeout(r, 450));
+        swalCloseLoading();
         setSubmittedId(json.data?.id || tempId);
         await swalSuccess(
           `Selamat Datang, ${form.nama_panggilan || form.nama_lengkap}!`,
@@ -389,10 +420,13 @@ export default function JoinSerawungPage() {
         );
       }
     } catch {
+      if (progressTimer) clearInterval(progressTimer);
+      swalCloseLoading();
       const msg = 'Koneksi ke server API gagal. Pastikan backend aktif.';
       setSubmitError(msg);
       await swalError('Koneksi Gagal', msg);
     } finally {
+      if (progressTimer) clearInterval(progressTimer);
       setSubmitting(false);
     }
   }

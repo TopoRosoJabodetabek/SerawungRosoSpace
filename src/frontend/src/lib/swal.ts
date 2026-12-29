@@ -71,3 +71,46 @@ export async function swalConfirm(opts: {
   });
   return Boolean(res.isConfirmed);
 }
+
+export function swalShowLoadingProgress(title: string, stepText: string, percent: number) {
+  const safePct = Math.max(5, Math.min(100, Math.round(percent)));
+  const html = `
+    <div style="text-align:center;padding:8px 4px;">
+      <p style="font-size:14px;font-weight:700;color:#0F4C81;margin:0 0 14px 0;">${stepText}</p>
+      <div style="width:100%;height:14px;background:#E2E8F0;border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,0.12);">
+        <div style="width:${safePct}%;height:100%;background:linear-gradient(90deg,#0F4C81,#10B981,#FFB61B);border-radius:999px;transition:width 0.35s ease;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;font-weight:700;color:#475569;">
+        <span>Proses Anti-Skip</span>
+        <span style="color:#0F4C81;">${safePct}%</span>
+      </div>
+      <p style="font-size:11px;color:#64748B;margin:12px 0 0 0;">Mohon tunggu sebentar, jangan tutup atau refresh halaman ini.</p>
+    </div>
+  `;
+
+  if (Swal.isVisible()) {
+    Swal.update({ title, html });
+    return;
+  }
+
+  return Swal.fire({
+    title,
+    html,
+    width: 520,
+    padding: '1.75rem',
+    backdrop: 'rgba(7, 26, 51, 0.78)',
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    allowEnterKey: false,
+    showConfirmButton: false,
+    didOpen: () => {
+      Swal.showLoading();
+    },
+  });
+}
+
+export function swalCloseLoading() {
+  if (Swal.isVisible()) {
+    Swal.close();
+  }
+}

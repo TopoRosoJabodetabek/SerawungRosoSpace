@@ -76,13 +76,24 @@ export function WebsiteFloatingIcon({ className = 'h-5 w-5' }: { className?: str
 
 export function TokopediaLogo({ className = 'h-5 w-5' }: { className?: string }) {
   return (
-    <motion.img
+    <motion.svg
       animate={{ y: [0, -3, 0] }}
       transition={{ repeat: Infinity, duration: 3.1, ease: 'easeInOut' }}
-      src="https://cdn.simpleicons.org/tokopedia/03AC0E"
-      alt="Tokopedia"
-      className={`${className} object-contain`}
-    />
+      viewBox="0 0 64 64"
+      className={className}
+      role="img"
+      aria-label="Tokopedia"
+    >
+      <path
+        d="M22 18c0-5.5 4.5-10 10-10s10 4.5 10 10h9c2.2 0 4 1.8 4 4v30c0 2.2-1.8 4-4 4H13c-2.2 0-4-1.8-4-4V22c0-2.2 1.8-4 4-4h9zm5 0h10c0-2.8-2.2-5-5-5s-5 2.2-5 5z"
+        fill="#03AC0E"
+      />
+      <circle cx="23.5" cy="36" r="7.5" fill="#FFFFFF" />
+      <circle cx="40.5" cy="36" r="7.5" fill="#FFFFFF" />
+      <circle cx="23.5" cy="36" r="3.6" fill="#1E293B" />
+      <circle cx="40.5" cy="36" r="3.6" fill="#1E293B" />
+      <path d="M29 44l3 4 3-4h-6z" fill="#FFB61B" />
+    </motion.svg>
   );
 }
 
