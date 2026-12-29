@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import {
   ArrowDown,
@@ -11,6 +11,7 @@ import {
   Globe,
   Hash,
   Heart,
+  Layers,
   Mail,
   MapPin,
   Mic,
@@ -21,6 +22,7 @@ import {
   Sparkles,
   Store,
   User,
+  X,
 } from 'lucide-react';
 import { AvatarPreview } from '@/components/join/AvatarPreview';
 import { HudMapNavigator } from '@/components/join/HudMapNavigator';
@@ -31,6 +33,7 @@ import { VoiceRecorderWaveform } from '@/components/join/VoiceRecorderWaveform';
 import { API_BASE } from '@/lib/api';
 import { swalError, swalSuccess, swalWarning } from '@/lib/swal';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
+import { JoinFormSkeleton } from '@/components/ui/Skeleton';
 import { AgeTallyGalaxy } from '@/components/join/AgeTallyGalaxy';
 import {
   DobSlotDial,
@@ -134,18 +137,41 @@ const INITIAL_DATA: JourneyFormData = {
 
 const TOTAL_STEPS = 14;
 
+const STEP_LABELS = [
+  '1. Kenalan Yuk',
+  '2. Tanggal Lahir (Slot Dial)',
+  '3. Usia & Bima Sakti',
+  '4. Asal Daerah (Peta)',
+  '5. WhatsApp & Email',
+  '6. Jejak Digital',
+  '7. Awal Pertemuan',
+  '8. Kesan & Doodle',
+  '9. Perjalanan Spiritual',
+  '10. Harapan TopoRoso',
+  '11. Minat & Ketertarikan',
+  '12. Produktivitas',
+  '13. Etalase Karya',
+  '14. Fortune Hero & Relics',
+];
+
 function buildNormalizedWhatsapp(dial: string, rawLocal: string): string {
   const digits = rawLocal.replace(/\D/g, '').replace(/^0+/, '');
   return digits ? `${dial}${digits}` : '';
 }
 
 export default function JoinSerawungPage() {
+  const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [form, setForm] = useState<JourneyFormData>(INITIAL_DATA);
   const [countryDial, setCountryDial] = useState('+62');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   function updateField<K extends keyof JourneyFormData>(key: K, val: JourneyFormData[K]) {
     setForm((prev) => ({ ...prev, [key]: val }));
@@ -278,19 +304,23 @@ export default function JoinSerawungPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`mx-auto px-4 py-10 sm:px-6 transition-all duration-300 ${
+        className={`mx-auto px-4 pb-28 pt-6 sm:px-6 transition-all duration-300 ${
           step === 13 ? 'max-w-6xl' : 'max-w-3xl'
         }`}
       >
-        {/* Progress & Section Indicator */}
-        <div className="mb-8">
-          <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-            <span className="text-ksi-navy dark:text-ksi-gold">{sectionLabel}</span>
-            <span className="text-ksi-slate dark:text-slate-300">
-              Langkah {step + 1} / {TOTAL_STEPS}
-            </span>
+        {/* Sticky Header: Progress & Section Indicator */}
+        <div className="sticky top-[65px] z-30 mb-6 rounded-2xl border border-white/60 bg-white/85 px-4 py-3 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-ksi-deep/85">
+          <div className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold">
+            <span className="truncate text-ksi-navy dark:text-ksi-gold">{sectionLabel}</span>
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="shrink-0 rounded-full bg-ksi-softBlue px-2.5 py-0.5 text-[11px] font-bold text-ksi-navy hover:bg-ksi-softGold dark:bg-white/10 dark:text-ksi-gold"
+            >
+              Langkah {step + 1} / {TOTAL_STEPS} ▾
+            </button>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-ksi-softBlue dark:bg-white/10">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-ksi-softBlue dark:bg-white/10">
             <motion.div
               className="h-full rounded-full bg-ksi-ocean dark:bg-ksi-gold-grad"
               initial={false}
@@ -300,8 +330,11 @@ export default function JoinSerawungPage() {
           </div>
         </div>
 
-        {/* Typeform Slide Card */}
+        {/* Typeform Slide Card (Skeleton saat initial hydrate) */}
         <div className="ksi-card min-h-[420px] flex flex-col justify-between overflow-hidden p-6 sm:p-10">
+          {!mounted ? (
+            <JoinFormSkeleton />
+          ) : (
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -818,8 +851,9 @@ export default function JoinSerawungPage() {
           )}
             </motion.div>
           </AnimatePresence>
+          )}
 
-          {/* Navigation Footer */}
+          {/* Sticky Bottom Bar (Navigation) */}
         <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 dark:border-white/10">
           <button
             type="button"
@@ -829,6 +863,15 @@ export default function JoinSerawungPage() {
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
             <span>Sebelumnya</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-ksi-navy/15 bg-ksi-softBlue/60 px-3.5 py-2 text-xs font-bold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/15 dark:bg-white/10 dark:text-ksi-gold"
+          >
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Daftar Langkah</span>
           </button>
 
           {step < TOTAL_STEPS - 1 ? (
@@ -853,6 +896,86 @@ export default function JoinSerawungPage() {
           )}
         </div>
       </div>
+
+      {/* Floating Action Button (FAB) — Quick Bottom Sheet Trigger */}
+      <button
+        type="button"
+        onClick={() => setSheetOpen(true)}
+        aria-label="Buka Navigasi Langkah Join"
+        className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-ksi-navy via-ksi-ocean to-ksi-royal px-4 py-3 text-xs font-bold text-white shadow-[0_8px_24px_rgba(15,76,129,0.45)] transition-transform hover:scale-105 active:scale-95 dark:from-ksi-gold dark:to-amber-400 dark:text-ksi-deep"
+      >
+        <Layers className="h-4 w-4" aria-hidden="true" />
+        <span>Langkah {step + 1}/{TOTAL_STEPS}</span>
+      </button>
+
+      {/* Bottom Sheet Drawer — Daftar Langkah Pertanyaan */}
+      <AnimatePresence>
+        {sheetOpen && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs">
+            <button
+              type="button"
+              aria-label="Tutup Bottom Sheet"
+              onClick={() => setSheetOpen(false)}
+              className="absolute inset-0 h-full w-full cursor-default"
+            />
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Bottom Sheet Navigasi Join Serawung"
+              className="relative z-10 max-h-[78vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border-t border-white/20 bg-white p-5 pb-8 shadow-2xl dark:bg-ksi-deep"
+            >
+              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 dark:bg-white/25" />
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <h3 className="font-heading text-base font-extrabold text-ksi-navy dark:text-white">
+                    Navigasi Journey Roso ({TOTAL_STEPS} Langkah)
+                  </h3>
+                  <p className="text-xs text-ksi-slate dark:text-slate-300">
+                    Pilih langkah mana saja untuk melompat langsung.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSheetOpen(false)}
+                  className="rounded-xl p-2 text-ksi-slate hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                  aria-label="Tutup"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                {STEP_LABELS.map((label, idx) => {
+                  const active = idx === step;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => {
+                        setStep(idx);
+                        setSheetOpen(false);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-xs font-bold transition-all ${
+                        active
+                          ? 'bg-gradient-to-r from-ksi-navy to-ksi-ocean text-white shadow-md dark:from-ksi-gold dark:to-amber-400 dark:text-ksi-deep'
+                          : 'border border-slate-200 bg-ksi-softBlue/40 text-ksi-charcoal hover:bg-ksi-softBlue dark:border-white/10 dark:bg-white/5 dark:text-slate-200'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      {active && <span className="text-[10px] uppercase">Aktif</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
       </div>
     </MotionConfig>
   );

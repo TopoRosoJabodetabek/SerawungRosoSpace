@@ -22,6 +22,7 @@ import {
   saveAdminMember,
 } from '@/lib/api';
 import { swalConfirm, swalError, swalSuccess, swalToast } from '@/lib/swal';
+import { CardGridSkeleton } from '@/components/ui/Skeleton';
 import { MemberAudioPlayer } from './MemberAudioPlayer';
 
 interface MembersDirectoryTabProps {
@@ -521,9 +522,7 @@ export function MembersDirectoryTab({
 
       {/* Content: Loading / Empty / Card / List */}
       {loading ? (
-        <p className="py-8 text-center text-sm text-ksi-slate dark:text-slate-300">
-          Memuat data dari Google Sheets...
-        </p>
+        <CardGridSkeleton count={6} />
       ) : paginatedMembers.length === 0 ? (
         <p className="py-8 text-center text-sm text-ksi-slate dark:text-slate-300">
           Belum ada data pendaftar yang cocok dengan filter.

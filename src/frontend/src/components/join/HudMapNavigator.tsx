@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Crosshair, MapPin, Search } from 'lucide-react';
 import indonesiaMap from '@svg-maps/indonesia';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 export interface RegionItem {
   name: string;
@@ -75,6 +76,7 @@ function projectGeoToSvg(lat: number, lng: number): { x: number; y: number } {
 
 export function HudMapNavigator({ value, onChange }: HudMapNavigatorProps) {
   const [regions, setRegions] = useState<RegionItem[]>([]);
+  const [loadingRegions, setLoadingRegions] = useState(true);
   const [filter, setFilter] = useState('');
   const [hoveredProv, setHoveredProv] = useState<{ id: string; name: string } | null>(null);
 
@@ -82,7 +84,8 @@ export function HudMapNavigator({ value, onChange }: HudMapNavigatorProps) {
     fetch('/data/indonesia-regions.json')
       .then((r) => r.json())
       .then((data: RegionItem[]) => setRegions(data))
-      .catch(() => setRegions([]));
+      .catch(() => setRegions([]))
+      .finally(() => setLoadingRegions(false));
   }, []);
 
   const filtered = useMemo(() => {
@@ -152,6 +155,9 @@ export function HudMapNavigator({ value, onChange }: HudMapNavigatorProps) {
       </div>
 
       {/* HUD Map Navigator SVG — Presisi 34 Provinsi Indonesia */}
+      {loadingRegions ? (
+        <Skeleton className="h-56 w-full rounded-2xl sm:h-64" />
+      ) : (
       <div className="relative overflow-hidden rounded-2xl border border-ksi-navy/25 bg-ksi-deep p-4 text-white shadow-inner">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-ksi-gold">
           <span className="inline-flex items-center gap-1.5">
@@ -303,6 +309,7 @@ export function HudMapNavigator({ value, onChange }: HudMapNavigatorProps) {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

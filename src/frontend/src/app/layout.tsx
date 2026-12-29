@@ -7,6 +7,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { AnimatedFavicon } from '@/components/layout/AnimatedFavicon';
 import { HubungiAdminButton } from '@/components/ui/HubungiAdminButton';
+import { PullToRefresh } from '@/components/layout/PullToRefresh';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -40,7 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <UiControlsProvider>
             <div className="flex min-h-screen flex-col">
               <Navbar />
-              <main className="flex-1">{children}</main>
+              <main className="flex-1">
+                <PullToRefresh>{children}</PullToRefresh>
+              </main>
               <Footer />
               <HubungiAdminButton variant="floating" />
             </div>
