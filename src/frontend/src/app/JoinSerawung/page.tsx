@@ -47,8 +47,10 @@ import {
   InterestFloatingCluster,
   MagnifierFloatingBanner,
   ProductivityFloatingCluster,
+  ShopeeLogo,
   SpiritualRoadFloatingBanner,
   ThreadsLogo,
+  TokopediaLogo,
   UsahaFloatingCluster,
   WebsiteFloatingIcon,
   XLogo,
@@ -829,8 +831,8 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 inline-flex h-4 w-4 items-center justify-center rounded bg-[#03AC0E] text-[9px] font-extrabold text-white">
-                    T
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                    <TokopediaLogo className="h-4 w-4" />
                   </span>
                   <input
                     type="text"
@@ -841,8 +843,8 @@ export default function JoinSerawungPage() {
                   />
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 inline-flex h-4 w-4 items-center justify-center rounded bg-[#EE4D2D] text-[9px] font-extrabold text-white">
-                    S
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">
+                    <ShopeeLogo className="h-4 w-4" />
                   </span>
                   <input
                     type="text"
