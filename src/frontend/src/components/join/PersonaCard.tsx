@@ -2,7 +2,26 @@
 
 import { useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Briefcase, Calendar, Download, MapPin, Phone, QrCode, Share2, Shield, Sparkles } from 'lucide-react';
+import {
+  Briefcase,
+  Calendar,
+  Download,
+  Globe,
+  MapPin,
+  Printer,
+  QrCode,
+  Share2,
+  Shield,
+  Sparkles,
+} from 'lucide-react';
+
+export interface SocialMediaMap {
+  instagram?: string;
+  facebook?: string;
+  x?: string;
+  threads?: string;
+  website?: string;
+}
 
 export interface PersonaCardProps {
   memberId: string;
@@ -15,12 +34,69 @@ export interface PersonaCardProps {
   interestTags?: string[];
   email?: string;
   avatarUrl?: string;
-  tanggalLahir?: string;
+  tanggalLahir?: string; // HH-BB-TTTT
   weton?: string;
   heroTitle?: string;
   heroAvatarUrl?: string;
   relicTitle?: string;
   relicUrl?: string;
+  socialMedia?: SocialMediaMap;
+  registrationDate?: string; // YYYY-MM-DD
+}
+
+const ID_MONTHS = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+const HASHTAG_COLORS = [
+  { bg: 'rgba(32, 201, 195, 0.18)', border: '#20C9C3', text: '#67E8F9' }, // Electric Teal
+  { bg: 'rgba(231, 173, 50, 0.18)', border: '#E7AD32', text: '#FDE68A' }, // Antique Gold
+  { bg: 'rgba(167, 123, 239, 0.20)', border: '#A77BEF', text: '#DDD6FE' }, // Lavender
+  { bg: 'rgba(34, 181, 115, 0.18)', border: '#22B573', text: '#A7F3D0' }, // Emerald
+  { bg: 'rgba(241, 91, 87, 0.18)', border: '#F15B57', text: '#FECACA' }, // Coral Red
+];
+
+export function formatIndonesianDob(dob?: string): string {
+  if (!dob) return '-';
+  const parts = dob.split('-').map((x) => parseInt(x, 10));
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return dob;
+  const [d, m, y] = parts;
+  const monthName = ID_MONTHS[(m - 1 + 12) % 12] || String(m);
+  return `${d} ${monthName} ${y}`;
+}
+
+export function formatIndonesianIsoDate(iso?: string): string {
+  const dateObj = iso ? new Date(`${iso.slice(0, 10)}T00:00:00`) : new Date();
+  if (Number.isNaN(dateObj.getTime())) return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const d = dateObj.getDate();
+  const m = ID_MONTHS[dateObj.getMonth()];
+  const y = dateObj.getFullYear();
+  return `${d} ${m} ${y}`;
+}
+
+export function formatPhoneDisplay(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return '-';
+  const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+  if (normalized.startsWith('62') && normalized.length >= 10) {
+    const rest = normalized.slice(2);
+    const p1 = rest.slice(0, 3);
+    const p2 = rest.slice(3, 7);
+    const p3 = rest.slice(7);
+    return `+62 ${p1}-${p2}${p3 ? `-${p3}` : ''}`;
+  }
+  return `+${normalized}`;
 }
 
 function loadCanvasImage(src?: string): Promise<HTMLImageElement | null> {
@@ -39,6 +115,13 @@ function loadCanvasImage(src?: string): Promise<HTMLImageElement | null> {
     };
     img.src = src;
   });
+}
+
+function svgElementToImage(svgEl: SVGSVGElement | null): Promise<HTMLImageElement | null> {
+  if (!svgEl) return Promise.resolve(null);
+  const serialized = new XMLSerializer().serializeToString(svgEl);
+  const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+  return loadCanvasImage(dataUri);
 }
 
 function drawRoundedRect(
@@ -60,53 +143,50 @@ function drawRoundedRect(
 
 function drawVectorIcon(
   ctx: CanvasRenderingContext2D,
-  kind: 'pin' | 'phone' | 'briefcase' | 'calendar',
+  kind: 'pin' | 'whatsapp' | 'briefcase' | 'calendar',
   x: number,
-  y: number
+  y: number,
+  color: string
 ) {
   ctx.save();
-  ctx.strokeStyle = '#FFB61B';
-  ctx.fillStyle = '#FFB61B';
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
   ctx.lineWidth = 2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   if (kind === 'pin') {
     ctx.beginPath();
-    ctx.arc(x + 9, y + 8, 5, 0, Math.PI * 2);
+    ctx.arc(x + 9, y + 7.5, 4.8, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x + 4.5, y + 10.5);
+    ctx.moveTo(x + 4.5, y + 10);
     ctx.lineTo(x + 9, y + 18);
-    ctx.lineTo(x + 13.5, y + 10.5);
+    ctx.lineTo(x + 13.5, y + 10);
     ctx.stroke();
-  } else if (kind === 'phone') {
+  } else if (kind === 'whatsapp') {
     ctx.beginPath();
-    ctx.moveTo(x + 4, y + 3);
-    ctx.lineTo(x + 8, y + 3);
-    ctx.lineTo(x + 9, y + 7);
-    ctx.lineTo(x + 7, y + 9);
-    ctx.quadraticCurveTo(x + 9, y + 12, x + 12, y + 13);
-    ctx.lineTo(x + 14, y + 11);
-    ctx.lineTo(x + 17, y + 12);
-    ctx.lineTo(x + 17, y + 16);
-    ctx.quadraticCurveTo(x + 5, y + 17, x + 4, y + 3);
+    ctx.arc(x + 9.5, y + 9.5, 8, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 6.5, y + 6.5);
+    ctx.quadraticCurveTo(x + 8, y + 12, x + 13, y + 12.5);
     ctx.stroke();
   } else if (kind === 'briefcase') {
-    drawRoundedRect(ctx, x + 2, y + 6, 15, 11, 2.5);
+    drawRoundedRect(ctx, x + 2, y + 5.5, 15, 11, 2.5);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x + 6, y + 6);
-    ctx.lineTo(x + 6, y + 3.5);
-    ctx.lineTo(x + 13, y + 3.5);
-    ctx.lineTo(x + 13, y + 6);
+    ctx.moveTo(x + 6.5, y + 5.5);
+    ctx.lineTo(x + 6.5, y + 3);
+    ctx.lineTo(x + 12.5, y + 3);
+    ctx.lineTo(x + 12.5, y + 5.5);
     ctx.stroke();
   } else {
     drawRoundedRect(ctx, x + 2, y + 4, 15, 13, 2.5);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x + 2, y + 9);
-    ctx.lineTo(x + 17, y + 9);
+    ctx.moveTo(x + 2, y + 8.5);
+    ctx.lineTo(x + 17, y + 8.5);
     ctx.moveTo(x + 6, y + 2);
     ctx.lineTo(x + 6, y + 5.5);
     ctx.moveTo(x + 13, y + 2);
@@ -139,7 +219,11 @@ function drawFittedText(
         while (ctx.measureText(`${rest}…`).width > maxWidth && rest.length > 3) {
           rest = rest.slice(0, -1);
         }
-        ctx.fillText(rest.length < words.slice(i).join(' ').length ? `${rest}…` : rest, x, y + lineCount * lineHeight);
+        ctx.fillText(
+          rest.length < words.slice(i).join(' ').length ? `${rest}…` : rest,
+          x,
+          y + lineCount * lineHeight
+        );
         return;
       }
     } else {
@@ -151,249 +235,357 @@ function drawFittedText(
   }
 }
 
-export async function generatePersonaCardPngBase64(props: PersonaCardProps): Promise<string> {
+export async function generatePersonaCardPngBase64(
+  props: PersonaCardProps,
+  options?: { mimeType?: 'image/png' | 'image/jpeg'; qrSvgElement?: SVGSVGElement | null }
+): Promise<string> {
   const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 640;
+  canvas.width = 1200;
+  canvas.height = 675; // 16:9 Landscape HD
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  // Load semua aset gambar secara paralel (Emblem KSI, Avatar User, Mini Hero, Soul Relic)
-  const [emblemImg, avatarImg, heroImg, relicImg] = await Promise.all([
+  const [emblemImg, avatarImg, heroImg, relicImg, qrImg] = await Promise.all([
     loadCanvasImage('/favicon-emblem.webp'),
     loadCanvasImage(props.avatarUrl),
     loadCanvasImage(props.heroAvatarUrl),
     loadCanvasImage(props.relicUrl),
+    svgElementToImage(options?.qrSvgElement || null),
   ]);
 
-  // 1. Background Full-Color Gradient Nusantara (Ocean -> Royal -> Deep Navy)
-  const bgGrad = ctx.createLinearGradient(0, 0, 1080, 640);
-  bgGrad.addColorStop(0, '#071B34');
-  bgGrad.addColorStop(0.45, '#0F4C81');
-  bgGrad.addColorStop(0.8, '#155E8A');
-  bgGrad.addColorStop(1, '#082242');
+  // 1. Nusantara Sunset x Midnight Navy Background
+  const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
+  bgGrad.addColorStop(0, '#062B48');
+  bgGrad.addColorStop(0.5, '#073B60');
+  bgGrad.addColorStop(1, '#124E78');
   ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, 1080, 640);
+  ctx.fillRect(0, 0, 1200, 675);
 
-  // Ambient Glow Orbs (Gold & Cyan)
-  const goldGlow = ctx.createRadialGradient(880, 140, 20, 880, 140, 320);
-  goldGlow.addColorStop(0, 'rgba(255, 182, 27, 0.28)');
-  goldGlow.addColorStop(1, 'rgba(255, 182, 27, 0)');
-  ctx.fillStyle = goldGlow;
-  ctx.fillRect(0, 0, 1080, 640);
+  // Warm Golden Sunset Glow
+  const sunsetGlow = ctx.createRadialGradient(840, 440, 30, 840, 440, 460);
+  sunsetGlow.addColorStop(0, 'rgba(231, 173, 50, 0.28)');
+  sunsetGlow.addColorStop(0.6, 'rgba(32, 201, 195, 0.10)');
+  sunsetGlow.addColorStop(1, 'rgba(6, 43, 72, 0)');
+  ctx.fillStyle = sunsetGlow;
+  ctx.fillRect(0, 0, 1200, 675);
 
-  const cyanGlow = ctx.createRadialGradient(180, 520, 20, 180, 520, 280);
-  cyanGlow.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-  cyanGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-  ctx.fillStyle = cyanGlow;
-  ctx.fillRect(0, 0, 1080, 640);
-
-  // Frame luar rounded gold
-  drawRoundedRect(ctx, 20, 20, 1040, 600, 28);
-  ctx.strokeStyle = 'rgba(255, 182, 27, 0.85)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  // 2. Top Header Band (Emblem + Brand + Member ID Pill)
-  drawRoundedRect(ctx, 40, 38, 1000, 68, 18);
-  ctx.fillStyle = 'rgba(7, 26, 51, 0.62)';
+  // Silhouette Gunung & Atap Joglo Nusantara (subtle background)
+  ctx.fillStyle = 'rgba(6, 43, 72, 0.45)';
+  ctx.beginPath();
+  ctx.moveTo(0, 675);
+  ctx.lineTo(0, 565);
+  ctx.lineTo(220, 490);
+  ctx.lineTo(420, 550);
+  ctx.lineTo(660, 460);
+  ctx.lineTo(920, 535);
+  ctx.lineTo(1200, 475);
+  ctx.lineTo(1200, 675);
+  ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-  ctx.lineWidth = 1.5;
+
+  // Atap Joglo siluet kanan bawah
+  ctx.fillStyle = 'rgba(231, 173, 50, 0.08)';
+  ctx.beginPath();
+  ctx.moveTo(640, 610);
+  ctx.lineTo(750, 545);
+  ctx.lineTo(790, 515);
+  ctx.lineTo(830, 545);
+  ctx.lineTo(940, 610);
+  ctx.closePath();
+  ctx.fill();
+
+  // Antique Gold Outer Border
+  drawRoundedRect(ctx, 18, 18, 1164, 639, 28);
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 3.5;
   ctx.stroke();
 
+  // 2. TOP LEFT — KSI BRANDING (Logo in White Rounded Rect)
+  drawRoundedRect(ctx, 42, 36, 62, 62, 16);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   if (emblemImg) {
-    ctx.drawImage(emblemImg, 54, 48, 48, 48);
+    ctx.drawImage(emblemImg, 48, 42, 50, 50);
   }
-  ctx.fillStyle = '#FFB61B';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('KOMUNITAS SERAWUNG INDONESIA', 114, 68);
-  ctx.fillStyle = '#CBE4F9';
-  ctx.font = 'bold 13px sans-serif';
-  ctx.fillText('OFFICIAL MEMBER CARD • SAHABAT ROSO', 114, 90);
+  ctx.fillStyle = '#FFF4D9';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('Komunitas Serawung Indonesia', 118, 62);
+  ctx.fillStyle = '#E7AD32';
+  ctx.font = 'italic 14px sans-serif';
+  ctx.fillText('Ruang Bertemu, Berbagi, Bertumbuh.', 118, 86);
 
-  // ID Pill di Kanan Atas
-  drawRoundedRect(ctx, 790, 52, 234, 40, 20);
-  const pillGrad = ctx.createLinearGradient(790, 52, 1024, 92);
-  pillGrad.addColorStop(0, '#FFB61B');
-  pillGrad.addColorStop(1, '#FFD447');
-  ctx.fillStyle = pillGrad;
+  // TOP RIGHT — MEMBERSHIP ID BOX
+  drawRoundedRect(ctx, 912, 36, 244, 66, 16);
+  ctx.fillStyle = '#062B48';
   ctx.fill();
-  ctx.fillStyle = '#081C34';
-  ctx.font = 'bold 15px monospace';
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.fillStyle = '#E7AD32';
+  ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`ID: ${props.memberId}`, 907, 77);
+  ctx.fillText('ID ANGGOTA', 1034, 58);
+  ctx.fillStyle = '#FFF4D9';
+  ctx.font = 'bold 21px monospace';
+  ctx.fillText(props.memberId, 1034, 86);
   ctx.textAlign = 'left';
 
-  // 3. Left Identity Section: Avatar + Nama + Panggilan
-  const avX = 48;
-  const avY = 134;
-  const avSize = 118;
-  drawRoundedRect(ctx, avX, avY, avSize, avSize, 24);
-  ctx.fillStyle = '#EAF1F8';
+  // 3. LEFT SIDE — MEMBER PROFILE (Avatar + Name + Nickname)
+  const avX = 44;
+  const avY = 124;
+  const avSize = 114;
+  drawRoundedRect(ctx, avX, avY, avSize, avSize, 22);
+  ctx.fillStyle = '#FFF4D9';
   ctx.fill();
-
   if (avatarImg) {
     ctx.save();
-    drawRoundedRect(ctx, avX, avY, avSize, avSize, 24);
+    drawRoundedRect(ctx, avX, avY, avSize, avSize, 22);
     ctx.clip();
     ctx.drawImage(avatarImg, avX, avY, avSize, avSize);
     ctx.restore();
   } else {
-    ctx.fillStyle = '#0F4C81';
-    ctx.font = 'bold 44px sans-serif';
+    ctx.fillStyle = '#062B48';
+    ctx.font = 'bold 42px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText((props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase(), avX + avSize / 2, avY + 74);
+    ctx.fillText((props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase(), avX + avSize / 2, avY + 72);
     ctx.textAlign = 'left';
   }
-  drawRoundedRect(ctx, avX, avY, avSize, avSize, 24);
-  ctx.strokeStyle = '#FFB61B';
-  ctx.lineWidth = 3.5;
+  drawRoundedRect(ctx, avX, avY, avSize, avSize, 22);
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 3;
   ctx.stroke();
 
-  // Nama Lengkap & Panggilan
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 30px sans-serif';
-  drawFittedText(ctx, (props.namaLengkap || 'Sahabat Roso').toUpperCase(), 184, 166, 460, 36, 2);
+  ctx.fillStyle = '#FFF4D9';
+  ctx.font = 'bold 34px sans-serif';
+  drawFittedText(ctx, props.namaLengkap || 'Sahabat Roso', 176, 158, 690, 38, 2);
 
-  ctx.fillStyle = '#FFD447';
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(`"${props.namaPanggilan || 'Sahabat'}"`, 184, 224);
+  ctx.fillStyle = '#E7AD32';
+  ctx.font = 'italic bold 21px sans-serif';
+  ctx.fillText(`"${props.namaPanggilan || 'Sahabat Roso'}"`, 176, 222);
 
-  // Badge Verified
-  drawRoundedRect(ctx, 184, 236, 178, 26, 13);
-  ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
-  ctx.fill();
-  ctx.strokeStyle = '#34D399';
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
-  ctx.fillStyle = '#A7F3D0';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('✓ SAHABAT ROSO AKTIF', 198, 253);
-
-  // 4. Detail Info Rows dengan Vector Icons
-  drawRoundedRect(ctx, 48, 282, 598, 246, 20);
-  ctx.fillStyle = 'rgba(7, 26, 51, 0.52)';
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  const rows: Array<{ icon: 'pin' | 'phone' | 'briefcase' | 'calendar'; label: string; val: string }> = [
-    { icon: 'pin', label: 'Asal Daerah', val: props.asalDaerah || 'Nusantara' },
-    { icon: 'phone', label: 'WhatsApp', val: props.noWhatsapp || '-' },
+  // 4. PERSONAL INFORMATION (Colorful SVG-style Vector Icons)
+  const infoStartY = 262;
+  const dobText = `${formatIndonesianDob(props.tanggalLahir)}${props.weton ? ` | ${props.weton}` : ''}`;
+  const infoRows: Array<{ icon: 'pin' | 'whatsapp' | 'briefcase' | 'calendar'; color: string; text: string; large?: boolean }> = [
+    { icon: 'pin', color: '#F15B57', text: props.asalDaerah || 'Nusantara' },
+    { icon: 'whatsapp', color: '#22B573', text: formatPhoneDisplay(props.noWhatsapp), large: true },
     {
       icon: 'briefcase',
-      label: 'Inquiry / Karya',
-      val: `${props.kategoriKegiatan || '-'}${props.namaWadah ? ` • ${props.namaWadah}` : ''}`,
+      color: '#20C9C3',
+      text: `${props.kategoriKegiatan || 'Sahabat Roso'}${props.namaWadah ? ` • ${props.namaWadah}` : ''}`,
     },
-    {
-      icon: 'calendar',
-      label: 'Lahir & Weton',
-      val: props.tanggalLahir
-        ? `${props.tanggalLahir}${props.weton ? ` • ${props.weton}` : ''}`
-        : '-',
-    },
+    { icon: 'calendar', color: '#E7AD32', text: dobText },
   ];
 
-  rows.forEach((r, idx) => {
-    const ry = 312 + idx * 54;
-    drawVectorIcon(ctx, r.icon, 68, ry - 15);
-    ctx.fillStyle = '#93C5FD';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(r.label.toUpperCase(), 98, ry - 2);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '600 17px sans-serif';
-    drawFittedText(ctx, r.val, 98, ry + 18, 528, 20, 1);
+  infoRows.forEach((row, idx) => {
+    const ry = infoStartY + idx * 38;
+    drawVectorIcon(ctx, row.icon, 46, ry - 14, row.color);
+    ctx.fillStyle = row.large ? '#A7F3D0' : '#FFFFFF';
+    ctx.font = row.large ? 'bold 21px monospace' : '600 17px sans-serif';
+    drawFittedText(ctx, row.text, 78, ry + 2, 780, 20, 1);
   });
 
-  // 5. Right Showcase Panel: Mini Hero Avatar + Soul Relic
-  drawRoundedRect(ctx, 670, 134, 370, 394, 24);
-  const panelGrad = ctx.createLinearGradient(670, 134, 1040, 528);
-  panelGrad.addColorStop(0, 'rgba(11, 39, 70, 0.88)');
-  panelGrad.addColorStop(1, 'rgba(16, 60, 111, 0.82)');
-  ctx.fillStyle = panelGrad;
+  // 5. SOCIAL MEDIA CHIPS (Only populated)
+  const socList = [
+    props.socialMedia?.instagram ? `IG: ${props.socialMedia.instagram}` : '',
+    props.socialMedia?.facebook ? `FB: ${props.socialMedia.facebook}` : '',
+    props.socialMedia?.x ? `X: ${props.socialMedia.x}` : '',
+    props.socialMedia?.threads ? `Threads: ${props.socialMedia.threads}` : '',
+    props.socialMedia?.website ? `Web: ${props.socialMedia.website}` : '',
+  ].filter(Boolean);
+
+  if (socList.length > 0) {
+    let sx = 46;
+    const sy = 414;
+    ctx.font = 'bold 12px sans-serif';
+    socList.slice(0, 4).forEach((item) => {
+      const w = Math.min(205, ctx.measureText(item).width + 20);
+      drawRoundedRect(ctx, sx, sy, w, 26, 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(32, 201, 195, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillText(item.slice(0, 26), sx + 10, sy + 17);
+      sx += w + 8;
+    });
+  }
+
+  // 6. PERSONALITY BADGES (Hero + Relic + Mini Images)
+  const badgeY = socList.length > 0 ? 454 : 422;
+  drawRoundedRect(ctx, 46, badgeY, 405, 80, 16);
+  ctx.fillStyle = 'rgba(6, 43, 72, 0.78)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255, 182, 27, 0.65)';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 1.6;
   ctx.stroke();
-
-  ctx.fillStyle = '#FFB61B';
-  ctx.font = 'bold 12px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('FORTUNE AVATARS • HERO & RELIC', 855, 162);
-
-  // Aura belakang Hero & Relic
-  const heroAura = ctx.createRadialGradient(795, 275, 10, 795, 275, 100);
-  heroAura.addColorStop(0, 'rgba(255, 182, 27, 0.35)');
-  heroAura.addColorStop(1, 'rgba(255, 182, 27, 0)');
-  ctx.fillStyle = heroAura;
-  ctx.fillRect(680, 175, 350, 210);
-
-  if (heroImg) {
-    ctx.drawImage(heroImg, 700, 185, 175, 175);
-  }
-  if (relicImg) {
-    drawRoundedRect(ctx, 892, 210, 122, 122, 20);
-    ctx.fillStyle = 'rgba(7, 26, 51, 0.72)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 182, 27, 0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.drawImage(relicImg, 903, 221, 100, 100);
-  }
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#93C5FD';
+  if (heroImg) ctx.drawImage(heroImg, 54, badgeY + 8, 64, 64);
+  ctx.fillStyle = '#20C9C3';
   ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('HERO ARCHETYPE', 694, 392);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 16px sans-serif';
-  drawFittedText(ctx, props.heroTitle || 'Hero Nusantara', 694, 414, 324, 20, 2);
+  ctx.fillText('HERO ARCHETYPE', 126, badgeY + 24);
+  ctx.fillStyle = '#FFF4D9';
+  ctx.font = 'bold 15px sans-serif';
+  drawFittedText(ctx, props.heroTitle || 'Hero Nusantara', 126, badgeY + 46, 312, 18, 2);
 
-  ctx.fillStyle = '#FFB61B';
+  drawRoundedRect(ctx, 464, badgeY, 405, 80, 16);
+  ctx.fillStyle = 'rgba(6, 43, 72, 0.78)';
+  ctx.fill();
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  if (relicImg) ctx.drawImage(relicImg, 474, badgeY + 10, 60, 60);
+  ctx.fillStyle = '#E7AD32';
   ctx.font = 'bold 11px sans-serif';
-  ctx.fillText('SOUL RELIC', 694, 464);
+  ctx.fillText('SOUL RELIC', 544, badgeY + 24);
   ctx.fillStyle = '#FDE68A';
   ctx.font = 'bold 15px sans-serif';
-  drawFittedText(ctx, props.relicTitle || 'Relic Nusantara', 694, 486, 324, 20, 2);
+  drawFittedText(ctx, props.relicTitle || 'Relic Nusantara', 544, badgeY + 46, 312, 18, 2);
 
-  // 6. Footer Strip
-  ctx.strokeStyle = 'rgba(255, 182, 27, 0.45)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(48, 552);
-  ctx.lineTo(1032, 552);
+  // 7. INTEREST HASHTAGS
+  const tags = (props.interestTags && props.interestTags.length > 0
+    ? props.interestTags
+    : ['Spiritualitas', 'Kolaborasi', 'Karya']
+  ).slice(0, 5);
+  let tx = 46;
+  const ty = 552;
+  ctx.font = 'bold 13px sans-serif';
+  tags.forEach((tag, i) => {
+    const label = tag.startsWith('#') ? tag : `#${tag}`;
+    const palette = HASHTAG_COLORS[i % HASHTAG_COLORS.length];
+    const tw = ctx.measureText(label).width + 22;
+    if (tx + tw > 870) return;
+    drawRoundedRect(ctx, tx, ty, tw, 28, 14);
+    ctx.fillStyle = palette.bg;
+    ctx.fill();
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = palette.text;
+    ctx.fillText(label, tx + 11, ty + 18);
+    tx += tw + 8;
+  });
+
+  // 8. RIGHT SIDE — QR CODE BOX + BOTTOM RIGHT REGISTRATION DATE BOX
+  drawRoundedRect(ctx, 912, 130, 244, 286, 20);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  ctx.fillStyle = '#FFF0CC';
-  ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('Connect. Grow. Belong.  •  A Community That Grows Together.', 48, 584);
-
-  ctx.fillStyle = '#93C5FD';
-  ctx.font = 'bold 14px monospace';
-  ctx.textAlign = 'right';
-  ctx.fillText('s-roso-space.pages.dev', 1032, 584);
+  if (qrImg) {
+    ctx.drawImage(qrImg, 932, 146, 204, 204);
+  } else {
+    ctx.fillStyle = '#062B48';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('QR INQUIRY WA', 1034, 252);
+  }
+  ctx.fillStyle = '#062B48';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SCAN INQUIRY WA', 1034, 384);
+  ctx.fillStyle = '#124E78';
+  ctx.font = '600 11px monospace';
+  ctx.fillText(formatPhoneDisplay(props.noWhatsapp), 1034, 404);
   ctx.textAlign = 'left';
 
-  return canvas.toDataURL('image/png');
+  // BOTTOM RIGHT — REGISTRATION DATE (Warm Ivory + Navy Text + Gold Outline)
+  drawRoundedRect(ctx, 912, 434, 244, 100, 18);
+  ctx.fillStyle = '#FFF4D9';
+  ctx.fill();
+  ctx.strokeStyle = '#E7AD32';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  drawVectorIcon(ctx, 'calendar', 930, 452, '#062B48');
+  ctx.fillStyle = '#124E78';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('TANGGAL DAFTAR', 956, 466);
+  ctx.fillStyle = '#062B48';
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText(formatIndonesianIsoDate(props.registrationDate), 930, 502);
+
+  // Footer Brand Line
+  ctx.fillStyle = '#FFF4D9';
+  ctx.font = '600 13px sans-serif';
+  ctx.fillText('Connect. Grow. Belong.  •  s-roso-space.pages.dev', 46, 616);
+
+  const mime = options?.mimeType || 'image/png';
+  return canvas.toDataURL(mime, 0.96);
 }
 
 export function PersonaCard(props: PersonaCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const qrWrapRef = useRef<HTMLDivElement>(null);
 
   const cleanWa = props.noWhatsapp.replace(/[^0-9]/g, '');
   const inquiryUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
     `Salam Roso ${props.namaPanggilan || props.namaLengkap}, saya terhubung lewat Kartu Sahabat Roso KSI (${props.memberId}).`
   )}`;
 
-  async function handleDownloadPng() {
-    const dataUrl = await generatePersonaCardPngBase64(props);
+  const formattedDobWeton = `${formatIndonesianDob(props.tanggalLahir)}${
+    props.weton ? ` | ${props.weton}` : ''
+  }`;
+  const formattedRegDate = formatIndonesianIsoDate(props.registrationDate);
+  const formattedPhone = formatPhoneDisplay(props.noWhatsapp);
+
+  const socialItems = [
+    { key: 'ig', label: props.socialMedia?.instagram, color: 'text-pink-400 border-pink-400/40', prefix: 'IG' },
+    { key: 'fb', label: props.socialMedia?.facebook, color: 'text-sky-400 border-sky-400/40', prefix: 'FB' },
+    { key: 'x', label: props.socialMedia?.x, color: 'text-slate-200 border-slate-400/40', prefix: 'X' },
+    { key: 'th', label: props.socialMedia?.threads, color: 'text-purple-300 border-purple-400/40', prefix: 'Threads' },
+    { key: 'web', label: props.socialMedia?.website, color: 'text-teal-300 border-teal-400/40', prefix: 'Web' },
+  ].filter((item) => Boolean(item.label && item.label.trim()));
+
+  async function renderExport(mimeType: 'image/png' | 'image/jpeg') {
+    const svgEl = qrWrapRef.current?.querySelector('svg') || null;
+    const dataUrl = await generatePersonaCardPngBase64(props, {
+      mimeType,
+      qrSvgElement: svgEl,
+    });
     if (!dataUrl) return;
+    const ext = mimeType === 'image/jpeg' ? 'jpg' : 'png';
     const link = document.createElement('a');
-    link.download = `Kartu_Sahabat_Roso_${props.namaPanggilan || props.memberId}.png`;
+    link.download = `Kartu_Sahabat_Roso_${props.namaPanggilan || props.memberId}.${ext}`;
     link.href = dataUrl;
     link.click();
+  }
+
+  async function handlePrintCard() {
+    const svgEl = qrWrapRef.current?.querySelector('svg') || null;
+    const dataUrl = await generatePersonaCardPngBase64(props, {
+      mimeType: 'image/png',
+      qrSvgElement: svgEl,
+    });
+    if (!dataUrl) return;
+    const win = window.open('', '_blank', 'width=1000,height=650');
+    if (!win) {
+      window.print();
+      return;
+    }
+    win.document.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <title>Kartu Anggota KSI - ${props.namaLengkap}</title>
+          <style>
+            @page { size: 85.6mm 54mm landscape; margin: 0; }
+            body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #062B48; }
+            img { width: 100%; max-width: 900px; height: auto; border-radius: 18px; }
+            @media print { body { background: #fff; } img { width: 85.6mm; height: 54mm; border-radius: 4mm; } }
+          </style>
+        </head>
+        <body>
+          <img src="${dataUrl}" onload="window.print();" />
+        </body>
+      </html>
+    `);
+    win.document.close();
   }
 
   async function handleShareWhatsApp() {
@@ -401,14 +593,18 @@ export function PersonaCard(props: PersonaCardProps) {
       `Salam Roso! Saya baru saja bergabung di *Komunitas Serawung Indonesia (KSI) / Toporoso* ✨\n\n` +
       `👤 Nama: ${props.namaLengkap} (${props.namaPanggilan})\n` +
       `📍 Asal Daerah: ${props.asalDaerah || '-'}\n` +
-      (props.tanggalLahir ? `🎂 Lahir / Weton: ${props.tanggalLahir} (${props.weton || '-'})\n` : '') +
+      (props.tanggalLahir ? `🎂 Lahir & Weton: ${formattedDobWeton}\n` : '') +
       (props.heroTitle ? `🛡️ Hero & Relic: ${props.heroTitle} • ${props.relicTitle || '-'}\n` : '') +
       `💼 Aktivitas / Inquiry: ${props.kategoriKegiatan}${props.namaWadah ? ` — ${props.namaWadah}` : ''}\n` +
       `🆔 ID Anggota: ${props.memberId}\n\n` +
       `Connect. Grow. Belong. Yuk gabung juga di https://s-roso-space.pages.dev/JoinSerawung`;
 
     try {
-      const dataUrl = await generatePersonaCardPngBase64(props);
+      const svgEl = qrWrapRef.current?.querySelector('svg') || null;
+      const dataUrl = await generatePersonaCardPngBase64(props, {
+        mimeType: 'image/png',
+        qrSvgElement: svgEl,
+      });
       if (dataUrl) {
         const res = await fetch(dataUrl);
         const blob = await res.blob();
@@ -418,7 +614,6 @@ export function PersonaCard(props: PersonaCardProps) {
           { type: 'image/png' }
         );
 
-        // Mobile / Browser yang mendukung Web Share Files: langsung kirim PNG + teks ke WhatsApp
         if (
           typeof navigator !== 'undefined' &&
           navigator.canShare &&
@@ -432,7 +627,6 @@ export function PersonaCard(props: PersonaCardProps) {
           return;
         }
 
-        // Fallback Desktop: salin Blob PNG ke Clipboard (siap Ctrl+V di WA Web) + unduh PNG
         if (typeof navigator !== 'undefined' && navigator.clipboard && 'ClipboardItem' in window) {
           await navigator.clipboard
             .write([new ClipboardItem({ 'image/png': blob })])
@@ -452,144 +646,249 @@ export function PersonaCard(props: PersonaCardProps) {
 
   return (
     <div className="space-y-6">
-      {/* Mockup Kartu Anggota KSI Navy & Gold */}
+      {/* KSI Membership Card (Landscape 16:9 Nusantara x Midnight Navy x Antique Gold) */}
       <div
         ref={cardRef}
-        className="relative overflow-hidden rounded-2xl border-2 border-ksi-gold/70 bg-gradient-to-br from-ksi-deep to-ksi-navy p-6 sm:p-8 text-white shadow-lg"
+        className="relative overflow-hidden rounded-[26px] border-[3px] border-[#E7AD32] bg-gradient-to-br from-[#062B48] via-[#073B60] to-[#124E78] p-5 sm:p-7 text-[#FFF4D9] shadow-[0_20px_50px_rgba(6,43,72,0.45)]"
       >
-        <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
-          <div className="space-y-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-ksi-gold px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ksi-deep">
-                Kartu Anggota KSI • Sahabat Roso
-              </span>
-              <p className="mt-2 font-mono text-xs text-ksi-softBlue">ID: {props.memberId}</p>
-            </div>
+        {/* Ambient Nusantara Sunset Glow & Joglo Silhouette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -bottom-16 h-72 w-72 rounded-full bg-[#E7AD32]/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/3 top-0 h-44 w-44 rounded-full bg-[#20C9C3]/10 blur-3xl"
+        />
 
-            <div className="flex items-center gap-3">
-              {props.avatarUrl && (
+        {/* Top Row: A. KSI Branding + B. Membership ID */}
+        <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#E7AD32] bg-white p-1 shadow-sm">
+              <img
+                src="/favicon-emblem.webp"
+                alt="Logo KSI"
+                className="h-full w-full object-contain"
+              />
+            </div>
+            <div>
+              <p className="font-heading text-sm sm:text-base font-extrabold text-[#FFF4D9]">
+                Komunitas Serawung Indonesia
+              </p>
+              <p className="text-[11px] italic font-medium text-[#E7AD32]">
+                Ruang Bertemu, Berbagi, Bertumbuh.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border-2 border-[#E7AD32] bg-[#062B48] px-3.5 py-1.5 text-center shadow-sm">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-[#E7AD32]">
+              ID ANGGOTA
+            </p>
+            <p className="font-mono text-sm sm:text-base font-extrabold text-[#FFF4D9]">
+              {props.memberId}
+            </p>
+          </div>
+        </div>
+
+        {/* Main Content: Left (Profile + Info + Badges + Hashtags) & Right (QR + Tanggal Daftar) */}
+        <div className="relative mt-5 grid gap-6 lg:grid-cols-12 lg:items-start">
+          <div className="space-y-4 lg:col-span-8">
+            {/* C. Member Profile */}
+            <div className="flex items-center gap-3.5">
+              {props.avatarUrl ? (
                 <img
                   src={props.avatarUrl}
                   alt={`Avatar ${props.namaPanggilan}`}
-                  className="h-14 w-14 rounded-2xl border-2 border-ksi-gold bg-ksi-softBlue object-cover shadow"
+                  className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-2xl border-2 border-[#E7AD32] bg-[#FFF4D9] object-cover shadow-md"
                 />
+              ) : (
+                <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-[#E7AD32] bg-[#FFF4D9] font-heading text-xl font-extrabold text-[#062B48]">
+                  {(props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase()}
+                </div>
               )}
-              <div>
-                <h2 className="font-heading text-2xl font-extrabold text-white sm:text-3xl">
+              <div className="min-w-0">
+                <h2 className="font-heading text-xl sm:text-3xl font-extrabold leading-tight text-[#FFF4D9] break-words">
                   {props.namaLengkap}
                 </h2>
-                <p className="text-sm font-semibold text-ksi-gold">
+                <p className="text-sm sm:text-base italic font-bold text-[#E7AD32]">
                   &ldquo;{props.namaPanggilan}&rdquo;
                 </p>
               </div>
             </div>
 
-            <dl className="space-y-2 text-sm text-ksi-softBlue">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
-                <dt className="sr-only">Asal Daerah</dt>
-                <dd>{props.asalDaerah || 'Nusantara'}</dd>
+            {/* D. Personal Information (Colorful Inline SVG Icons) */}
+            <dl className="space-y-2 text-xs sm:text-sm">
+              <div className="flex items-center gap-2.5">
+                <MapPin className="h-4 w-4 shrink-0 text-[#F15B57]" aria-hidden="true" />
+                <dt className="sr-only">Lokasi</dt>
+                <dd className="font-medium text-white">{props.asalDaerah || 'Nusantara'}</dd>
               </div>
-              <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 fill-[#22B573]" aria-hidden="true">
+                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2.016 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.312.609-.391.812-.391.203 0 .406.016.594.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.344-.312.531-.156.188-.328.406-.469.547-.156.156-.312.328-.141.641.172.312.781 1.297 1.672 2.094 1.156 1.031 2.125 1.344 2.438 1.5.312.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.312.406-.266.688-.156.281.109 1.797.844 2.109 1 .312.156.516.234.594.359.078.125.078.734-.172 1.438z" />
+                </svg>
                 <dt className="sr-only">WhatsApp</dt>
-                <dd>{props.noWhatsapp}</dd>
+                <dd className="font-mono text-sm sm:text-base font-bold text-[#A7F3D0]">
+                  {formattedPhone}
+                </dd>
               </div>
-              <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
-                <dt className="sr-only">Inquiry</dt>
-                <dd>
-                  Inquiry: {props.kategoriKegiatan}
+              <div className="flex items-center gap-2.5">
+                <Briefcase className="h-4 w-4 shrink-0 text-[#20C9C3]" aria-hidden="true" />
+                <dt className="sr-only">Profesi / Inquiry</dt>
+                <dd className="font-medium text-white">
+                  {props.kategoriKegiatan}
                   {props.namaWadah ? ` • ${props.namaWadah}` : ''}
                 </dd>
               </div>
               {props.tanggalLahir && (
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-ksi-gold shrink-0" aria-hidden="true" />
+                <div className="flex items-center gap-2.5">
+                  <Calendar className="h-4 w-4 shrink-0 text-[#E7AD32]" aria-hidden="true" />
                   <dt className="sr-only">Tanggal Lahir &amp; Weton</dt>
-                  <dd>
-                    {props.tanggalLahir}
-                    {props.weton ? ` • ${props.weton}` : ''}
-                  </dd>
+                  <dd className="font-medium text-[#FFF4D9]">{formattedDobWeton}</dd>
                 </div>
               )}
             </dl>
 
-            {(props.heroAvatarUrl || props.relicUrl) && (
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                {props.heroTitle && (
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-ksi-gold/30 bg-white/10 px-2.5 py-1.5 text-xs">
-                    {props.heroAvatarUrl && (
-                      <img
-                        src={props.heroAvatarUrl}
-                        alt={props.heroTitle}
-                        className="h-7 w-7 object-contain"
-                      />
-                    )}
-                    <span className="inline-flex items-center gap-1 font-semibold text-ksi-gold">
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
-                      {props.heroTitle}
-                    </span>
-                  </div>
-                )}
-                {props.relicTitle && (
-                  <div className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs">
-                    {props.relicUrl && (
-                      <img
-                        src={props.relicUrl}
-                        alt={props.relicTitle}
-                        className="h-7 w-7 object-contain"
-                      />
-                    )}
-                    <span className="inline-flex items-center gap-1 font-semibold text-ksi-softBlue">
-                      <Shield className="h-3 w-3 text-ksi-gold" aria-hidden="true" />
-                      {props.relicTitle}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {props.interestTags && props.interestTags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {props.interestTags.slice(0, 4).map((tag) => (
+            {/* E. Social Media Section (Only populated) */}
+            {socialItems.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {socialItems.map((s) => (
                   <span
-                    key={tag}
-                    className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] text-ksi-softGold"
+                    key={s.key}
+                    className={`inline-flex items-center gap-1 rounded-lg border bg-white/10 px-2 py-0.5 text-[11px] font-semibold ${s.color}`}
                   >
-                    #{tag}
+                    <Globe className="h-3 w-3" aria-hidden="true" />
+                    <span>{s.prefix}: {s.label}</span>
                   </span>
                 ))}
               </div>
             )}
+
+            {/* F. Personality Badges (Hero & Relic) */}
+            {(props.heroTitle || props.relicTitle) && (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {props.heroTitle && (
+                  <div className="flex items-center gap-2.5 rounded-xl border border-[#E7AD32] bg-[#062B48]/80 px-3 py-2 text-xs">
+                    {props.heroAvatarUrl && (
+                      <img
+                        src={props.heroAvatarUrl}
+                        alt={props.heroTitle}
+                        className="h-9 w-9 shrink-0 object-contain"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-bold uppercase tracking-wider text-[#20C9C3]">
+                        Hero Archetype
+                      </p>
+                      <p className="truncate font-bold text-[#FFF4D9]">{props.heroTitle}</p>
+                    </div>
+                  </div>
+                )}
+                {props.relicTitle && (
+                  <div className="flex items-center gap-2.5 rounded-xl border border-[#E7AD32] bg-[#062B48]/80 px-3 py-2 text-xs">
+                    {props.relicUrl && (
+                      <img
+                        src={props.relicUrl}
+                        alt={props.relicTitle}
+                        className="h-9 w-9 shrink-0 object-contain"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-bold uppercase tracking-wider text-[#E7AD32]">
+                        Soul Relic
+                      </p>
+                      <p className="truncate font-bold text-[#FDE68A]">{props.relicTitle}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* G. Interest Hashtags */}
+            {props.interestTags && props.interestTags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {props.interestTags.slice(0, 5).map((tag, i) => {
+                  const pal = HASHTAG_COLORS[i % HASHTAG_COLORS.length];
+                  return (
+                    <span
+                      key={tag}
+                      style={{
+                        backgroundColor: pal.bg,
+                        borderColor: pal.border,
+                        color: pal.text,
+                      }}
+                      className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
+                    >
+                      #{tag}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          <div className="flex flex-col items-center rounded-2xl bg-white p-3.5 text-ksi-deep shrink-0 self-start sm:self-center shadow-md">
-            <QRCodeSVG value={inquiryUrl} size={116} level="M" fgColor="#0B2746" />
-            <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-ksi-navy">
-              <QrCode className="h-3 w-3" aria-hidden="true" />
-              Scan Inquiry WA
-            </span>
+          {/* Right Side: H. QR Code + I. Registration Date */}
+          <div className="flex flex-col items-center gap-3 lg:col-span-4">
+            <div
+              ref={qrWrapRef}
+              className="flex w-full max-w-[210px] flex-col items-center rounded-2xl border-2 border-[#E7AD32] bg-white p-3.5 text-[#062B48] shadow-lg"
+            >
+              <QRCodeSVG value={inquiryUrl} size={148} level="H" fgColor="#062B48" />
+              <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#062B48]">
+                <QrCode className="h-3.5 w-3.5 text-[#124E78]" aria-hidden="true" />
+                SCAN INQUIRY WA
+              </span>
+            </div>
+
+            {/* I. Registration Date Box */}
+            <div className="w-full max-w-[210px] rounded-xl border-2 border-[#E7AD32] bg-[#FFF4D9] px-3.5 py-2.5 text-[#062B48] shadow-md">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#124E78]">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tanggal Daftar</span>
+              </div>
+              <p className="mt-0.5 font-heading text-sm font-extrabold text-[#062B48]">
+                {formattedRegDate}
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      {/* Export & Share Toolbar */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
         <button
           type="button"
-          onClick={handleDownloadPng}
-          className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold"
+          onClick={() => renderExport('image/png')}
+          className="ksi-btn-ocean inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
         >
-          <Download className="h-4 w-4 text-ksi-gold" aria-hidden="true" />
-          <span>Unduh Kartu (.PNG)</span>
+          <Download className="h-4 w-4 text-[#E7AD32]" aria-hidden="true" />
+          <span>Unduh PNG (HD)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => renderExport('image/jpeg')}
+          className="ksi-btn-gold inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          <span>Unduh JPG</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handlePrintCard}
+          className="inline-flex items-center gap-2 rounded-xl border border-ksi-navy/20 bg-white px-4 py-2.5 text-sm font-semibold text-ksi-navy shadow-sm hover:bg-ksi-softBlue dark:border-white/20 dark:bg-white/10 dark:text-white"
+        >
+          <Printer className="h-4 w-4 text-ksi-gold" aria-hidden="true" />
+          <span>Cetak / PDF</span>
         </button>
 
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          className="ksi-btn-whatsapp inline-flex items-center gap-2.5 rounded-xl px-6 py-3 text-sm"
+          className="ksi-btn-whatsapp inline-flex items-center gap-2.5 rounded-xl px-5 py-2.5 text-sm"
         >
-          {/* Logo Resmi WhatsApp */}
           <svg
             viewBox="0 0 24 24"
             className="h-5 w-5 fill-current shrink-0"

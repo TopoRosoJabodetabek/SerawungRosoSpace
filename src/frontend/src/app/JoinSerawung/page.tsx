@@ -354,6 +354,7 @@ export default function JoinSerawungPage() {
         noWhatsapp: normalizedWa,
         kategoriKegiatan: form.kategori_kegiatan,
         namaWadah: form.nama_wadah,
+        interestTags: form.interest_tags,
         avatarUrl: form.avatar_webp_base64,
         tanggalLahir: form.tanggal_lahir,
         weton: form.weton,
@@ -361,6 +362,14 @@ export default function JoinSerawungPage() {
         heroAvatarUrl: form.fortune_avatar_url,
         relicTitle: form.relic_name,
         relicUrl: form.fortune_relic_url,
+        socialMedia: {
+          instagram: form.sosmed_ig,
+          facebook: form.sosmed_fb,
+          x: form.sosmed_x,
+          threads: form.sosmed_threads,
+          website: form.web_karya,
+        },
+        registrationDate: new Date().toISOString().slice(0, 10),
       });
 
       swalShowLoadingProgress(
@@ -444,7 +453,7 @@ export default function JoinSerawungPage() {
     const normalizedWa = buildNormalizedWhatsapp(countryDial, form.no_whatsapp);
 
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 space-y-6">
+      <div className="mx-auto max-w-5xl px-3 sm:px-6 py-8 sm:py-10 space-y-6">
         <div className="ksi-card p-5 flex items-center gap-3">
           <CheckCircle2 className="h-8 w-8 shrink-0 text-ksi-teal dark:text-emerald-400" aria-hidden="true" />
           <div>
@@ -475,6 +484,14 @@ export default function JoinSerawungPage() {
           heroAvatarUrl={form.fortune_avatar_url}
           relicTitle={form.relic_name}
           relicUrl={form.fortune_relic_url}
+          socialMedia={{
+            instagram: form.sosmed_ig,
+            facebook: form.sosmed_fb,
+            x: form.sosmed_x,
+            threads: form.sosmed_threads,
+            website: form.web_karya,
+          }}
+          registrationDate={new Date().toISOString().slice(0, 10)}
         />
       </div>
     );
