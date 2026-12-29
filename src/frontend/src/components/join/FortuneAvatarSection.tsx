@@ -140,6 +140,160 @@ function SlotWheel({ label, items, selectedValue, onSelect }: SlotWheelProps) {
   );
 }
 
+function AstrologicalClock24h({
+  hour,
+  minute,
+  shiftedToNextDay,
+}: {
+  hour: number;
+  minute: number;
+  shiftedToNextDay: boolean;
+}) {
+  const cx = 90;
+  const cy = 90;
+  const rOuter = 74;
+  const rInner = 46;
+
+  // 00:00 di bawah (90°), 06:00 di kiri (180°), 12:00 di atas (270°), 18:00 di kanan (0°)
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const angleForTime = (h: number, m = 0) => ((h + m / 60) / 24) * 360 + 90;
+
+  const pt = (radius: number, deg: number) => ({
+    x: cx + radius * Math.cos(toRad(deg)),
+    y: cy + radius * Math.sin(toRad(deg)),
+  });
+
+  // Sektor 16:00 -> 24:00 (00:00) = 330° -> 90° (sweep 120°)
+  const s1 = pt(rOuter, 330);
+  const s2 = pt(rOuter, 90);
+  const s3 = pt(rInner, 90);
+  const s4 = pt(rInner, 330);
+  const gantiHariPath = `M ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} A ${rOuter} ${rOuter} 0 0 1 ${s2.x.toFixed(1)} ${s2.y.toFixed(1)} L ${s3.x.toFixed(1)} ${s3.y.toFixed(1)} A ${rInner} ${rInner} 0 0 0 ${s4.x.toFixed(1)} ${s4.y.toFixed(1)} Z`;
+
+  // Sektor Siang 06:00 -> 16:00 = 180° -> 330° (sweep 150°)
+  const d1 = pt(rOuter, 180);
+  const d2 = pt(rOuter, 330);
+  const d3 = pt(rInner, 330);
+  const d4 = pt(rInner, 180);
+  const siangPath = `M ${d1.x.toFixed(1)} ${d1.y.toFixed(1)} A ${rOuter} ${rOuter} 0 0 1 ${d2.x.toFixed(1)} ${d2.y.toFixed(1)} L ${d3.x.toFixed(1)} ${d3.y.toFixed(1)} A ${rInner} ${rInner} 0 0 0 ${d4.x.toFixed(1)} ${d4.y.toFixed(1)} Z`;
+
+  const handDeg = angleForTime(hour, minute);
+  const handTip = pt(63, handDeg);
+  const ticks = [0, 4, 6, 8, 12, 16, 18, 20];
+
+  return (
+    <div className="flex flex-col items-center">
+      <svg
+        viewBox="0 0 180 180"
+        className="h-36 w-36 sm:h-40 sm:w-40 drop-shadow-md"
+        role="img"
+        aria-label={`Jam Analog Astrologi ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`}
+      >
+        {/* Outer Celestial Ring */}
+        <circle cx={cx} cy={cy} r={rOuter + 6} fill="#0B2746" stroke="#FFB61B" strokeOpacity="0.45" strokeWidth="1.5" />
+        <circle cx={cx} cy={cy} r={rOuter} fill="#0F2D52" stroke="rgba(255,255,255,0.16)" strokeWidth="1" />
+
+        {/* Sektor Siang (06:00 - 16:00) */}
+        <path d={siangPath} fill="rgba(56, 189, 248, 0.16)" />
+
+        {/* Block Sektor Ganti Hari (16:00 ke atas -> 00:00) */}
+        <path
+          d={gantiHariPath}
+          fill={shiftedToNextDay ? 'rgba(245, 158, 11, 0.42)' : 'rgba(168, 85, 247, 0.30)'}
+          stroke={shiftedToNextDay ? '#FFB61B' : '#C084FC'}
+          strokeWidth="1.5"
+        />
+
+        {/* Inner Mandala */}
+        <circle cx={cx} cy={cy} r={rInner} fill="#081C34" stroke="rgba(255,182,27,0.35)" strokeWidth="1" />
+        <circle cx={cx} cy={cy} r={34} fill="none" stroke="rgba(255,255,255,0.12)" strokeDasharray="2 3" />
+
+        {/* Horizon Line (06:00 - 18:00) */}
+        <line x1={cx - rInner} y1={cy} x2={cx + rInner} y2={cy} stroke="rgba(255,182,27,0.28)" strokeWidth="1" strokeDasharray="3 3" />
+
+        {/* Matahari (12:00 - Atas) */}
+        <g transform={`translate(${cx}, ${cy - 23})`}>
+          <circle cx="0" cy="0" r="7" fill="#FFB61B" />
+          <circle cx="0" cy="0" r="10.5" fill="none" stroke="#FDE68A" strokeWidth="1.2" strokeDasharray="2 2" />
+        </g>
+
+        {/* Bulan Sabit (00:00 - Bawah) */}
+        <g transform={`translate(${cx}, ${cy + 23})`}>
+          <path d="M -3 -6 A 6.5 6.5 0 1 0 5 4 A 5 5 0 1 1 -3 -6 Z" fill="#E2E8F0" />
+        </g>
+
+        {/* Label Jam 24H */}
+        {ticks.map((t) => {
+          const p = pt(rOuter - 10, angleForTime(t));
+          const isCutoff = t === 16;
+          return (
+            <text
+              key={t}
+              x={p.x}
+              y={p.y}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              className={`font-mono text-[8.5px] font-bold ${
+                isCutoff ? 'fill-amber-300' : 'fill-slate-200'
+              }`}
+            >
+              {String(t).padStart(2, '0')}
+            </text>
+          );
+        })}
+
+        {/* Garis Batas Tegas Jam 16:00 */}
+        {(() => {
+          const b1 = pt(rInner - 2, 330);
+          const b2 = pt(rOuter + 2, 330);
+          return <line x1={b1.x} y1={b1.y} x2={b2.x} y2={b2.y} stroke="#FFB61B" strokeWidth="2" />;
+        })()}
+
+        {/* Jarum Jam Astrologi */}
+        <line
+          x1={cx}
+          y1={cy}
+          x2={handTip.x}
+          y2={handTip.y}
+          stroke={shiftedToNextDay ? '#FFB61B' : '#38BDF8'}
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <circle
+          cx={handTip.x}
+          cy={handTip.y}
+          r="4"
+          fill={shiftedToNextDay ? '#FFB61B' : '#38BDF8'}
+          stroke="#081C34"
+          strokeWidth="1.5"
+        />
+        <circle cx={cx} cy={cy} r="5" fill="#FFB61B" stroke="#081C34" strokeWidth="1.5" />
+
+        {/* Digital Readout di Tengah */}
+        <text
+          x={cx}
+          y={cy + 1.5}
+          textAnchor="middle"
+          dominantBaseline="middle"
+          className="fill-white font-mono text-[8px] font-extrabold"
+        >
+          {String(hour).padStart(2, '0')}:{String(minute).padStart(2, '0')}
+        </text>
+      </svg>
+      <div className="mt-1 flex items-center gap-2 text-[10px] font-semibold">
+        <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-300">
+          <span className="h-2 w-2 rounded-full bg-sky-400" />
+          06–16 Siang
+        </span>
+        <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
+          <span className="h-2 w-2 rounded-full bg-amber-400" />
+          16:00+ Ganti Hari
+        </span>
+      </div>
+    </div>
+  );
+}
+
 interface DobSlotDialProps {
   value: string; // HH-BB-TTTT
   birthTime?: string; // HH:MM (24 jam)
@@ -283,62 +437,70 @@ export function DobSlotDial({ value, birthTime = '08:00', jenisKelamin, onChange
         />
       </div>
 
-      {/* Jam Kelahiran (Format 24 Jam — Lewat 16:00 otomatis geser hari Jawa +1) */}
+      {/* Jam Kelahiran (Format 24 Jam + Preview Jam Analog Astrologi) */}
       <div className="rounded-2xl border border-ksi-navy/15 bg-white/85 p-3.5 dark:border-white/15 dark:bg-ksi-deep/75">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-ksi-navy dark:text-ksi-gold">
-            <Clock className="h-4 w-4" aria-hidden="true" />
-            <span>Jam Kelahiran (24 Jam)</span>
+        <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="flex-1 space-y-2.5 text-center sm:text-left">
+            <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-bold text-ksi-navy dark:text-ksi-gold">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              <span>Jam Kelahiran (24 Jam)</span>
+            </div>
+            <div className="flex items-center justify-center sm:justify-start gap-2">
+              <select
+                aria-label="Jam Lahir (00-23)"
+                value={safeHour}
+                onChange={(e) => {
+                  const hh = String(Number(e.target.value)).padStart(2, '0');
+                  const mm = String(safeMinute).padStart(2, '0');
+                  setTimeStr(`${hh}:${mm}`);
+                }}
+                className="rounded-xl border border-ksi-navy/20 bg-white px-2.5 py-1.5 font-mono text-sm font-bold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+              >
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>
+                    {String(h).padStart(2, '0')}
+                  </option>
+                ))}
+              </select>
+              <span className="font-mono text-sm font-extrabold text-ksi-navy dark:text-ksi-gold">:</span>
+              <select
+                aria-label="Menit Lahir (00-59)"
+                value={safeMinute}
+                onChange={(e) => {
+                  const hh = String(safeHour).padStart(2, '0');
+                  const mm = String(Number(e.target.value)).padStart(2, '0');
+                  setTimeStr(`${hh}:${mm}`);
+                }}
+                className="rounded-xl border border-ksi-navy/20 bg-white px-2.5 py-1.5 font-mono text-sm font-bold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+              >
+                {Array.from({ length: 60 }, (_, m) => (
+                  <option key={m} value={m}>
+                    {String(m).padStart(2, '0')}
+                  </option>
+                ))}
+              </select>
+              <span className="rounded-lg bg-ksi-softBlue px-2 py-1 font-mono text-[11px] font-bold text-ksi-navy dark:bg-white/10 dark:text-slate-200">
+                WIB
+              </span>
+            </div>
+            {fortune.shiftedToNextDay ? (
+              <p className="rounded-xl bg-amber-100/90 px-3 py-1.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+                Lewat jam 16:00 (4 sore) → Hari lahir Jawa otomatis bergeser +1 hari ke{' '}
+                <strong>{fortune.effectiveDobFormatted}</strong> ({fortune.hero.wetonLabel}).
+              </p>
+            ) : (
+              <p className="text-[11px] text-ksi-slate dark:text-slate-400">
+                Aturan Jawa: jika lahir di zona blok 16:00 ke atas, perhitungan hari/weton otomatis bergeser ke hari berikutnya.
+              </p>
+            )}
           </div>
-          <div className="flex items-center gap-2">
-            <select
-              aria-label="Jam Lahir (00-23)"
-              value={safeHour}
-              onChange={(e) => {
-                const hh = String(Number(e.target.value)).padStart(2, '0');
-                const mm = String(safeMinute).padStart(2, '0');
-                setTimeStr(`${hh}:${mm}`);
-              }}
-              className="rounded-xl border border-ksi-navy/20 bg-white px-2.5 py-1.5 font-mono text-sm font-bold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
-            >
-              {Array.from({ length: 24 }, (_, h) => (
-                <option key={h} value={h}>
-                  {String(h).padStart(2, '0')}
-                </option>
-              ))}
-            </select>
-            <span className="font-mono text-sm font-extrabold text-ksi-navy dark:text-ksi-gold">:</span>
-            <select
-              aria-label="Menit Lahir (00-59)"
-              value={safeMinute}
-              onChange={(e) => {
-                const hh = String(safeHour).padStart(2, '0');
-                const mm = String(Number(e.target.value)).padStart(2, '0');
-                setTimeStr(`${hh}:${mm}`);
-              }}
-              className="rounded-xl border border-ksi-navy/20 bg-white px-2.5 py-1.5 font-mono text-sm font-bold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
-            >
-              {Array.from({ length: 60 }, (_, m) => (
-                <option key={m} value={m}>
-                  {String(m).padStart(2, '0')}
-                </option>
-              ))}
-            </select>
-            <span className="rounded-lg bg-ksi-softBlue px-2 py-1 font-mono text-[11px] font-bold text-ksi-navy dark:bg-white/10 dark:text-slate-200">
-              WIB
-            </span>
-          </div>
+
+          <AstrologicalClock24h
+            hour={safeHour}
+            minute={safeMinute}
+            shiftedToNextDay={fortune.shiftedToNextDay}
+          />
         </div>
-        {fortune.shiftedToNextDay ? (
-          <p className="mt-2 rounded-xl bg-amber-100/90 px-3 py-1.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
-            Lewat jam 16:00 (4 sore) → Hari lahir Jawa otomatis bergeser +1 hari ke{' '}
-            <strong>{fortune.effectiveDobFormatted}</strong> ({fortune.hero.wetonLabel}).
-          </p>
-        ) : (
-          <p className="mt-1.5 text-[11px] text-ksi-slate dark:text-slate-400">
-            Aturan Jawa: jika lahir lewat jam 16:00 (4 sore), perhitungan hari/weton otomatis bergeser ke hari berikutnya.
-          </p>
-        )}
       </div>
 
       <p className="text-center text-xs text-ksi-slate dark:text-slate-300">
