@@ -80,6 +80,7 @@ export interface NumerologyProfileDetails {
     structure: string;
     meaning: string;
   };
+  dynamicPrompt: string;
 }
 
 export interface FortuneProfile {
@@ -604,6 +605,16 @@ export function computeFortuneProfile(
     { name: 'Serawung Gold', hex: '#FFB61B', role: 'Highlight', meaning: 'Cahaya kebersamaan KSI' },
   ];
 
+  const dynamicPrompt = [
+    `[NUMEROLOGY UNIVERSE — DYNAMIC HERO & SOUL RELIC PROMPT]`,
+    `Subject: ${genderKey === 'female' ? 'Female' : 'Male'} Super-Chibi Collectible Fantasy Hero (${heroMeta.archetype} — ${heroMeta.title} / Tibo ${heroMeta.tibo}, Weton ${hariName} ${pasaranName}).`,
+    `Core Identity: CORE ${corePadded} (${coreMeta.archetype}) | SOUL RELIC ${corePadded}: ${coreMeta.relic} (${genderKey === 'male' ? coreMeta.maleForm : coreMeta.femaleForm}) — ${evolution}.`,
+    `Surface Expression: SURFACE ${String(surfaceNumber).padStart(2, '0')} (${surfaceMeta.character}) — ${surfaceMeta.modifier}.`,
+    `Pose & Aura: Dynamic ${heroMeta.visualTheme.toLowerCase()} stance, ${coreMeta.energyType.toLowerCase()} aura swirling around the equipped ${coreMeta.relic}, Nusantara batik geometric armor trims, ${surfaceMeta.symbolMotif} insignia.`,
+    `Color Palette: ${palette.map((c) => `${c.name} (${c.hex})`).join(', ')}.`,
+    `Style: Polished 3D-inspired cartoon mascot, oversized expressive sparkling eyes, clean transparent background, cinematic rim lighting, no watermark.`,
+  ].join('\n');
+
   const universe: NumerologyProfileDetails = {
     heroPersonaName,
     heroPersonaTitle,
@@ -665,6 +676,7 @@ export function computeFortuneProfile(
       structure: 'Mandala pentagonal 5 sumbu dengan cincin orbit dan ukiran geometris Jawa.',
       meaning: `Melambangkan ${coreMeta.title} yang bermanifestasi secara ${surfaceMeta.character.toLowerCase()}.`,
     },
+    dynamicPrompt,
   };
 
   return {

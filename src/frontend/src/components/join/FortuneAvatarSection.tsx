@@ -8,11 +8,13 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  Copy,
   Palette,
   Shield,
   Sparkles,
   TrendingUp,
 } from 'lucide-react';
+import { swalToast } from '@/lib/swal';
 import {
   CharacterAttributes,
   computeFortuneProfile,
@@ -332,6 +334,43 @@ function PentagonAttributeRadar({
   );
 }
 
+function PersonaEmblemSvg({
+  coreNumber,
+  surfaceNumber,
+  primaryHex,
+  accentHex,
+}: {
+  coreNumber: number;
+  surfaceNumber: number;
+  primaryHex: string;
+  accentHex: string;
+}) {
+  const outerVertices = Math.max(4, (coreNumber % 5) + 4);
+  const innerPoints = Array.from({ length: outerVertices }, (_, i) => {
+    const angle = -Math.PI / 2 + (i * 2 * Math.PI) / outerVertices;
+    const r = i % 2 === 0 ? 34 : 20;
+    return `${(48 + r * Math.cos(angle)).toFixed(1)},${(48 + r * Math.sin(angle)).toFixed(1)}`;
+  }).join(' ');
+
+  return (
+    <svg viewBox="0 0 96 96" className="h-16 w-16 shrink-0" role="img" aria-label="Simbol Persona">
+      <circle cx="48" cy="48" r="44" fill={primaryHex} fillOpacity="0.16" stroke={accentHex} strokeWidth="2" />
+      <circle cx="48" cy="48" r="37" fill="none" stroke="#FFB61B" strokeWidth="1" strokeDasharray="3 3" />
+      <polygon points={innerPoints} fill={accentHex} fillOpacity="0.32" stroke="#FFB61B" strokeWidth="1.8" />
+      <circle cx="48" cy="48" r="11" fill="#0B2746" stroke="#FFB61B" strokeWidth="1.5" />
+      <text
+        x="48"
+        y="50"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        className="fill-amber-300 font-mono text-[10px] font-bold"
+      >
+        {coreNumber}•{surfaceNumber}
+      </text>
+    </svg>
+  );
+}
+
 interface FortuneAvatarRevealProps {
   dob: string; // HH-BB-TTTT
   namaLengkap?: string;
@@ -473,55 +512,70 @@ export function FortuneAvatarReveal({
           </div>
         </div>
 
-        {/* HERO ILLUSTRATION + SOUL RELIC SIDE-BY-SIDE */}
-        <div className="mt-5 grid items-center gap-5 md:grid-cols-5">
-          <div className="relative flex items-center justify-center md:col-span-3">
+        {/* HERO ILLUSTRATION (BESAR) + SOUL RELIC SIDE-BY-SIDE */}
+        <div className="mt-6 grid items-center gap-6 lg:grid-cols-12">
+          <div className="relative flex flex-col items-center justify-center rounded-3xl border border-white/15 bg-black/20 p-5 lg:col-span-7">
             <div
               aria-hidden="true"
-              className="absolute h-48 w-48 rounded-full blur-3xl opacity-35"
+              className="absolute h-64 w-64 rounded-full blur-3xl opacity-40"
               style={{ backgroundColor: accentHex }}
             />
-            <motion.img
-              key={`${fortune.hero.archetype}-${fortune.genderKey}-${heroView}`}
-              initial={{ opacity: 0.6, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              src={heroView === 'avatar' ? fortune.hero.avatarWebp : fortune.hero.posterWebp}
-              alt={`${fortune.hero.archetype} (${fortune.genderKey})`}
-              className="relative z-10 h-56 w-56 object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.45)]"
-            />
-            <motion.img
-              key={`${fortune.relic.relicId}-${evolution}`}
-              initial={{ opacity: 0.6, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              src={fortune.relic.relicWebp}
-              alt={fortune.relic.relicName}
-              className="relative z-20 -ml-10 mt-16 h-28 w-28 object-contain drop-shadow-[0_8px_20px_rgba(255,182,27,0.45)]"
-            />
+            <div className="relative flex flex-wrap items-end justify-center gap-2 sm:gap-4">
+              <motion.img
+                key={`${fortune.hero.archetype}-${fortune.genderKey}-${heroView}`}
+                initial={{ opacity: 0.6, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                src={heroView === 'avatar' ? fortune.hero.avatarWebp : fortune.hero.posterWebp}
+                alt={`${fortune.hero.archetype} (${fortune.genderKey})`}
+                className="relative z-10 h-64 w-64 object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.5)] sm:h-80 sm:w-80"
+              />
+              <div className="relative z-20 flex flex-col items-center rounded-2xl border border-ksi-gold/35 bg-ksi-deep/80 p-3 backdrop-blur-md">
+                <motion.img
+                  key={`${fortune.relic.relicId}-${evolution}`}
+                  initial={{ opacity: 0.6, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  src={fortune.relic.relicWebp}
+                  alt={fortune.relic.relicName}
+                  className="h-28 w-28 object-contain drop-shadow-[0_10px_22px_rgba(255,182,27,0.45)] sm:h-36 sm:w-36"
+                />
+                <span className="mt-1 text-[10px] font-bold uppercase tracking-wider text-ksi-gold">
+                  RELIC {corePad} • {fortune.relic.relicName}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-3 md:col-span-2">
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-ksi-gold">
-                CORE {corePad} — {fortune.relic.archetype.toUpperCase()}
+          <div className="space-y-3 lg:col-span-5">
+            <div className="rounded-2xl border border-ksi-gold/30 bg-white/10 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-ksi-gold">
+                CORE {corePad} : {fortune.relic.archetype} — RELICS {corePad}
               </p>
-              <p className="font-heading text-sm font-extrabold text-white">
-                SOUL RELIC {corePad} — {fortune.relic.relicName}
+              <p className="mt-0.5 font-heading text-base font-extrabold text-white">
+                {fortune.relic.relicName} ({fortune.relic.formName})
               </p>
-              <p className="text-[11px] text-ksi-softBlue">{fortune.relic.relicTitle} ({fortune.relic.formName})</p>
+              <p className="text-xs text-ksi-softBlue">{fortune.relic.relicTitle} • Energi: {fortune.relic.energyType}</p>
             </div>
 
-            <div className="rounded-2xl border border-white/15 bg-white/10 p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                SURFACE {surfPad} — {fortune.relic.surfaceCharacter.toUpperCase()}
+            <div className="rounded-2xl border border-emerald-400/30 bg-white/10 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                SURFACE / KARAKTER {surfPad} : {fortune.relic.surfaceCharacter} — RELICS {surfPad}
               </p>
-              <p className="text-[11px] leading-relaxed text-slate-200">
+              <p className="mt-1 text-xs leading-relaxed text-slate-200">
                 {fortune.relic.surfaceModifier}
               </p>
             </div>
 
-            <p className="text-xs leading-relaxed text-slate-200">
-              {fortune.universe.personaDescription}
-            </p>
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-ksi-softBlue">
+                PERSONA UTAMA
+              </p>
+              <p className="font-heading text-sm font-extrabold text-ksi-gold">
+                {fortune.universe.heroPersonaName} ({fortune.universe.heroPersonaTitle})
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-200">
+                {fortune.universe.personaDescription}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -564,11 +618,19 @@ export function FortuneAvatarReveal({
           <div className="ksi-card p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
               <Shield className="h-4 w-4" aria-hidden="true" />
-              <span>{fortune.universe.symbol.name}</span>
+              <span>Simbol Persona • {fortune.universe.symbol.name}</span>
             </div>
-            <p className="text-xs text-ksi-slate dark:text-slate-300">
-              {fortune.universe.symbol.description} ({fortune.universe.symbol.structure})
-            </p>
+            <div className="flex items-center gap-3">
+              <PersonaEmblemSvg
+                coreNumber={fortune.relic.coreNumber}
+                surfaceNumber={fortune.relic.surfaceNumber}
+                primaryHex={fortune.universe.palette[0]?.hex || '#0F4C81'}
+                accentHex={accentHex}
+              />
+              <p className="text-xs text-ksi-slate dark:text-slate-300">
+                {fortune.universe.symbol.description} ({fortune.universe.symbol.structure})
+              </p>
+            </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <Briefcase className="h-3.5 w-3.5 text-ksi-royal dark:text-ksi-gold" aria-hidden="true" />
               {fortune.universe.recommendedRoles.map((role) => (
@@ -642,6 +704,34 @@ export function FortuneAvatarReveal({
         <p className="pt-1 text-[11px] italic text-ksi-slate dark:text-ksi-gold/90">
           &ldquo;{fortune.universe.development.reminder}&rdquo;
         </p>
+      </div>
+
+      {/* AUTO-GENERATED DYNAMIC HERO PROMPT */}
+      <div className="ksi-card p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-ksi-navy dark:text-ksi-gold">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <span>Dynamic Hero &amp; Relic Prompt (Otomatis dari Tanggal Lahir)</span>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(fortune.universe.dynamicPrompt);
+                await swalToast('success', 'Prompt Dynamic Hero berhasil disalin!');
+              } catch {
+                await swalToast('info', 'Silakan salin prompt secara manual.');
+              }
+            }}
+            className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Salin Prompt</span>
+          </button>
+        </div>
+        <pre className="whitespace-pre-wrap rounded-2xl border border-slate-200 bg-ksi-softBlue/45 p-4 font-mono text-[11px] leading-relaxed text-ksi-charcoal dark:border-white/10 dark:bg-black/30 dark:text-slate-200">
+          {fortune.universe.dynamicPrompt}
+        </pre>
       </div>
     </div>
   );
