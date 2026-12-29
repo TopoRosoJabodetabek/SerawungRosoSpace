@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import {
   ArrowDown,
@@ -25,20 +26,45 @@ import {
   X,
 } from 'lucide-react';
 import { AvatarPreview } from '@/components/join/AvatarPreview';
-import { HudMapNavigator } from '@/components/join/HudMapNavigator';
-import { RichTextEditor } from '@/components/join/RichTextEditor';
 import { InterestTagger } from '@/components/join/InterestTagger';
-import { DoodleCanvas } from '@/components/join/DoodleCanvas';
-import { VoiceRecorderWaveform } from '@/components/join/VoiceRecorderWaveform';
 import { API_BASE } from '@/lib/api';
 import { swalError, swalSuccess, swalWarning } from '@/lib/swal';
 import { PhoneInputWithCountry } from '@/components/ui/PhoneInputWithCountry';
 import { JoinFormSkeleton } from '@/components/ui/Skeleton';
-import { AgeTallyGalaxy } from '@/components/join/AgeTallyGalaxy';
-import {
-  DobSlotDial,
-  FortuneAvatarReveal,
-} from '@/components/join/FortuneAvatarSection';
+import { DobSlotDial } from '@/components/join/FortuneAvatarSection';
+
+const StepLoadingBox = () => (
+  <div className="h-44 w-full animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/10" />
+);
+
+const HudMapNavigator = dynamic(
+  () => import('@/components/join/HudMapNavigator').then((m) => m.HudMapNavigator),
+  { ssr: false, loading: StepLoadingBox }
+);
+const RichTextEditor = dynamic(
+  () => import('@/components/join/RichTextEditor').then((m) => m.RichTextEditor),
+  { ssr: false, loading: StepLoadingBox }
+);
+const DoodleCanvas = dynamic(
+  () => import('@/components/join/DoodleCanvas').then((m) => m.DoodleCanvas),
+  { ssr: false, loading: StepLoadingBox }
+);
+const VoiceRecorderWaveform = dynamic(
+  () => import('@/components/join/VoiceRecorderWaveform').then((m) => m.VoiceRecorderWaveform),
+  { ssr: false, loading: StepLoadingBox }
+);
+const AgeTallyGalaxy = dynamic(
+  () => import('@/components/join/AgeTallyGalaxy').then((m) => m.AgeTallyGalaxy),
+  { ssr: false, loading: StepLoadingBox }
+);
+const FortuneAvatarReveal = dynamic(
+  () => import('@/components/join/FortuneAvatarSection').then((m) => m.FortuneAvatarReveal),
+  { ssr: false, loading: StepLoadingBox }
+);
+const PersonaCard = dynamic(
+  () => import('@/components/join/PersonaCard').then((m) => m.PersonaCard),
+  { ssr: false, loading: StepLoadingBox }
+);
 import {
   CalloutFloatingBanner,
   FacebookLogo,
@@ -56,10 +82,7 @@ import {
   XLogo,
 } from '@/components/join/StepFloatingVisuals';
 import { buildMemberFortuneFields, FortuneProfile } from '@/lib/fortuneAvatars';
-import {
-  generatePersonaCardPngBase64,
-  PersonaCard,
-} from '@/components/join/PersonaCard';
+import { generatePersonaCardPngBase64 } from '@/components/join/PersonaCard';
 
 export interface JourneyFormData {
   nama_lengkap: string;

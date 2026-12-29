@@ -7,6 +7,7 @@ const articles = new Hono<{ Bindings: Env }>();
 export const ARTICLES_CACHE_KEY = 'cache:articles:published';
 
 articles.get('/', async (c) => {
+  c.header('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=60');
   const cached = await c.env.SERAWUNG_KV.get(ARTICLES_CACHE_KEY, 'json');
   if (cached) {
     return c.json({ ok: true, source: 'kv-cache', data: cached });

@@ -900,6 +900,8 @@ export default function AdminDashboardPage() {
                     <img
                       src={resolveMediaThumb(liveryB64 || editingImages.livery)}
                       alt="Preview Livery"
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-full rounded-lg object-cover shadow-sm"
                     />
                   ) : (
@@ -931,6 +933,8 @@ export default function AdminDashboardPage() {
                         <img
                           src={resolveMediaThumb(previewSrc)}
                           alt={`Preview Foto ${idx + 1}`}
+                          loading="lazy"
+                          decoding="async"
                           className="h-16 w-full rounded-lg object-cover shadow-sm"
                         />
                       ) : (

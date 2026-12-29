@@ -13,6 +13,7 @@ interface StatsSnapshot {
 const STATS_KEY = 'stats:snapshot';
 
 stats.get('/', async (c) => {
+  c.header('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=30');
   const today = new Date().toISOString().slice(0, 10);
   const cached = await c.env.SERAWUNG_KV.get<StatsSnapshot>(STATS_KEY, 'json');
 
