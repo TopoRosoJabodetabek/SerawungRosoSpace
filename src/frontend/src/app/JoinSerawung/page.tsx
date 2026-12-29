@@ -150,6 +150,8 @@ export interface JourneyFormData {
   warna_palet: string;
   simbol_persona: string;
   hero_prompt: string;
+  jam_lahir: string;
+  hari_lahir_efektif: string;
 }
 
 const INITIAL_DATA: JourneyFormData = {
@@ -218,6 +220,8 @@ const INITIAL_DATA: JourneyFormData = {
   warna_palet: '',
   simbol_persona: '',
   hero_prompt: '',
+  jam_lahir: '08:00',
+  hari_lahir_efektif: '',
 };
 
 const TOTAL_STEPS = 14;
@@ -575,6 +579,7 @@ export default function JoinSerawungPage() {
               </h2>
               <DobSlotDial
                 value={form.tanggal_lahir}
+                birthTime={form.jam_lahir}
                 jenisKelamin={form.jenis_kelamin}
                 onChange={({ dob, age, fortune }) => {
                   setForm((prev) => ({
@@ -1016,6 +1021,7 @@ export default function JoinSerawungPage() {
               </h2>
               <FortuneAvatarReveal
                 dob={form.tanggal_lahir}
+                birthTime={form.jam_lahir}
                 namaLengkap={form.nama_lengkap || form.nama_panggilan}
                 jenisKelamin={form.jenis_kelamin}
                 onProfileChange={(fortune: FortuneProfile) => {

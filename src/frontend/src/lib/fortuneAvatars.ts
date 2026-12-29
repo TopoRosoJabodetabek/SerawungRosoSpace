@@ -92,11 +92,23 @@ export interface NumerologyProfileDetails {
 }
 
 export interface FortuneProfile {
-  dobFormatted: string; // HH-BB-TTTT
+  dobFormatted: string; // HH-BB-TTTT (input asli)
+  effectiveDobFormatted: string; // HH-BB-TTTT (bergeser +1 hari jika lewat 16:00)
+  birthTime: string; // HH:MM (24 jam)
+  shiftedToNextDay: boolean;
   genderKey: 'male' | 'female';
   hero: HeroInterpretation;
   relic: RelicInterpretation;
   universe: NumerologyProfileDetails;
+}
+
+export function isBirthTimeAfter4Pm(birthTime?: string): boolean {
+  if (!birthTime || !birthTime.includes(':')) return false;
+  const [hStr, mStr] = birthTime.split(':');
+  const h = parseInt(hStr, 10);
+  const m = parseInt(mStr, 10);
+  if (Number.isNaN(h) || Number.isNaN(m)) return false;
+  return h > 16 || (h === 16 && m > 0);
 }
 
 const HARI_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
@@ -545,7 +557,8 @@ export function computeFortuneProfile(
   year: number,
   jenisKelamin: 'Laki-laki' | 'Perempuan' | '',
   evolution: EvolutionStage = 'AWAKENED',
-  heroOverride?: HeroArchetypeId | 'AUTO'
+  heroOverride?: HeroArchetypeId | 'AUTO',
+  birthTime: string = '08:00'
 ): FortuneProfile {
   const safeDay = Math.max(1, Math.min(31, day || 1));
   const safeMonth = Math.max(1, Math.min(12, month || 1));
@@ -556,14 +569,25 @@ export function computeFortuneProfile(
   const yyyy = String(safeYear);
   const dobFormatted = `${dd}-${mm}-${yyyy}`;
 
+  const shiftedToNextDay = isBirthTimeAfter4Pm(birthTime);
+  const baseUtc = Date.UTC(safeYear, safeMonth - 1, safeDay);
+  const effectiveUtc = shiftedToNextDay ? baseUtc + 86400000 : baseUtc;
+  const effDate = new Date(effectiveUtc);
+  const effDay = effDate.getUTCDate();
+  const effMonth = effDate.getUTCMonth() + 1;
+  const effYear = effDate.getUTCFullYear();
+  const effDd = String(effDay).padStart(2, '0');
+  const effMm = String(effMonth).padStart(2, '0');
+  const effYyyy = String(effYear);
+  const effectiveDobFormatted = `${effDd}-${effMm}-${effYyyy}`;
+
   const genderKey: 'male' | 'female' = jenisKelamin === 'Perempuan' ? 'female' : 'male';
 
-  // 1. Weton Calculation (Anchor: 1970-01-01 = Kamis Wage)
-  const targetUtc = Date.UTC(safeYear, safeMonth - 1, safeDay);
+  // 1. Weton Calculation (Anchor: 1970-01-01 = Kamis Wage) menggunakan tanggal efektif Jawa
   const anchorUtc = Date.UTC(1970, 0, 1);
-  const diffDays = Math.round((targetUtc - anchorUtc) / 86400000);
+  const diffDays = Math.round((effectiveUtc - anchorUtc) / 86400000);
 
-  const dayOfWeek = new Date(targetUtc).getUTCDay();
+  const dayOfWeek = effDate.getUTCDay();
   const pasaranIdx = (((3 + diffDays) % 5) + 5) % 5;
 
   const hariName = HARI_NAMES[dayOfWeek];
@@ -576,9 +600,9 @@ export function computeFortuneProfile(
       : TIBO_HEROES[tiboIdx];
   const heroSlug = heroMeta.archetype.toLowerCase();
 
-  // 2. Numerology Relic Calculation (RELIC-RULES.md)
-  const coreNumber = reduceToSingleDigit(`${dd}${mm}${yyyy}`);
-  const surfaceNumber = reduceToSingleDigit(dd);
+  // 2. Numerology Relic Calculation (RELIC-RULES.md) berdasarkan tanggal efektif
+  const coreNumber = reduceToSingleDigit(`${effDd}${effMm}${effYyyy}`);
+  const surfaceNumber = reduceToSingleDigit(effDd);
   const coreMeta = RELIC_CORES[coreNumber - 1];
   const surfaceMeta = SURFACE_MODIFIERS[surfaceNumber - 1];
 
@@ -737,6 +761,9 @@ export function computeFortuneProfile(
 
   return {
     dobFormatted,
+    effectiveDobFormatted,
+    birthTime,
+    shiftedToNextDay,
     genderKey,
     hero: {
       ...heroMeta,
@@ -806,5 +833,7 @@ export function buildMemberFortuneFields(fortune: FortuneProfile, jenisKelamin?:
     warna_palet: universe.palette.map((c) => `${c.name} (${c.hex})`).join(', '),
     simbol_persona: `${universe.symbol.name} — ${universe.symbol.meaning}`,
     hero_prompt: universe.dynamicPrompt,
+    jam_lahir: fortune.birthTime,
+    hari_lahir_efektif: fortune.effectiveDobFormatted,
   };
 }

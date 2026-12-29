@@ -108,7 +108,9 @@ var SHEET_SCHEMAS = {
     'arah_pengembangan',
     'warna_palet',
     'simbol_persona',
-    'hero_prompt'
+    'hero_prompt',
+    'jam_lahir',
+    'hari_lahir_efektif'
   ],
   Articles: [
     'id',

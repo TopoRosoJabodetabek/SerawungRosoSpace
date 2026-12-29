@@ -171,6 +171,8 @@ export interface MemberRecord {
   warna_palet?: string;
   simbol_persona?: string;
   hero_prompt?: string;
+  jam_lahir?: string;
+  hari_lahir_efektif?: string;
 }
 
 export async function adminLogin(

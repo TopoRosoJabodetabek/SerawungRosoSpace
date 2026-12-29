@@ -8,6 +8,7 @@ import {
   Calendar,
   ChevronDown,
   ChevronUp,
+  Clock,
   Compass,
   Palette,
   Shield,
@@ -141,20 +142,27 @@ function SlotWheel({ label, items, selectedValue, onSelect }: SlotWheelProps) {
 
 interface DobSlotDialProps {
   value: string; // HH-BB-TTTT
+  birthTime?: string; // HH:MM (24 jam)
   jenisKelamin: 'Laki-laki' | 'Perempuan' | '';
-  onChange: (payload: { dob: string; age: number; fortune: FortuneProfile }) => void;
+  onChange: (payload: { dob: string; birthTime: string; age: number; fortune: FortuneProfile }) => void;
 }
 
 /**
- * Slot Dial Tanggal Lahir (HH-BB-TTTT) yang langsung menghitung Usia
+ * Slot Dial Tanggal Lahir (HH-BB-TTTT) + Jam Kelahiran 24 Jam
+ * yang langsung menghitung Usia, pergeseran hari Jawa (>16:00),
  * dan profil Numerology Universe secara real-time.
  */
-export function DobSlotDial({ value, jenisKelamin, onChange }: DobSlotDialProps) {
+export function DobSlotDial({ value, birthTime = '08:00', jenisKelamin, onChange }: DobSlotDialProps) {
   const parsed = parseDobParts(value);
   const [day, setDay] = useState(parsed.day);
   const [month, setMonth] = useState(parsed.month);
   const [year, setYear] = useState(parsed.year);
+  const [timeStr, setTimeStr] = useState(birthTime || '08:00');
   const dateInputRef = useRef<HTMLInputElement>(null);
+
+  const [hourVal, minuteVal] = (timeStr || '08:00').split(':').map((n) => parseInt(n, 10));
+  const safeHour = Number.isNaN(hourVal) ? 8 : Math.max(0, Math.min(23, hourVal));
+  const safeMinute = Number.isNaN(minuteVal) ? 0 : Math.max(0, Math.min(59, minuteVal));
 
   const maxDay = daysInMonth(month, year);
   const clampedDay = Math.min(day, maxDay);
@@ -189,13 +197,13 @@ export function DobSlotDial({ value, jenisKelamin, onChange }: DobSlotDialProps)
   );
 
   const fortune = useMemo(
-    () => computeFortuneProfile(clampedDay, month, year, jenisKelamin, 'AWAKENED'),
-    [clampedDay, month, year, jenisKelamin]
+    () => computeFortuneProfile(clampedDay, month, year, jenisKelamin, 'AWAKENED', 'AUTO', timeStr),
+    [clampedDay, month, year, jenisKelamin, timeStr]
   );
 
   useEffect(() => {
-    onChange({ dob: fortune.dobFormatted, age, fortune });
-  }, [fortune, age, onChange]);
+    onChange({ dob: fortune.dobFormatted, birthTime: timeStr, age, fortune });
+  }, [fortune, timeStr, age, onChange]);
 
   return (
     <div className="rounded-3xl border border-ksi-navy/10 bg-ksi-softBlue/45 p-4 sm:p-5 space-y-4 dark:border-white/10 dark:bg-white/5">
@@ -273,6 +281,64 @@ export function DobSlotDial({ value, jenisKelamin, onChange }: DobSlotDialProps)
           selectedValue={year}
           onSelect={(v) => setYear(v)}
         />
+      </div>
+
+      {/* Jam Kelahiran (Format 24 Jam — Lewat 16:00 otomatis geser hari Jawa +1) */}
+      <div className="rounded-2xl border border-ksi-navy/15 bg-white/85 p-3.5 dark:border-white/15 dark:bg-ksi-deep/75">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-ksi-navy dark:text-ksi-gold">
+            <Clock className="h-4 w-4" aria-hidden="true" />
+            <span>Jam Kelahiran (24 Jam)</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Jam Lahir (00-23)"
+              value={safeHour}
+              onChange={(e) => {
+                const hh = String(Number(e.target.value)).padStart(2, '0');
+                const mm = String(safeMinute).padStart(2, '0');
+                setTimeStr(`${hh}:${mm}`);
+              }}
+              className="rounded-xl border border-ksi-navy/20 bg-white px-2.5 py-1.5 font-mono text-sm font-bold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+            >
+              {Array.from({ length: 24 }, (_, h) => (
+                <option key={h} value={h}>
+                  {String(h).padStart(2, '0')}
+                </option>
+              ))}
+            </select>
+            <span className="font-mono text-sm font-extrabold text-ksi-navy dark:text-ksi-gold">:</span>
+            <select
+              aria-label="Menit Lahir (00-59)"
+              value={safeMinute}
+              onChange={(e) => {
+                const hh = String(safeHour).padStart(2, '0');
+                const mm = String(Number(e.target.value)).padStart(2, '0');
+                setTimeStr(`${hh}:${mm}`);
+              }}
+              className="rounded-xl border border-ksi-navy/20 bg-white px-2.5 py-1.5 font-mono text-sm font-bold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+            >
+              {Array.from({ length: 60 }, (_, m) => (
+                <option key={m} value={m}>
+                  {String(m).padStart(2, '0')}
+                </option>
+              ))}
+            </select>
+            <span className="rounded-lg bg-ksi-softBlue px-2 py-1 font-mono text-[11px] font-bold text-ksi-navy dark:bg-white/10 dark:text-slate-200">
+              WIB
+            </span>
+          </div>
+        </div>
+        {fortune.shiftedToNextDay ? (
+          <p className="mt-2 rounded-xl bg-amber-100/90 px-3 py-1.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+            Lewat jam 16:00 (4 sore) → Hari lahir Jawa otomatis bergeser +1 hari ke{' '}
+            <strong>{fortune.effectiveDobFormatted}</strong> ({fortune.hero.wetonLabel}).
+          </p>
+        ) : (
+          <p className="mt-1.5 text-[11px] text-ksi-slate dark:text-slate-400">
+            Aturan Jawa: jika lahir lewat jam 16:00 (4 sore), perhitungan hari/weton otomatis bergeser ke hari berikutnya.
+          </p>
+        )}
       </div>
 
       <p className="text-center text-xs text-ksi-slate dark:text-slate-300">
@@ -413,6 +479,7 @@ function PersonaEmblemSvg({
 
 interface FortuneAvatarRevealProps {
   dob: string; // HH-BB-TTTT
+  birthTime?: string; // HH:MM (24 jam)
   namaLengkap?: string;
   jenisKelamin: 'Laki-laki' | 'Perempuan' | '';
   onProfileChange?: (fortune: FortuneProfile) => void;
@@ -424,6 +491,7 @@ interface FortuneAvatarRevealProps {
  */
 export function FortuneAvatarReveal({
   dob,
+  birthTime = '08:00',
   namaLengkap,
   jenisKelamin,
   onProfileChange,
@@ -440,9 +508,11 @@ export function FortuneAvatarReveal({
         parsed.month,
         parsed.year,
         jenisKelamin,
-        evolution
+        evolution,
+        'AUTO',
+        birthTime
       ),
-    [parsed.day, parsed.month, parsed.year, jenisKelamin, evolution]
+    [parsed.day, parsed.month, parsed.year, jenisKelamin, evolution, birthTime]
   );
 
   useEffect(() => {
