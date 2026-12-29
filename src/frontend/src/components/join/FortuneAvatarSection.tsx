@@ -684,13 +684,16 @@ export function FortuneAvatarReveal({
   const corePad = String(fortune.relic.coreNumber).padStart(2, '0');
   const surfPad = String(fortune.relic.surfaceNumber).padStart(2, '0');
   const accentHex = fortune.universe.palette[2]?.hex || '#FFB61B';
+  const [btHour, btMinute] = (birthTime || '08:00').split(':').map((n) => parseInt(n, 10));
+  const safeBtHour = Number.isNaN(btHour) ? 8 : Math.max(0, Math.min(23, btHour));
+  const safeBtMinute = Number.isNaN(btMinute) ? 0 : Math.max(0, Math.min(59, btMinute));
 
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* HEADER: NUMEROLOGY UNIVERSE */}
       <div className="rounded-2xl sm:rounded-3xl border border-ksi-gold/40 bg-gradient-to-br from-ksi-deep via-ksi-navy to-ksi-ocean p-3.5 sm:p-5 text-white shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
-          <div>
+          <div className="flex-1 min-w-[220px]">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-ksi-gold/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-ksi-gold">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               NUMEROLOGY UNIVERSE • PERSONAL HERO PROFILE
@@ -699,13 +702,23 @@ export function FortuneAvatarReveal({
               {fortune.universe.heroPersonaName}
             </h3>
             <p className="text-xs font-semibold text-ksi-gold">
-              {fortune.universe.heroPersonaTitle} • {namaLengkap || 'Sahabat Roso'} ({fortune.dobFormatted})
+              {fortune.universe.heroPersonaTitle} • {namaLengkap || 'Sahabat Roso'} ({fortune.dobFormatted} • {birthTime} WIB)
             </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-ksi-softBlue">
+              <span>Weton: <strong className="text-white">{fortune.hero.wetonLabel}</strong></span>
+              <span>• Neptu {fortune.hero.neptu} • Tibo {fortune.hero.tibo}</span>
+              {fortune.shiftedToNextDay && (
+                <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-200">
+                  16:00+ → Hari Efektif {fortune.effectiveDobFormatted}
+                </span>
+              )}
+            </div>
           </div>
-          <div className="text-right text-xs text-ksi-softBlue">
-            <p>Weton: <strong className="text-white">{fortune.hero.wetonLabel}</strong></p>
-            <p>Neptu {fortune.hero.neptu} • Tibo {fortune.hero.tibo}</p>
-          </div>
+          <AstrologicalClock24h
+            hour={safeBtHour}
+            minute={safeBtMinute}
+            shiftedToNextDay={fortune.shiftedToNextDay}
+          />
         </div>
 
         {/* Info Hero Otomatis + Toggle View & Evolution */}
