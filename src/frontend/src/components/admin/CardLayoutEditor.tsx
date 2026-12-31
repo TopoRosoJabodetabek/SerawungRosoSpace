@@ -55,6 +55,7 @@ export function CardLayoutEditor({
     origY: number;
     origW: number;
     origH: number;
+    origFontSize: number;
   } | null>(null);
 
   useEffect(() => {
@@ -81,7 +82,11 @@ export function CardLayoutEditor({
         }
         const nextW = Math.max(4, Math.min(90, Number((ds.origW + dxPct).toFixed(1))));
         const nextH = Math.max(2.5, Math.min(60, Number((ds.origH + dyPct).toFixed(1))));
-        return { ...prev, [ds.key]: { ...cur, w: nextW, h: nextH } };
+        const isBoxOnly = ds.key === 'avatar' || ds.key === 'qrCode';
+        const nextFontSize = isBoxOnly
+          ? cur.fontSize
+          : Math.max(8, Math.min(64, Math.round(ds.origFontSize + dyPct * 1.1)));
+        return { ...prev, [ds.key]: { ...cur, w: nextW, h: nextH, fontSize: nextFontSize } };
       });
     }
 
@@ -175,6 +180,7 @@ export function CardLayoutEditor({
                   origY: cfg.y,
                   origW: cfg.w,
                   origH: cfg.h,
+                  origFontSize: cfg.fontSize,
                 };
               }}
               style={{
@@ -236,6 +242,7 @@ export function CardLayoutEditor({
                     origY: cfg.y,
                     origW: cfg.w,
                     origH: cfg.h,
+                    origFontSize: cfg.fontSize,
                   };
                 }}
                 title="Drag untuk resize ukuran"
@@ -310,30 +317,76 @@ export function CardLayoutEditor({
           />
         </div>
 
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
-              Font (px)
-            </label>
+        <div>
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            Tinggi (%)
+          </label>
+          <input
+            type="number"
+            step="0.5"
+            min="2.5"
+            max="60"
+            value={selected.h}
+            onChange={(e) => updateSelected({ h: Number(e.target.value) })}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+          />
+        </div>
+
+        <div className="sm:col-span-3">
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            Ukuran Teks (px)
+          </label>
+          <div className="mt-1 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => updateSelected({ fontSize: Math.max(8, selected.fontSize - 1) })}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+            >
+              A-
+            </button>
             <input
               type="number"
               min="8"
               max="64"
               value={selected.fontSize}
               onChange={(e) => updateSelected({ fontSize: Number(e.target.value) })}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+              className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center font-mono dark:border-white/20 dark:bg-ksi-deep dark:text-white"
             />
+            <button
+              type="button"
+              onClick={() => updateSelected({ fontSize: Math.min(64, selected.fontSize + 1) })}
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-ksi-navy hover:bg-ksi-softBlue dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+            >
+              A+
+            </button>
           </div>
-          <div>
-            <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
-              Warna
-            </label>
+        </div>
+
+        <div className="sm:col-span-3">
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            Warna Teks
+          </label>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <input
               type="color"
               value={selected.color}
               onChange={(e) => updateSelected({ color: e.target.value })}
-              className="mt-1 h-8 w-9 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+              className="h-8 w-9 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
             />
+            {['#FFF4D9', '#E7AD32', '#062B48', '#A7F3D0', '#20C9C3', '#FFFFFF'].map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                title={hex}
+                onClick={() => updateSelected({ color: hex })}
+                style={{ backgroundColor: hex }}
+                className={`h-6 w-6 rounded-full border-2 transition-transform ${
+                  selected.color.toUpperCase() === hex
+                    ? 'scale-115 border-amber-400 ring-2 ring-ksi-navy/40'
+                    : 'border-slate-300 hover:scale-110'
+                }`}
+              />
+            ))}
           </div>
         </div>
       </div>
