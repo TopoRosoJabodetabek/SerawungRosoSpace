@@ -59,6 +59,8 @@ import {
 } from '@/components/admin/ArticleEditorModal';
 import { swalConfirm, swalError, swalSuccess, swalToast, swalWarning } from '@/lib/swal';
 import { MembersDirectoryTab } from '@/components/admin/MembersDirectoryTab';
+import { CardLayoutEditor } from '@/components/admin/CardLayoutEditor';
+import { CardTemplateLayout, DEFAULT_CARD_LAYOUT, mergeCardLayout } from '@/lib/cardLayout';
 
 const TOKEN_KEY = 'serawung_admin_token';
 
@@ -140,6 +142,7 @@ export default function AdminDashboardPage() {
   const [geminiKeyInput, setGeminiKeyInput] = useState('');
   const [adminPinInput, setAdminPinInput] = useState('2026');
   const [cardTemplateUrl, setCardTemplateUrl] = useState('');
+  const [cardLayout, setCardLayout] = useState<CardTemplateLayout>(DEFAULT_CARD_LAYOUT);
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
   const [loadingConfig, setLoadingConfig] = useState(false);
   const [savingConfig, setSavingConfig] = useState(false);
@@ -210,10 +213,18 @@ export default function AdminDashboardPage() {
     const geminiItem = items.find((i) => i.config_key === 'GEMINI_API_KEY');
     const pinItem = items.find((i) => i.config_key === 'admin_pin');
     const tplItem = items.find((i) => i.config_key === 'card_template_url');
+    const layoutItem = items.find((i) => i.config_key === 'card_template_layout');
     if (waItem?.config_value) setAdminWaInput(String(waItem.config_value));
     if (geminiItem?.config_value !== undefined) setGeminiKeyInput(String(geminiItem.config_value));
     if (pinItem?.config_value) setAdminPinInput(String(pinItem.config_value));
     if (tplItem?.config_value) setCardTemplateUrl(String(tplItem.config_value));
+    if (layoutItem?.config_value) {
+      try {
+        setCardLayout(mergeCardLayout(JSON.parse(String(layoutItem.config_value))));
+      } catch {
+        setCardLayout(DEFAULT_CARD_LAYOUT);
+      }
+    }
     setLoadingConfig(false);
   }
 
@@ -1617,16 +1628,31 @@ export default function AdminDashboardPage() {
                   Upload desain background kartu kosong (`.png`/`.jpg`/`.webp`). Engine akan otomatis menempelkan Avatar, Nama, Weton, QR Code berlogo KSI, Hero/Relic, Hashtag, dan Tanggal Daftar langsung di atas template ini.
                 </p>
                 {cardTemplateUrl && (
-                  <div className="overflow-hidden rounded-2xl border border-ksi-gold/50 bg-ksi-deep/20 p-2 max-w-md">
-                    <img
-                      src={resolveMediaThumb(cardTemplateUrl)}
-                      alt="Template Kartu ID Aktif"
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-[16/9] w-full rounded-xl object-cover"
-                    />
-                  </div>
+                  <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    ✓ Template kustom aktif. Atur posisi &amp; ukuran semua variabel langsung di editor di bawah:
+                  </p>
                 )}
+                <CardLayoutEditor
+                  templateUrl={cardTemplateUrl ? resolveMediaThumb(cardTemplateUrl) : ''}
+                  layout={cardLayout}
+                  saving={savingConfig}
+                  onReset={() => setCardLayout(DEFAULT_CARD_LAYOUT)}
+                  onSave={async (nextLayout) => {
+                    setCardLayout(nextLayout);
+                    setSavingConfig(true);
+                    const res = await upsertAdminConfig(token, {
+                      config_key: 'card_template_layout',
+                      config_value: JSON.stringify(nextLayout),
+                      description: 'Konstanta posisi & ukuran variabel Kartu ID Membership (x%, y%, w%, h%, fontSize)',
+                    });
+                    setSavingConfig(false);
+                    if (res.ok) {
+                      await swalSuccess('Layout Tersimpan', 'Konstanta posisi & ukuran Kartu ID berhasil disimpan ke Google Sheets!');
+                    } else {
+                      await swalError('Gagal Menyimpan', res.error || 'Gagal menyimpan layout kartu.');
+                    }
+                  }}
+                />
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="ksi-btn-gold inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold">
                     <ImagePlus className="h-4 w-4" aria-hidden="true" />

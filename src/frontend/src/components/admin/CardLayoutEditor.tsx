@@ -1,0 +1,342 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Move, RotateCcw, Save } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import {
+  CardFieldKey,
+  CardTemplateLayout,
+  DEFAULT_CARD_LAYOUT,
+} from '@/lib/cardLayout';
+
+interface CardLayoutEditorProps {
+  templateUrl: string;
+  layout: CardTemplateLayout;
+  saving?: boolean;
+  onSave: (layout: CardTemplateLayout) => Promise<void> | void;
+  onReset: () => void;
+}
+
+const SAMPLE_PREVIEW: Record<CardFieldKey, string> = {
+  memberId: 'KSI-2026-00984',
+  avatar: 'AVATAR',
+  namaLengkap: 'M. HERDIANSYAH',
+  namaPanggilan: '"EL"',
+  asalDaerah: 'Banyuwangi, Jawa Timur',
+  noWhatsapp: '+62 851-7746-6967',
+  inquiry: 'Bisnis / Berwirausaha • Toporoso',
+  lahirWeton: '07 Juni 1994 | Selasa Pahing (Neptu 12)',
+  heroBadge: 'STHIRA — The Architect',
+  relicBadge: 'Nirvana Core (Solar)',
+  tag1: 'Spiritualitas',
+  tag2: 'Literasi',
+  tag3: 'Teknologi',
+  tag4: 'Creativity',
+  qrCode: 'QR',
+  tanggalDaftar: '31 Desember 2026',
+};
+
+export function CardLayoutEditor({
+  templateUrl,
+  layout,
+  saving = false,
+  onSave,
+  onReset,
+}: CardLayoutEditorProps) {
+  const [draft, setDraft] = useState<CardTemplateLayout>(layout);
+  const [selectedKey, setSelectedKey] = useState<CardFieldKey>('namaLengkap');
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dragStateRef = useRef<{
+    key: CardFieldKey;
+    mode: 'move' | 'resize';
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    origW: number;
+    origH: number;
+  } | null>(null);
+
+  useEffect(() => {
+    setDraft(layout);
+  }, [layout]);
+
+  useEffect(() => {
+    function handlePointerMove(e: PointerEvent) {
+      const ds = dragStateRef.current;
+      const stage = stageRef.current;
+      if (!ds || !stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const dxPct = ((e.clientX - ds.startX) / rect.width) * 100;
+      const dyPct = ((e.clientY - ds.startY) / rect.height) * 100;
+
+      setDraft((prev) => {
+        const cur = prev[ds.key];
+        if (ds.mode === 'move') {
+          const nextX = Math.max(0, Math.min(96, Number((ds.origX + dxPct).toFixed(1))));
+          const nextY = Math.max(0, Math.min(96, Number((ds.origY + dyPct).toFixed(1))));
+          return { ...prev, [ds.key]: { ...cur, x: nextX, y: nextY } };
+        }
+        const nextW = Math.max(4, Math.min(90, Number((ds.origW + dxPct).toFixed(1))));
+        const nextH = Math.max(2.5, Math.min(60, Number((ds.origH + dyPct).toFixed(1))));
+        return { ...prev, [ds.key]: { ...cur, w: nextW, h: nextH } };
+      });
+    }
+
+    function handlePointerUp() {
+      dragStateRef.current = null;
+    }
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+  }, []);
+
+  const selected = draft[selectedKey];
+  const stageScale = 0.62; // Skala font preview agar proporsional di editor
+
+  function updateSelected(patch: Partial<CardTemplateLayout[CardFieldKey]>) {
+    setDraft((prev) => ({
+      ...prev,
+      [selectedKey]: { ...prev[selectedKey], ...patch },
+    }));
+  }
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-ksi-gold/40 bg-white/75 p-4 dark:bg-ksi-deep/60">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Move className="h-4 w-4 text-ksi-navy dark:text-ksi-gold" aria-hidden="true" />
+          <h4 className="font-heading text-xs sm:text-sm font-extrabold text-ksi-navy dark:text-white">
+            Editor Visual Drag &amp; Drop + Resize Posisi Variabel Kartu
+          </h4>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(DEFAULT_CARD_LAYOUT);
+              onReset();
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-ksi-navy hover:bg-slate-50 dark:border-white/20 dark:bg-white/10 dark:text-slate-200"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset Default</span>
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => onSave(draft)}
+            className="ksi-btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-bold disabled:opacity-60"
+          >
+            <Save className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{saving ? 'Menyimpan...' : 'Simpan Layout Konstanta'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Canvas Stage 16:9 */}
+      <div
+        ref={stageRef}
+        className="relative aspect-[16/9] w-full select-none overflow-hidden rounded-2xl border-2 border-[#E7AD32] bg-[#062B48] shadow-lg touch-none"
+      >
+        {templateUrl ? (
+          <img
+            src={templateUrl}
+            alt="Preview Template Kartu"
+            className="pointer-events-none h-full w-full object-fill"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#062B48] via-[#073B60] to-[#124E78] text-xs text-white/40">
+            Upload Template Kartu ID terlebih dahulu untuk presisi maksimal
+          </div>
+        )}
+
+        {(Object.keys(draft) as CardFieldKey[]).map((key) => {
+          const cfg = draft[key];
+          const isSel = selectedKey === key;
+          return (
+            <div
+              key={key}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                setSelectedKey(key);
+                dragStateRef.current = {
+                  key,
+                  mode: 'move',
+                  startX: e.clientX,
+                  startY: e.clientY,
+                  origX: cfg.x,
+                  origY: cfg.y,
+                  origW: cfg.w,
+                  origH: cfg.h,
+                };
+              }}
+              style={{
+                left: `${cfg.x}%`,
+                top: `${cfg.y}%`,
+                width: `${cfg.w}%`,
+                height: key === 'avatar' || key === 'qrCode' ? `${cfg.h}%` : 'auto',
+                minHeight: '16px',
+                color: cfg.color,
+                textAlign: cfg.align || 'left',
+              }}
+              className={`group absolute cursor-move rounded transition-shadow ${
+                isSel
+                  ? 'z-30 border-2 border-amber-300 bg-black/35 ring-2 ring-amber-400/60'
+                  : 'z-10 border border-dashed border-white/45 bg-black/15 hover:border-amber-300'
+              }`}
+              title={`${cfg.label} (Drag untuk geser)`}
+            >
+              {key === 'qrCode' ? (
+                <div className="flex h-full w-full items-center justify-center rounded bg-white p-0.5">
+                  <QRCodeSVG
+                    value="https://wa.me/6285177466967"
+                    size={96}
+                    level="H"
+                    fgColor="#062B48"
+                    className="h-full w-full"
+                    imageSettings={{
+                      src: '/favicon-emblem.webp',
+                      height: 22,
+                      width: 22,
+                      excavate: true,
+                    }}
+                  />
+                </div>
+              ) : key === 'avatar' ? (
+                <div className="flex h-full w-full items-center justify-center rounded-lg bg-[#FFF4D9]/90 text-[10px] font-extrabold text-[#062B48]">
+                  AVATAR
+                </div>
+              ) : (
+                <div
+                  style={{ fontSize: `${Math.max(8, Math.round(cfg.fontSize * stageScale))}px` }}
+                  className="truncate px-1 leading-tight font-bold"
+                >
+                  {SAMPLE_PREVIEW[key]}
+                </div>
+              )}
+
+              {/* Resize Handle (Pojok Kanan Bawah) */}
+              <div
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  setSelectedKey(key);
+                  dragStateRef.current = {
+                    key,
+                    mode: 'resize',
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    origX: cfg.x,
+                    origY: cfg.y,
+                    origW: cfg.w,
+                    origH: cfg.h,
+                  };
+                }}
+                title="Drag untuk resize ukuran"
+                className="absolute -bottom-1.5 -right-1.5 h-3.5 w-3.5 cursor-nwse-resize rounded-full border border-[#062B48] bg-amber-400 shadow"
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Fine-Tune Inspector untuk Variabel Terpilih */}
+      <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/90 p-3 text-xs sm:grid-cols-6 dark:border-white/15 dark:bg-white/5">
+        <div className="sm:col-span-2">
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            Variabel Terpilih
+          </label>
+          <select
+            value={selectedKey}
+            onChange={(e) => setSelectedKey(e.target.value as CardFieldKey)}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+          >
+            {(Object.keys(draft) as CardFieldKey[]).map((k) => (
+              <option key={k} value={k}>
+                {draft[k].label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            X (%)
+          </label>
+          <input
+            type="number"
+            step="0.5"
+            min="0"
+            max="98"
+            value={selected.x}
+            onChange={(e) => updateSelected({ x: Number(e.target.value) })}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            Y (%)
+          </label>
+          <input
+            type="number"
+            step="0.5"
+            min="0"
+            max="98"
+            value={selected.y}
+            onChange={(e) => updateSelected({ y: Number(e.target.value) })}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+          />
+        </div>
+
+        <div>
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            Lebar (%)
+          </label>
+          <input
+            type="number"
+            step="0.5"
+            min="4"
+            max="95"
+            value={selected.w}
+            onChange={(e) => updateSelected({ w: Number(e.target.value) })}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+          />
+        </div>
+
+        <div className="flex items-end gap-2">
+          <div className="flex-1">
+            <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+              Font (px)
+            </label>
+            <input
+              type="number"
+              min="8"
+              max="64"
+              value={selected.fontSize}
+              onChange={(e) => updateSelected({ fontSize: Number(e.target.value) })}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+              Warna
+            </label>
+            <input
+              type="color"
+              value={selected.color}
+              onChange={(e) => updateSelected({ color: e.target.value })}
+              className="mt-1 h-8 w-9 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

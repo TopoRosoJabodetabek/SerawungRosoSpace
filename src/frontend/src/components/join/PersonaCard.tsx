@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { fetchPublicConfig } from '@/lib/api';
+import { CardTemplateLayout, mergeCardLayout } from '@/lib/cardLayout';
 
 export interface SocialMediaMap {
   instagram?: string;
@@ -43,6 +44,7 @@ export interface PersonaCardProps {
   socialMedia?: SocialMediaMap;
   registrationDate?: string; // YYYY-MM-DD
   templateUrl?: string;
+  layout?: Partial<CardTemplateLayout> | null;
 }
 
 const ID_MONTHS = [
@@ -255,96 +257,170 @@ export async function generatePersonaCardPngBase64(
     loadCanvasImage(props.templateUrl),
   ]);
 
-  // MODE TEMPLATE CUSTOM: Background penuh dari Admin Upload, engine hanya menempelkan data di atasnya!
+  // MODE TEMPLATE CUSTOM: Background penuh dari Admin Upload, engine hanya menempelkan data di atasnya sesuai konstanta Layout!
   if (templateImg) {
+    const L = mergeCardLayout(props.layout);
+    const px = (pct: number) => (pct / 100) * 1200;
+    const py = (pct: number) => (pct / 100) * 675;
+
     ctx.drawImage(templateImg, 0, 0, 1200, 675);
 
-    // 1. ID ANGGOTA (kanan atas)
-    ctx.fillStyle = '#FFF4D9';
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText(props.memberId, 922, 74);
+    // 1. ID ANGGOTA
+    ctx.fillStyle = L.memberId.color;
+    ctx.font = `bold ${L.memberId.fontSize}px monospace`;
+    ctx.textAlign = L.memberId.align || 'left';
+    ctx.fillText(
+      props.memberId,
+      L.memberId.align === 'center' ? px(L.memberId.x + L.memberId.w / 2) : px(L.memberId.x),
+      py(L.memberId.y) + L.memberId.fontSize
+    );
+    ctx.textAlign = 'left';
 
-    // 2. Avatar Box (kiri)
-    const tAvX = 50;
-    const tAvY = 216;
-    const tAvSize = 130;
+    // 2. Avatar Box
+    const tAvX = px(L.avatar.x);
+    const tAvY = py(L.avatar.y);
+    const tAvW = px(L.avatar.w);
+    const tAvH = py(L.avatar.h);
     if (avatarImg) {
       ctx.save();
-      drawRoundedRect(ctx, tAvX, tAvY, tAvSize, tAvSize, 22);
+      drawRoundedRect(ctx, tAvX, tAvY, tAvW, tAvH, 20);
       ctx.clip();
-      ctx.drawImage(avatarImg, tAvX, tAvY, tAvSize, tAvSize);
+      ctx.drawImage(avatarImg, tAvX, tAvY, tAvW, tAvH);
       ctx.restore();
     } else {
-      ctx.fillStyle = '#FFF4D9';
+      ctx.fillStyle = L.avatar.color;
       ctx.font = 'bold 42px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText((props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase(), tAvX + tAvSize / 2, tAvY + 78);
+      ctx.fillText(
+        (props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase(),
+        tAvX + tAvW / 2,
+        tAvY + tAvH * 0.62
+      );
       ctx.textAlign = 'left';
     }
 
     // 3. Nama Lengkap & Panggilan
-    ctx.fillStyle = '#FFF4D9';
-    ctx.font = 'bold 31px sans-serif';
-    drawFittedText(ctx, props.namaLengkap || 'Sahabat Roso', 206, 254, 540, 34, 2);
-    ctx.fillStyle = '#E7AD32';
-    ctx.font = 'italic bold 20px sans-serif';
-    ctx.fillText(`"${props.namaPanggilan || 'Sahabat Roso'}"`, 206, 318);
+    ctx.fillStyle = L.namaLengkap.color;
+    ctx.font = `bold ${L.namaLengkap.fontSize}px sans-serif`;
+    drawFittedText(
+      ctx,
+      props.namaLengkap || 'Sahabat Roso',
+      px(L.namaLengkap.x),
+      py(L.namaLengkap.y) + L.namaLengkap.fontSize,
+      px(L.namaLengkap.w),
+      L.namaLengkap.fontSize + 4,
+      2
+    );
+
+    ctx.fillStyle = L.namaPanggilan.color;
+    ctx.font = `italic bold ${L.namaPanggilan.fontSize}px sans-serif`;
+    ctx.fillText(
+      `"${props.namaPanggilan || 'Sahabat Roso'}"`,
+      px(L.namaPanggilan.x),
+      py(L.namaPanggilan.y) + L.namaPanggilan.fontSize
+    );
 
     // 4. 4 Baris Info (Lokasi, WhatsApp, Inquiry, Lahir | Weton)
     const dobTextTpl = `${formatIndonesianDob(props.tanggalLahir)}${props.weton ? ` | ${props.weton}` : ''}`;
-    const tplLines = [
-      props.asalDaerah || 'Nusantara',
-      formatPhoneDisplay(props.noWhatsapp),
-      `${props.kategoriKegiatan || 'Sahabat Roso'}${props.namaWadah ? ` • ${props.namaWadah}` : ''}`,
-      dobTextTpl,
+    const infoPairs: Array<[typeof L.asalDaerah, string, boolean]> = [
+      [L.asalDaerah, props.asalDaerah || 'Nusantara', false],
+      [L.noWhatsapp, formatPhoneDisplay(props.noWhatsapp), true],
+      [
+        L.inquiry,
+        `${props.kategoriKegiatan || 'Sahabat Roso'}${props.namaWadah ? ` • ${props.namaWadah}` : ''}`,
+        false,
+      ],
+      [L.lahirWeton, dobTextTpl, false],
     ];
-    tplLines.forEach((txt, idx) => {
-      const ly = 387 + idx * 31;
-      ctx.fillStyle = idx === 1 ? '#A7F3D0' : '#FFF4D9';
-      ctx.font = idx === 1 ? 'bold 17px monospace' : '600 15px sans-serif';
-      drawFittedText(ctx, txt, 96, ly, 590, 18, 1);
+    infoPairs.forEach(([cfg, txt, isMono]) => {
+      ctx.fillStyle = cfg.color;
+      ctx.font = isMono ? `bold ${cfg.fontSize}px monospace` : `600 ${cfg.fontSize}px sans-serif`;
+      drawFittedText(ctx, txt, px(cfg.x), py(cfg.y) + cfg.fontSize, px(cfg.w), cfg.fontSize + 4, 1);
     });
 
     // 5. 2 Pill Personality Badges (Hero & Relic)
-    if (heroImg) ctx.drawImage(heroImg, 62, 504, 42, 42);
-    ctx.fillStyle = '#FFF4D9';
-    ctx.font = 'bold 14px sans-serif';
-    drawFittedText(ctx, props.heroTitle || 'Hero Nusantara', 112, 530, 290, 16, 1);
+    if (heroImg) ctx.drawImage(heroImg, px(L.heroBadge.x) - 44, py(L.heroBadge.y), 40, 40);
+    ctx.fillStyle = L.heroBadge.color;
+    ctx.font = `bold ${L.heroBadge.fontSize}px sans-serif`;
+    drawFittedText(
+      ctx,
+      props.heroTitle || 'Hero Nusantara',
+      px(L.heroBadge.x),
+      py(L.heroBadge.y) + L.heroBadge.fontSize + 4,
+      px(L.heroBadge.w),
+      L.heroBadge.fontSize + 3,
+      1
+    );
 
-    if (relicImg) ctx.drawImage(relicImg, 424, 504, 42, 42);
-    ctx.fillStyle = '#FDE68A';
-    ctx.font = 'bold 14px sans-serif';
-    drawFittedText(ctx, props.relicTitle || 'Relic Nusantara', 474, 530, 310, 16, 1);
+    if (relicImg) ctx.drawImage(relicImg, px(L.relicBadge.x) - 44, py(L.relicBadge.y), 40, 40);
+    ctx.fillStyle = L.relicBadge.color;
+    ctx.font = `bold ${L.relicBadge.fontSize}px sans-serif`;
+    drawFittedText(
+      ctx,
+      props.relicTitle || 'Relic Nusantara',
+      px(L.relicBadge.x),
+      py(L.relicBadge.y) + L.relicBadge.fontSize + 4,
+      px(L.relicBadge.w),
+      L.relicBadge.fontSize + 3,
+      1
+    );
 
     // 6. 4 Hashtag Pills
     const tplTags = (props.interestTags && props.interestTags.length > 0
       ? props.interestTags
       : ['Spiritualitas', 'Literasi', 'Teknologi', 'Karya']
     ).slice(0, 4);
-    const pillX = [94, 276, 458, 640];
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 13px sans-serif';
+    const tagCfgs = [L.tag1, L.tag2, L.tag3, L.tag4];
     tplTags.forEach((tag, i) => {
-      const cleanTag = tag.replace(/^#/, '');
-      drawFittedText(ctx, cleanTag, pillX[i], 591, 130, 15, 1);
+      const cfg = tagCfgs[i];
+      if (!cfg) return;
+      ctx.fillStyle = cfg.color;
+      ctx.font = `bold ${cfg.fontSize}px sans-serif`;
+      drawFittedText(ctx, tag.replace(/^#/, ''), px(cfg.x), py(cfg.y) + cfg.fontSize, px(cfg.w), cfg.fontSize + 2, 1);
     });
 
-    // 7. QR Code dengan Logo KSI di Tengah (Slot Kanan)
+    // 7. QR Code dengan Logo KSI di Tengah
+    const qrX = px(L.qrCode.x);
+    const qrY = py(L.qrCode.y);
+    const qrW = px(L.qrCode.w);
+    const qrH = py(L.qrCode.h);
+    const qrSize = Math.min(qrW, qrH);
+    const qrOffsetX = qrX + (qrW - qrSize) / 2;
+    const qrOffsetY = qrY + (qrH - qrSize) / 2;
     if (qrImg) {
-      ctx.drawImage(qrImg, 944, 240, 174, 174);
+      ctx.drawImage(qrImg, qrOffsetX, qrOffsetY, qrSize, qrSize);
     }
     if (emblemImg) {
-      drawRoundedRect(ctx, 1011, 307, 40, 40, 9);
+      const embSize = Math.round(qrSize * 0.23);
+      const embPad = 4;
+      drawRoundedRect(
+        ctx,
+        qrOffsetX + (qrSize - embSize) / 2 - embPad,
+        qrOffsetY + (qrSize - embSize) / 2 - embPad,
+        embSize + embPad * 2,
+        embSize + embPad * 2,
+        8
+      );
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.drawImage(emblemImg, 1015, 311, 32, 32);
+      ctx.drawImage(
+        emblemImg,
+        qrOffsetX + (qrSize - embSize) / 2,
+        qrOffsetY + (qrSize - embSize) / 2,
+        embSize,
+        embSize
+      );
     }
 
-    // 8. Tanggal Daftar (Pojok Kanan Bawah)
-    ctx.fillStyle = '#062B48';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(formatIndonesianIsoDate(props.registrationDate), 1064, 608);
+    // 8. Tanggal Daftar
+    ctx.fillStyle = L.tanggalDaftar.color;
+    ctx.font = `bold ${L.tanggalDaftar.fontSize}px sans-serif`;
+    ctx.textAlign = L.tanggalDaftar.align || 'center';
+    const regX =
+      L.tanggalDaftar.align === 'left'
+        ? px(L.tanggalDaftar.x)
+        : px(L.tanggalDaftar.x + L.tanggalDaftar.w / 2);
+    ctx.fillText(formatIndonesianIsoDate(props.registrationDate), regX, py(L.tanggalDaftar.y) + L.tanggalDaftar.fontSize);
     ctx.textAlign = 'left';
 
     const mime = options?.mimeType || 'image/png';
@@ -627,25 +703,38 @@ export function PersonaCard(props: PersonaCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const qrWrapRef = useRef<HTMLDivElement>(null);
   const [fetchedTemplateUrl, setFetchedTemplateUrl] = useState(props.templateUrl || '');
+  const [fetchedLayout, setFetchedLayout] = useState<Partial<CardTemplateLayout> | null>(
+    props.layout || null
+  );
 
   useEffect(() => {
-    if (props.templateUrl) {
+    if (props.templateUrl && props.layout) {
       setFetchedTemplateUrl(props.templateUrl);
+      setFetchedLayout(props.layout);
       return;
     }
     let active = true;
     fetchPublicConfig().then((cfg) => {
-      if (active && cfg.card_template_url) {
+      if (!active) return;
+      if (!props.templateUrl && cfg.card_template_url) {
         setFetchedTemplateUrl(cfg.card_template_url);
+      }
+      if (!props.layout && cfg.card_template_layout) {
+        setFetchedLayout(cfg.card_template_layout);
       }
     });
     return () => {
       active = false;
     };
-  }, [props.templateUrl]);
+  }, [props.templateUrl, props.layout]);
 
   const effectiveTemplateUrl = props.templateUrl || fetchedTemplateUrl;
-  const exportProps: PersonaCardProps = { ...props, templateUrl: effectiveTemplateUrl };
+  const L = mergeCardLayout(props.layout || fetchedLayout);
+  const exportProps: PersonaCardProps = {
+    ...props,
+    templateUrl: effectiveTemplateUrl,
+    layout: L,
+  };
 
   const cleanWa = props.noWhatsapp.replace(/[^0-9]/g, '');
   const inquiryUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
@@ -783,13 +872,30 @@ export function PersonaCard(props: PersonaCardProps) {
             className="h-full w-full object-fill select-none"
           />
 
-          {/* ID Anggota (Kanan Atas) */}
-          <div className="absolute left-[76.5%] top-[8.2%] w-[19%] truncate font-mono text-[10px] sm:text-sm md:text-base font-extrabold text-[#FFF4D9]">
+          {/* ID Anggota */}
+          <div
+            style={{
+              left: `${L.memberId.x}%`,
+              top: `${L.memberId.y}%`,
+              width: `${L.memberId.w}%`,
+              color: L.memberId.color,
+              textAlign: L.memberId.align || 'left',
+            }}
+            className="absolute truncate font-mono text-[10px] sm:text-sm md:text-base font-extrabold"
+          >
             {props.memberId}
           </div>
 
-          {/* Avatar Box (Kiri) */}
-          <div className="absolute left-[4.2%] top-[32%] h-[19.2%] w-[10.8%] overflow-hidden rounded-xl sm:rounded-2xl">
+          {/* Avatar Box */}
+          <div
+            style={{
+              left: `${L.avatar.x}%`,
+              top: `${L.avatar.y}%`,
+              width: `${L.avatar.w}%`,
+              height: `${L.avatar.h}%`,
+            }}
+            className="absolute overflow-hidden rounded-xl sm:rounded-2xl"
+          >
             {props.avatarUrl ? (
               <img
                 src={props.avatarUrl}
@@ -804,31 +910,67 @@ export function PersonaCard(props: PersonaCardProps) {
           </div>
 
           {/* Nama Lengkap & Panggilan */}
-          <div className="absolute left-[17.2%] top-[33.5%] w-[45%]">
-            <p className="truncate font-heading text-xs sm:text-lg md:text-2xl font-extrabold text-[#FFF4D9]">
-              {props.namaLengkap}
-            </p>
-            <p className="truncate text-[10px] sm:text-sm md:text-base italic font-bold text-[#E7AD32]">
-              &ldquo;{props.namaPanggilan}&rdquo;
-            </p>
+          <div
+            style={{
+              left: `${L.namaLengkap.x}%`,
+              top: `${L.namaLengkap.y}%`,
+              width: `${L.namaLengkap.w}%`,
+              color: L.namaLengkap.color,
+            }}
+            className="absolute truncate font-heading text-xs sm:text-lg md:text-2xl font-extrabold"
+          >
+            {props.namaLengkap}
+          </div>
+          <div
+            style={{
+              left: `${L.namaPanggilan.x}%`,
+              top: `${L.namaPanggilan.y}%`,
+              width: `${L.namaPanggilan.w}%`,
+              color: L.namaPanggilan.color,
+            }}
+            className="absolute truncate text-[10px] sm:text-sm md:text-base italic font-bold"
+          >
+            &ldquo;{props.namaPanggilan}&rdquo;
           </div>
 
           {/* 4 Baris Info Personal */}
-          <div className="absolute left-[8%] top-[55.5%] w-[48%] space-y-[1.2%] text-[8px] sm:text-xs md:text-sm font-semibold text-[#FFF4D9]">
-            <p className="truncate">{props.asalDaerah || 'Nusantara'}</p>
-            <p className="truncate font-mono font-bold text-[#A7F3D0]">{formattedPhone}</p>
-            <p className="truncate">
-              {props.kategoriKegiatan}
-              {props.namaWadah ? ` • ${props.namaWadah}` : ''}
-            </p>
-            <p className="truncate">{formattedDobWeton}</p>
+          <div
+            style={{ left: `${L.asalDaerah.x}%`, top: `${L.asalDaerah.y}%`, width: `${L.asalDaerah.w}%`, color: L.asalDaerah.color }}
+            className="absolute truncate text-[8px] sm:text-xs md:text-sm font-semibold"
+          >
+            {props.asalDaerah || 'Nusantara'}
+          </div>
+          <div
+            style={{ left: `${L.noWhatsapp.x}%`, top: `${L.noWhatsapp.y}%`, width: `${L.noWhatsapp.w}%`, color: L.noWhatsapp.color }}
+            className="absolute truncate font-mono text-[8px] sm:text-xs md:text-sm font-bold"
+          >
+            {formattedPhone}
+          </div>
+          <div
+            style={{ left: `${L.inquiry.x}%`, top: `${L.inquiry.y}%`, width: `${L.inquiry.w}%`, color: L.inquiry.color }}
+            className="absolute truncate text-[8px] sm:text-xs md:text-sm font-semibold"
+          >
+            {props.kategoriKegiatan}
+            {props.namaWadah ? ` • ${props.namaWadah}` : ''}
+          </div>
+          <div
+            style={{ left: `${L.lahirWeton.x}%`, top: `${L.lahirWeton.y}%`, width: `${L.lahirWeton.w}%`, color: L.lahirWeton.color }}
+            className="absolute truncate text-[8px] sm:text-xs md:text-sm font-semibold"
+          >
+            {formattedDobWeton}
           </div>
 
           {/* 2 Personality Pills */}
-          <div className="absolute left-[9.3%] top-[76.2%] w-[24%] truncate text-[8px] sm:text-xs font-bold text-[#FFF4D9]">
+          <div
+            style={{ left: `${L.heroBadge.x}%`, top: `${L.heroBadge.y}%`, width: `${L.heroBadge.w}%`, color: L.heroBadge.color }}
+            className="absolute truncate text-[8px] sm:text-xs font-bold"
+          >
             {props.heroTitle || 'Hero Nusantara'}
           </div>
-          <div className="absolute left-[39.5%] top-[76.2%] w-[25%] truncate text-[8px] sm:text-xs font-bold text-[#FDE68A]">
+          <div
+            style={{ left: `${L.relicBadge.x}%`, top: `${L.relicBadge.y}%`, width: `${L.relicBadge.w}%`, color: L.relicBadge.color }}
+            className="absolute truncate text-[8px] sm:text-xs font-bold"
+          >
             {props.relicTitle || 'Relic Nusantara'}
           </div>
 
@@ -839,12 +981,13 @@ export function PersonaCard(props: PersonaCardProps) {
           )
             .slice(0, 4)
             .map((tag, i) => {
-              const leftPct = ['7.8%', '23%', '38.2%', '53.3%'][i];
+              const cfg = [L.tag1, L.tag2, L.tag3, L.tag4][i];
+              if (!cfg) return null;
               return (
                 <div
                   key={tag}
-                  style={{ left: leftPct }}
-                  className="absolute top-[85.8%] w-[11%] truncate text-[7px] sm:text-[11px] font-bold text-white"
+                  style={{ left: `${cfg.x}%`, top: `${cfg.y}%`, width: `${cfg.w}%`, color: cfg.color }}
+                  className="absolute truncate text-[7px] sm:text-[11px] font-bold"
                 >
                   {tag.replace(/^#/, '')}
                 </div>
@@ -854,7 +997,13 @@ export function PersonaCard(props: PersonaCardProps) {
           {/* QR Code berlogo KSI di Tengah */}
           <div
             ref={qrWrapRef}
-            className="absolute left-[78.6%] top-[35.5%] flex h-[25.8%] w-[14.5%] items-center justify-center rounded-lg bg-white p-1"
+            style={{
+              left: `${L.qrCode.x}%`,
+              top: `${L.qrCode.y}%`,
+              width: `${L.qrCode.w}%`,
+              height: `${L.qrCode.h}%`,
+            }}
+            className="absolute flex items-center justify-center rounded-lg bg-white p-1"
           >
             <QRCodeSVG
               value={inquiryUrl}
@@ -871,8 +1020,17 @@ export function PersonaCard(props: PersonaCardProps) {
             />
           </div>
 
-          {/* Tanggal Daftar (Kanan Bawah) */}
-          <div className="absolute left-[82.5%] top-[88.2%] w-[13%] text-center text-[8px] sm:text-xs font-extrabold text-[#062B48]">
+          {/* Tanggal Daftar */}
+          <div
+            style={{
+              left: `${L.tanggalDaftar.x}%`,
+              top: `${L.tanggalDaftar.y}%`,
+              width: `${L.tanggalDaftar.w}%`,
+              color: L.tanggalDaftar.color,
+              textAlign: L.tanggalDaftar.align || 'center',
+            }}
+            className="absolute truncate text-[8px] sm:text-xs font-extrabold"
+          >
             {formattedRegDate}
           </div>
         </div>

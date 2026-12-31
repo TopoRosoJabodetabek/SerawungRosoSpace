@@ -372,6 +372,7 @@ export default function JoinSerawungPage() {
         },
         registrationDate: new Date().toISOString().slice(0, 10),
         templateUrl: pubCfg.card_template_url || undefined,
+        layout: pubCfg.card_template_layout || undefined,
       });
 
       swalShowLoadingProgress(

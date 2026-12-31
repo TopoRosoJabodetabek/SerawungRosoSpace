@@ -25,6 +25,8 @@ export interface VisitorStats {
 const RAW_API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const PROD_WORKERS_URL = 'https://serawung-roso-backend.toporoso-jabodetabek-hq.workers.dev';
 
+import type { CardTemplateLayout } from './cardLayout';
+
 export const API_BASE =
   RAW_API_BASE && !RAW_API_BASE.endsWith('.') && RAW_API_BASE.includes('.')
     ? RAW_API_BASE
@@ -422,20 +424,28 @@ export interface AdminConfigItem {
 export async function fetchPublicConfig(): Promise<{
   admin_whatsapp: string;
   card_template_url: string;
+  card_template_layout: Partial<CardTemplateLayout> | null;
 }> {
   try {
     const res = await fetch(`${API_BASE}/api/config/public`, { cache: 'no-store' });
-    if (!res.ok) return { admin_whatsapp: '6285772653454', card_template_url: '' };
+    if (!res.ok) {
+      return { admin_whatsapp: '6285772653454', card_template_url: '', card_template_layout: null };
+    }
     const json = (await res.json()) as {
       ok?: boolean;
-      data?: { admin_whatsapp?: string; card_template_url?: string };
+      data?: {
+        admin_whatsapp?: string;
+        card_template_url?: string;
+        card_template_layout?: Partial<CardTemplateLayout> | null;
+      };
     };
     return {
       admin_whatsapp: json.data?.admin_whatsapp || '6285772653454',
       card_template_url: json.data?.card_template_url || '',
+      card_template_layout: json.data?.card_template_layout || null,
     };
   } catch {
-    return { admin_whatsapp: '6285772653454', card_template_url: '' };
+    return { admin_whatsapp: '6285772653454', card_template_url: '', card_template_layout: null };
   }
 }
 

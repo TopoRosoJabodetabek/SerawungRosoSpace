@@ -49,13 +49,18 @@ function extractDriveId(url?: string): string {
 
 app.get('/api/config/public', async (c) => {
   const cacheKey = 'cache:admin_config:public';
-  const cached = await c.env.SERAWUNG_KV.get<{ admin_whatsapp: string; card_template_url?: string }>(cacheKey, 'json');
+  const cached = await c.env.SERAWUNG_KV.get<{
+    admin_whatsapp: string;
+    card_template_url?: string;
+    card_template_layout?: Record<string, unknown> | null;
+  }>(cacheKey, 'json');
   if (cached?.admin_whatsapp) {
     return c.json({ ok: true, data: cached });
   }
 
   let adminWhatsapp = '6285772653454';
   let cardTemplateUrl = '';
+  let cardTemplateLayout: Record<string, unknown> | null = null;
   try {
     const cfgRes = await gasGet<Array<{ config_key: string; config_value: string }>>(
       c.env,
@@ -74,12 +79,24 @@ app.get('/api/config/public', async (c) => {
         const origin = new URL(c.req.url).origin;
         cardTemplateUrl = driveId ? `${origin}/api/media/drive/${driveId}` : rawTpl;
       }
+      const foundLayout = cfgRes.data.find((item) => item.config_key === 'card_template_layout');
+      if (foundLayout?.config_value) {
+        try {
+          cardTemplateLayout = JSON.parse(String(foundLayout.config_value)) as Record<string, unknown>;
+        } catch {
+          cardTemplateLayout = null;
+        }
+      }
     }
   } catch {
     // Fallback ke default jika GAS belum merespons
   }
 
-  const data = { admin_whatsapp: adminWhatsapp, card_template_url: cardTemplateUrl };
+  const data = {
+    admin_whatsapp: adminWhatsapp,
+    card_template_url: cardTemplateUrl,
+    card_template_layout: cardTemplateLayout,
+  };
   await c.env.SERAWUNG_KV.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
   return c.json({ ok: true, data });
 });
