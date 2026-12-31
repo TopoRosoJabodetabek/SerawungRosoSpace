@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import QRCode from 'qrcode';
 import {
   Briefcase,
   Calendar,
@@ -248,33 +249,62 @@ export async function generatePersonaCardPngBase64(
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
+  const cleanWa = props.noWhatsapp.replace(/[^0-9]/g, '');
+  const inquiryUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+    `Salam Roso ${props.namaPanggilan || props.namaLengkap}, saya terhubung lewat Kartu Sahabat Roso KSI (${props.memberId}).`
+  )}`;
+
+  const qrPromise = options?.qrSvgElement
+    ? svgElementToImage(options.qrSvgElement)
+    : QRCode.toDataURL(inquiryUrl, {
+        errorCorrectionLevel: 'H',
+        margin: 1,
+        width: 320,
+        color: { dark: '#062B48', light: '#FFFFFF' },
+      })
+        .then((url) => loadCanvasImage(url))
+        .catch(() => null);
+
   const [emblemImg, avatarImg, heroImg, relicImg, qrImg, templateImg] = await Promise.all([
     loadCanvasImage('/favicon-emblem.webp'),
     loadCanvasImage(props.avatarUrl),
     loadCanvasImage(props.heroAvatarUrl),
     loadCanvasImage(props.relicUrl),
-    svgElementToImage(options?.qrSvgElement || null),
+    qrPromise,
     loadCanvasImage(props.templateUrl),
   ]);
 
-  // MODE TEMPLATE CUSTOM: Background penuh dari Admin Upload, engine hanya menempelkan data di atasnya sesuai konstanta Layout!
+  // MODE TEMPLATE CUSTOM: Background penuh dari Admin Upload, engine hanya menempelkan data di atasnya sesuai konstanta Layout (1:1 dengan Editor)!
   if (templateImg) {
     const L = mergeCardLayout(props.layout);
     const px = (pct: number) => (pct / 100) * 1200;
     const py = (pct: number) => (pct / 100) * 675;
 
     ctx.drawImage(templateImg, 0, 0, 1200, 675);
+    ctx.save();
+    ctx.textBaseline = 'top';
+
+    const drawSingleLineFit = (
+      text: string,
+      x: number,
+      y: number,
+      maxW: number,
+      align: CanvasTextAlign = 'left'
+    ) => {
+      let out = text;
+      while (ctx.measureText(out).width > maxW && out.length > 3) {
+        out = `${out.slice(0, -2)}…`;
+      }
+      ctx.textAlign = align;
+      const drawX = align === 'center' ? x + maxW / 2 : align === 'right' ? x + maxW : x;
+      ctx.fillText(out, drawX, y);
+      ctx.textAlign = 'left';
+    };
 
     // 1. ID ANGGOTA
     ctx.fillStyle = L.memberId.color;
     ctx.font = `bold ${L.memberId.fontSize}px monospace`;
-    ctx.textAlign = L.memberId.align || 'left';
-    ctx.fillText(
-      props.memberId,
-      L.memberId.align === 'center' ? px(L.memberId.x + L.memberId.w / 2) : px(L.memberId.x),
-      py(L.memberId.y) + L.memberId.fontSize
-    );
-    ctx.textAlign = 'left';
+    drawSingleLineFit(props.memberId, px(L.memberId.x), py(L.memberId.y), px(L.memberId.w), L.memberId.align || 'left');
 
     // 2. Avatar Box
     const tAvX = px(L.avatar.x);
@@ -294,7 +324,7 @@ export async function generatePersonaCardPngBase64(
       ctx.fillText(
         (props.namaPanggilan || props.namaLengkap || 'SR').slice(0, 2).toUpperCase(),
         tAvX + tAvW / 2,
-        tAvY + tAvH * 0.62
+        tAvY + tAvH * 0.35
       );
       ctx.textAlign = 'left';
     }
@@ -302,22 +332,22 @@ export async function generatePersonaCardPngBase64(
     // 3. Nama Lengkap & Panggilan
     ctx.fillStyle = L.namaLengkap.color;
     ctx.font = `bold ${L.namaLengkap.fontSize}px sans-serif`;
-    drawFittedText(
-      ctx,
+    drawSingleLineFit(
       props.namaLengkap || 'Sahabat Roso',
       px(L.namaLengkap.x),
-      py(L.namaLengkap.y) + L.namaLengkap.fontSize,
+      py(L.namaLengkap.y),
       px(L.namaLengkap.w),
-      L.namaLengkap.fontSize + 4,
-      2
+      L.namaLengkap.align || 'left'
     );
 
     ctx.fillStyle = L.namaPanggilan.color;
     ctx.font = `italic bold ${L.namaPanggilan.fontSize}px sans-serif`;
-    ctx.fillText(
+    drawSingleLineFit(
       `"${props.namaPanggilan || 'Sahabat Roso'}"`,
       px(L.namaPanggilan.x),
-      py(L.namaPanggilan.y) + L.namaPanggilan.fontSize
+      py(L.namaPanggilan.y),
+      px(L.namaPanggilan.w),
+      L.namaPanggilan.align || 'left'
     );
 
     // 4. 4 Baris Info (Lokasi, WhatsApp, Inquiry, Lahir | Weton)
@@ -335,35 +365,17 @@ export async function generatePersonaCardPngBase64(
     infoPairs.forEach(([cfg, txt, isMono]) => {
       ctx.fillStyle = cfg.color;
       ctx.font = isMono ? `bold ${cfg.fontSize}px monospace` : `600 ${cfg.fontSize}px sans-serif`;
-      drawFittedText(ctx, txt, px(cfg.x), py(cfg.y) + cfg.fontSize, px(cfg.w), cfg.fontSize + 4, 1);
+      drawSingleLineFit(txt, px(cfg.x), py(cfg.y), px(cfg.w), cfg.align || 'left');
     });
 
     // 5. 2 Pill Personality Badges (Hero & Relic)
-    if (heroImg) ctx.drawImage(heroImg, px(L.heroBadge.x) - 44, py(L.heroBadge.y), 40, 40);
     ctx.fillStyle = L.heroBadge.color;
     ctx.font = `bold ${L.heroBadge.fontSize}px sans-serif`;
-    drawFittedText(
-      ctx,
-      props.heroTitle || 'Hero Nusantara',
-      px(L.heroBadge.x),
-      py(L.heroBadge.y) + L.heroBadge.fontSize + 4,
-      px(L.heroBadge.w),
-      L.heroBadge.fontSize + 3,
-      1
-    );
+    drawSingleLineFit(props.heroTitle || 'Hero Nusantara', px(L.heroBadge.x), py(L.heroBadge.y), px(L.heroBadge.w));
 
-    if (relicImg) ctx.drawImage(relicImg, px(L.relicBadge.x) - 44, py(L.relicBadge.y), 40, 40);
     ctx.fillStyle = L.relicBadge.color;
     ctx.font = `bold ${L.relicBadge.fontSize}px sans-serif`;
-    drawFittedText(
-      ctx,
-      props.relicTitle || 'Relic Nusantara',
-      px(L.relicBadge.x),
-      py(L.relicBadge.y) + L.relicBadge.fontSize + 4,
-      px(L.relicBadge.w),
-      L.relicBadge.fontSize + 3,
-      1
-    );
+    drawSingleLineFit(props.relicTitle || 'Relic Nusantara', px(L.relicBadge.x), py(L.relicBadge.y), px(L.relicBadge.w));
 
     // 6. 4 Hashtag Pills
     const tplTags = (props.interestTags && props.interestTags.length > 0
@@ -376,7 +388,7 @@ export async function generatePersonaCardPngBase64(
       if (!cfg) return;
       ctx.fillStyle = cfg.color;
       ctx.font = `bold ${cfg.fontSize}px sans-serif`;
-      drawFittedText(ctx, tag.replace(/^#/, ''), px(cfg.x), py(cfg.y) + cfg.fontSize, px(cfg.w), cfg.fontSize + 2, 1);
+      drawSingleLineFit(tag.replace(/^#/, ''), px(cfg.x), py(cfg.y), px(cfg.w));
     });
 
     // 7. QR Code dengan Logo KSI di Tengah
@@ -415,14 +427,15 @@ export async function generatePersonaCardPngBase64(
     // 8. Tanggal Daftar
     ctx.fillStyle = L.tanggalDaftar.color;
     ctx.font = `bold ${L.tanggalDaftar.fontSize}px sans-serif`;
-    ctx.textAlign = L.tanggalDaftar.align || 'center';
-    const regX =
-      L.tanggalDaftar.align === 'left'
-        ? px(L.tanggalDaftar.x)
-        : px(L.tanggalDaftar.x + L.tanggalDaftar.w / 2);
-    ctx.fillText(formatIndonesianIsoDate(props.registrationDate), regX, py(L.tanggalDaftar.y) + L.tanggalDaftar.fontSize);
-    ctx.textAlign = 'left';
+    drawSingleLineFit(
+      formatIndonesianIsoDate(props.registrationDate),
+      px(L.tanggalDaftar.x),
+      py(L.tanggalDaftar.y),
+      px(L.tanggalDaftar.w),
+      L.tanggalDaftar.align || 'center'
+    );
 
+    ctx.restore();
     const mime = options?.mimeType || 'image/png';
     return canvas.toDataURL(mime, 0.96);
   }
@@ -702,10 +715,25 @@ export async function generatePersonaCardPngBase64(
 export function PersonaCard(props: PersonaCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const qrWrapRef = useRef<HTMLDivElement>(null);
+  const [cardWidth, setCardWidth] = useState(900);
   const [fetchedTemplateUrl, setFetchedTemplateUrl] = useState(props.templateUrl || '');
   const [fetchedLayout, setFetchedLayout] = useState<Partial<CardTemplateLayout> | null>(
     props.layout || null
   );
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const update = () => {
+      if (el.clientWidth > 0) setCardWidth(el.clientWidth);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fetchedTemplateUrl, props.templateUrl]);
+
+  const cardScale = cardWidth / 1200;
 
   useEffect(() => {
     if (props.templateUrl && props.layout) {
@@ -879,9 +907,10 @@ export function PersonaCard(props: PersonaCardProps) {
               top: `${L.memberId.y}%`,
               width: `${L.memberId.w}%`,
               color: L.memberId.color,
+              fontSize: `${Math.max(7, L.memberId.fontSize * cardScale)}px`,
               textAlign: L.memberId.align || 'left',
             }}
-            className="absolute truncate font-mono text-[10px] sm:text-sm md:text-base font-extrabold"
+            className="absolute truncate font-mono leading-none font-extrabold"
           >
             {props.memberId}
           </div>
@@ -916,8 +945,9 @@ export function PersonaCard(props: PersonaCardProps) {
               top: `${L.namaLengkap.y}%`,
               width: `${L.namaLengkap.w}%`,
               color: L.namaLengkap.color,
+              fontSize: `${Math.max(8, L.namaLengkap.fontSize * cardScale)}px`,
             }}
-            className="absolute truncate font-heading text-xs sm:text-lg md:text-2xl font-extrabold"
+            className="absolute truncate font-heading leading-none font-extrabold"
           >
             {props.namaLengkap}
           </div>
@@ -927,49 +957,50 @@ export function PersonaCard(props: PersonaCardProps) {
               top: `${L.namaPanggilan.y}%`,
               width: `${L.namaPanggilan.w}%`,
               color: L.namaPanggilan.color,
+              fontSize: `${Math.max(7, L.namaPanggilan.fontSize * cardScale)}px`,
             }}
-            className="absolute truncate text-[10px] sm:text-sm md:text-base italic font-bold"
+            className="absolute truncate leading-none italic font-bold"
           >
             &ldquo;{props.namaPanggilan}&rdquo;
           </div>
 
           {/* 4 Baris Info Personal */}
           <div
-            style={{ left: `${L.asalDaerah.x}%`, top: `${L.asalDaerah.y}%`, width: `${L.asalDaerah.w}%`, color: L.asalDaerah.color }}
-            className="absolute truncate text-[8px] sm:text-xs md:text-sm font-semibold"
+            style={{ left: `${L.asalDaerah.x}%`, top: `${L.asalDaerah.y}%`, width: `${L.asalDaerah.w}%`, color: L.asalDaerah.color, fontSize: `${Math.max(6, L.asalDaerah.fontSize * cardScale)}px` }}
+            className="absolute truncate leading-none font-semibold"
           >
             {props.asalDaerah || 'Nusantara'}
           </div>
           <div
-            style={{ left: `${L.noWhatsapp.x}%`, top: `${L.noWhatsapp.y}%`, width: `${L.noWhatsapp.w}%`, color: L.noWhatsapp.color }}
-            className="absolute truncate font-mono text-[8px] sm:text-xs md:text-sm font-bold"
+            style={{ left: `${L.noWhatsapp.x}%`, top: `${L.noWhatsapp.y}%`, width: `${L.noWhatsapp.w}%`, color: L.noWhatsapp.color, fontSize: `${Math.max(6, L.noWhatsapp.fontSize * cardScale)}px` }}
+            className="absolute truncate font-mono leading-none font-bold"
           >
             {formattedPhone}
           </div>
           <div
-            style={{ left: `${L.inquiry.x}%`, top: `${L.inquiry.y}%`, width: `${L.inquiry.w}%`, color: L.inquiry.color }}
-            className="absolute truncate text-[8px] sm:text-xs md:text-sm font-semibold"
+            style={{ left: `${L.inquiry.x}%`, top: `${L.inquiry.y}%`, width: `${L.inquiry.w}%`, color: L.inquiry.color, fontSize: `${Math.max(6, L.inquiry.fontSize * cardScale)}px` }}
+            className="absolute truncate leading-none font-semibold"
           >
             {props.kategoriKegiatan}
             {props.namaWadah ? ` • ${props.namaWadah}` : ''}
           </div>
           <div
-            style={{ left: `${L.lahirWeton.x}%`, top: `${L.lahirWeton.y}%`, width: `${L.lahirWeton.w}%`, color: L.lahirWeton.color }}
-            className="absolute truncate text-[8px] sm:text-xs md:text-sm font-semibold"
+            style={{ left: `${L.lahirWeton.x}%`, top: `${L.lahirWeton.y}%`, width: `${L.lahirWeton.w}%`, color: L.lahirWeton.color, fontSize: `${Math.max(6, L.lahirWeton.fontSize * cardScale)}px` }}
+            className="absolute truncate leading-none font-semibold"
           >
             {formattedDobWeton}
           </div>
 
           {/* 2 Personality Pills */}
           <div
-            style={{ left: `${L.heroBadge.x}%`, top: `${L.heroBadge.y}%`, width: `${L.heroBadge.w}%`, color: L.heroBadge.color }}
-            className="absolute truncate text-[8px] sm:text-xs font-bold"
+            style={{ left: `${L.heroBadge.x}%`, top: `${L.heroBadge.y}%`, width: `${L.heroBadge.w}%`, color: L.heroBadge.color, fontSize: `${Math.max(6, L.heroBadge.fontSize * cardScale)}px` }}
+            className="absolute truncate leading-none font-bold"
           >
             {props.heroTitle || 'Hero Nusantara'}
           </div>
           <div
-            style={{ left: `${L.relicBadge.x}%`, top: `${L.relicBadge.y}%`, width: `${L.relicBadge.w}%`, color: L.relicBadge.color }}
-            className="absolute truncate text-[8px] sm:text-xs font-bold"
+            style={{ left: `${L.relicBadge.x}%`, top: `${L.relicBadge.y}%`, width: `${L.relicBadge.w}%`, color: L.relicBadge.color, fontSize: `${Math.max(6, L.relicBadge.fontSize * cardScale)}px` }}
+            className="absolute truncate leading-none font-bold"
           >
             {props.relicTitle || 'Relic Nusantara'}
           </div>
@@ -986,8 +1017,8 @@ export function PersonaCard(props: PersonaCardProps) {
               return (
                 <div
                   key={tag}
-                  style={{ left: `${cfg.x}%`, top: `${cfg.y}%`, width: `${cfg.w}%`, color: cfg.color }}
-                  className="absolute truncate text-[7px] sm:text-[11px] font-bold"
+                  style={{ left: `${cfg.x}%`, top: `${cfg.y}%`, width: `${cfg.w}%`, color: cfg.color, fontSize: `${Math.max(6, cfg.fontSize * cardScale)}px` }}
+                  className="absolute truncate leading-none font-bold"
                 >
                   {tag.replace(/^#/, '')}
                 </div>
@@ -1027,9 +1058,10 @@ export function PersonaCard(props: PersonaCardProps) {
               top: `${L.tanggalDaftar.y}%`,
               width: `${L.tanggalDaftar.w}%`,
               color: L.tanggalDaftar.color,
+              fontSize: `${Math.max(6, L.tanggalDaftar.fontSize * cardScale)}px`,
               textAlign: L.tanggalDaftar.align || 'center',
             }}
-            className="absolute truncate text-[8px] sm:text-xs font-extrabold"
+            className="absolute truncate leading-none font-extrabold"
           >
             {formattedRegDate}
           </div>

@@ -45,6 +45,7 @@ export function CardLayoutEditor({
 }: CardLayoutEditorProps) {
   const [draft, setDraft] = useState<CardTemplateLayout>(layout);
   const [selectedKey, setSelectedKey] = useState<CardFieldKey>('namaLengkap');
+  const [stageWidth, setStageWidth] = useState(744);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragStateRef = useRef<{
     key: CardFieldKey;
@@ -61,6 +62,18 @@ export function CardLayoutEditor({
   useEffect(() => {
     setDraft(layout);
   }, [layout]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => {
+      if (el.clientWidth > 0) setStageWidth(el.clientWidth);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     function handlePointerMove(e: PointerEvent) {
@@ -103,7 +116,7 @@ export function CardLayoutEditor({
   }, []);
 
   const selected = draft[selectedKey];
-  const stageScale = 0.62; // Skala font preview agar proporsional di editor
+  const stageScale = stageWidth / 1200; // 1:1 dengan kanvas export 1200x675
 
   function updateSelected(patch: Partial<CardTemplateLayout[CardFieldKey]>) {
     setDraft((prev) => ({
@@ -221,8 +234,8 @@ export function CardLayoutEditor({
                 </div>
               ) : (
                 <div
-                  style={{ fontSize: `${Math.max(8, Math.round(cfg.fontSize * stageScale))}px` }}
-                  className="truncate px-1 leading-tight font-bold"
+                  style={{ fontSize: `${Math.max(6, cfg.fontSize * stageScale)}px` }}
+                  className="truncate leading-none font-bold"
                 >
                   {SAMPLE_PREVIEW[key]}
                 </div>
