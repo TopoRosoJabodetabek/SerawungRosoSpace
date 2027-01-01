@@ -26,12 +26,10 @@ const SAMPLE_PREVIEW: Record<CardFieldKey, string> = {
   noWhatsapp: '+62 851-7746-6967',
   inquiry: 'Bisnis / Berwirausaha • Toporoso',
   lahirWeton: '07 Juni 1994 | Selasa Pahing (Neptu 12)',
+  heroImage: 'HERO',
+  relicImage: 'RELIC',
   heroBadge: 'STHIRA — The Architect',
   relicBadge: 'Nirvana Core (Solar)',
-  tag1: 'Spiritualitas',
-  tag2: 'Literasi',
-  tag3: 'Teknologi',
-  tag4: 'Creativity',
   qrCode: 'QR',
   tanggalDaftar: '31 Desember 2026',
 };
@@ -95,7 +93,11 @@ export function CardLayoutEditor({
         }
         const nextW = Math.max(4, Math.min(90, Number((ds.origW + dxPct).toFixed(1))));
         const nextH = Math.max(2.5, Math.min(60, Number((ds.origH + dyPct).toFixed(1))));
-        const isBoxOnly = ds.key === 'avatar' || ds.key === 'qrCode';
+        const isBoxOnly =
+          ds.key === 'avatar' ||
+          ds.key === 'qrCode' ||
+          ds.key === 'heroImage' ||
+          ds.key === 'relicImage';
         const nextFontSize = isBoxOnly
           ? cur.fontSize
           : Math.max(8, Math.min(64, Math.round(ds.origFontSize + dyPct * 1.1)));
@@ -200,7 +202,13 @@ export function CardLayoutEditor({
                 left: `${cfg.x}%`,
                 top: `${cfg.y}%`,
                 width: `${cfg.w}%`,
-                height: key === 'avatar' || key === 'qrCode' ? `${cfg.h}%` : 'auto',
+                height:
+                  key === 'avatar' ||
+                  key === 'qrCode' ||
+                  key === 'heroImage' ||
+                  key === 'relicImage'
+                    ? `${cfg.h}%`
+                    : 'auto',
                 minHeight: '16px',
                 color: cfg.color,
                 textAlign: cfg.align || 'left',
@@ -231,6 +239,22 @@ export function CardLayoutEditor({
               ) : key === 'avatar' ? (
                 <div className="flex h-full w-full items-center justify-center rounded-lg bg-[#FFF4D9]/90 text-[10px] font-extrabold text-[#062B48]">
                   AVATAR
+                </div>
+              ) : key === 'heroImage' ? (
+                <div className="flex h-full w-full flex-col items-center justify-center rounded-lg border border-sky-400/60 bg-sky-100/80 p-0.5 text-[9px] font-extrabold text-[#062B48]">
+                  <img
+                    src="/assets/fortune/heroes/avatars/male/tibo_sthira_male.webp"
+                    alt="Sample Hero"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              ) : key === 'relicImage' ? (
+                <div className="flex h-full w-full flex-col items-center justify-center rounded-lg border border-amber-400/60 bg-amber-50/85 p-0.5 text-[9px] font-extrabold text-[#062B48]">
+                  <img
+                    src="/assets/fortune/relics/01-ASSETS/09_NIRVANA_CORE/MALE/050_SR_09_NIRVANA_CORE_MALE_AWAKENED.webp"
+                    alt="Sample Relic"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
               ) : (
                 <div

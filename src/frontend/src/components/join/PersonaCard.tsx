@@ -368,7 +368,26 @@ export async function generatePersonaCardPngBase64(
       drawSingleLineFit(txt, px(cfg.x), py(cfg.y), px(cfg.w), cfg.align || 'left');
     });
 
-    // 5. 2 Pill Personality Badges (Hero & Relic)
+    // 5. Gambar Hero & Relic + 2 Pill Personality Badges (Hero & Relic)
+    if (heroImg) {
+      ctx.drawImage(
+        heroImg,
+        px(L.heroImage.x),
+        py(L.heroImage.y),
+        px(L.heroImage.w),
+        py(L.heroImage.h)
+      );
+    }
+    if (relicImg) {
+      ctx.drawImage(
+        relicImg,
+        px(L.relicImage.x),
+        py(L.relicImage.y),
+        px(L.relicImage.w),
+        py(L.relicImage.h)
+      );
+    }
+
     ctx.fillStyle = L.heroBadge.color;
     ctx.font = `bold ${L.heroBadge.fontSize}px sans-serif`;
     drawSingleLineFit(props.heroTitle || 'Hero Nusantara', px(L.heroBadge.x), py(L.heroBadge.y), px(L.heroBadge.w));
@@ -377,21 +396,7 @@ export async function generatePersonaCardPngBase64(
     ctx.font = `bold ${L.relicBadge.fontSize}px sans-serif`;
     drawSingleLineFit(props.relicTitle || 'Relic Nusantara', px(L.relicBadge.x), py(L.relicBadge.y), px(L.relicBadge.w));
 
-    // 6. 4 Hashtag Pills
-    const tplTags = (props.interestTags && props.interestTags.length > 0
-      ? props.interestTags
-      : ['Spiritualitas', 'Literasi', 'Teknologi', 'Karya']
-    ).slice(0, 4);
-    const tagCfgs = [L.tag1, L.tag2, L.tag3, L.tag4];
-    tplTags.forEach((tag, i) => {
-      const cfg = tagCfgs[i];
-      if (!cfg) return;
-      ctx.fillStyle = cfg.color;
-      ctx.font = `bold ${cfg.fontSize}px sans-serif`;
-      drawSingleLineFit(tag.replace(/^#/, ''), px(cfg.x), py(cfg.y), px(cfg.w));
-    });
-
-    // 7. QR Code dengan Logo KSI di Tengah
+    // 6. QR Code dengan Logo KSI di Tengah
     const qrX = px(L.qrCode.x);
     const qrY = py(L.qrCode.y);
     const qrW = px(L.qrCode.w);
@@ -631,30 +636,6 @@ export async function generatePersonaCardPngBase64(
   ctx.fillStyle = '#FDE68A';
   ctx.font = 'bold 15px sans-serif';
   drawFittedText(ctx, props.relicTitle || 'Relic Nusantara', 544, badgeY + 46, 312, 18, 2);
-
-  // 7. INTEREST HASHTAGS
-  const tags = (props.interestTags && props.interestTags.length > 0
-    ? props.interestTags
-    : ['Spiritualitas', 'Kolaborasi', 'Karya']
-  ).slice(0, 5);
-  let tx = 46;
-  const ty = 552;
-  ctx.font = 'bold 13px sans-serif';
-  tags.forEach((tag, i) => {
-    const label = tag.startsWith('#') ? tag : `#${tag}`;
-    const palette = HASHTAG_COLORS[i % HASHTAG_COLORS.length];
-    const tw = ctx.measureText(label).width + 22;
-    if (tx + tw > 870) return;
-    drawRoundedRect(ctx, tx, ty, tw, 28, 14);
-    ctx.fillStyle = palette.bg;
-    ctx.fill();
-    ctx.strokeStyle = palette.border;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.fillStyle = palette.text;
-    ctx.fillText(label, tx + 11, ty + 18);
-    tx += tw + 8;
-  });
 
   // 8. RIGHT SIDE — QR CODE BOX + BOTTOM RIGHT REGISTRATION DATE BOX
   drawRoundedRect(ctx, 912, 130, 244, 286, 20);
@@ -991,6 +972,42 @@ export function PersonaCard(props: PersonaCardProps) {
             {formattedDobWeton}
           </div>
 
+          {/* Gambar Hero & Relic */}
+          {props.heroAvatarUrl && (
+            <div
+              style={{
+                left: `${L.heroImage.x}%`,
+                top: `${L.heroImage.y}%`,
+                width: `${L.heroImage.w}%`,
+                height: `${L.heroImage.h}%`,
+              }}
+              className="absolute flex items-center justify-center overflow-hidden"
+            >
+              <img
+                src={props.heroAvatarUrl}
+                alt={props.heroTitle || 'Hero'}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          )}
+          {props.relicUrl && (
+            <div
+              style={{
+                left: `${L.relicImage.x}%`,
+                top: `${L.relicImage.y}%`,
+                width: `${L.relicImage.w}%`,
+                height: `${L.relicImage.h}%`,
+              }}
+              className="absolute flex items-center justify-center overflow-hidden"
+            >
+              <img
+                src={props.relicUrl}
+                alt={props.relicTitle || 'Relic'}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          )}
+
           {/* 2 Personality Pills */}
           <div
             style={{ left: `${L.heroBadge.x}%`, top: `${L.heroBadge.y}%`, width: `${L.heroBadge.w}%`, color: L.heroBadge.color, fontSize: `${Math.max(6, L.heroBadge.fontSize * cardScale)}px` }}
@@ -1004,26 +1021,6 @@ export function PersonaCard(props: PersonaCardProps) {
           >
             {props.relicTitle || 'Relic Nusantara'}
           </div>
-
-          {/* 4 Hashtags */}
-          {(props.interestTags && props.interestTags.length > 0
-            ? props.interestTags
-            : ['Spiritualitas', 'Literasi', 'Teknologi', 'Karya']
-          )
-            .slice(0, 4)
-            .map((tag, i) => {
-              const cfg = [L.tag1, L.tag2, L.tag3, L.tag4][i];
-              if (!cfg) return null;
-              return (
-                <div
-                  key={tag}
-                  style={{ left: `${cfg.x}%`, top: `${cfg.y}%`, width: `${cfg.w}%`, color: cfg.color, fontSize: `${Math.max(6, cfg.fontSize * cardScale)}px` }}
-                  className="absolute truncate leading-none font-bold"
-                >
-                  {tag.replace(/^#/, '')}
-                </div>
-              );
-            })}
 
           {/* QR Code berlogo KSI di Tengah */}
           <div
@@ -1223,28 +1220,6 @@ export function PersonaCard(props: PersonaCardProps) {
                     </div>
                   </div>
                 )}
-              </div>
-            )}
-
-            {/* G. Interest Hashtags */}
-            {props.interestTags && props.interestTags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {props.interestTags.slice(0, 5).map((tag, i) => {
-                  const pal = HASHTAG_COLORS[i % HASHTAG_COLORS.length];
-                  return (
-                    <span
-                      key={tag}
-                      style={{
-                        backgroundColor: pal.bg,
-                        borderColor: pal.border,
-                        color: pal.text,
-                      }}
-                      className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold"
-                    >
-                      #{tag}
-                    </span>
-                  );
-                })}
               </div>
             )}
           </div>
