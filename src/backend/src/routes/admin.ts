@@ -310,4 +310,21 @@ admin.post('/card-template', async (c) => {
   });
 });
 
+admin.post('/card-layout', async (c) => {
+  const body = await c.req.json<{ layout?: Record<string, unknown> }>().catch(() => ({ layout: undefined }));
+  if (!body.layout || typeof body.layout !== 'object') {
+    return c.json({ ok: false, error: 'Payload layout tidak valid.' }, 400);
+  }
+  const res = await gasPost(c.env, 'upsert_admin_config', {
+    config_key: 'card_template_layout',
+    config_value: JSON.stringify(body.layout),
+    description: 'Konstanta JSON posisi, ukuran (w/h/fontSize), jenis font, & warna variabel Kartu ID Membership',
+  });
+  if (!res.ok) {
+    return c.json({ ok: false, error: res.error || 'Gagal menyimpan konstanta layout ke GSheet' }, 502);
+  }
+  await c.env.SERAWUNG_KV.delete('cache:admin_config:public');
+  return c.json({ ok: true, data: body.layout });
+});
+
 export default admin;

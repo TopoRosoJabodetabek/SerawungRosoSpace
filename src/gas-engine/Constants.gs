@@ -200,6 +200,7 @@ var DEFAULT_ADMIN_CONFIG = [
   ['admin_pin', '2026', 'PIN Keamanan untuk edit dan hapus artikel di CMS'],
   ['fortune_drive_folder_id', '161VsLRMB9YrZWphF8Dl8Iaaxu95ff4Jp', 'Folder ID Google Drive untuk aset WebP & JSON Fortune Avatars'],
   ['card_template_url', '', 'URL gambar template Kartu ID Membership KSI di Google Drive'],
+  ['card_template_layout', '', 'Konstanta JSON posisi, ukuran (w/h/fontSize), jenis font, & warna variabel Kartu ID Membership'],
   ['maintenance_mode', 'false', 'Aktifkan mode maintenance (true/false)'],
   ['banner_announcement', 'Selamat datang di Serawung Roso Space — Mari bertumbuh dan berbagi rasa bersama.', 'Teks pengumuman top bar'],
   ['sumber_kenal_options', 'Instagram,Facebook,YouTube,WhatsApp,Teman dan Sanak Saudara,Referal / Diajak', 'Opsi dropdown sumber kenal'],
