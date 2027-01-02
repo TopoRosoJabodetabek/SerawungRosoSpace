@@ -20,6 +20,7 @@ export const CARD_FONT_OPTIONS = [
   { id: 'monospace', label: 'Monospace (Tech ID)' },
   { id: 'Georgia, serif', label: 'Classic Serif (Nusantara)' },
   { id: 'Trebuchet MS, sans-serif', label: 'Display Geometric' },
+  { id: "'Photograph', cursive", label: 'Photograph (Signature)' },
   { id: 'cursive', label: 'Script / Kaligrafi' },
 ] as const;
 

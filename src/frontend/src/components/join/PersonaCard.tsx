@@ -272,6 +272,9 @@ export async function generatePersonaCardPngBase64(
     loadCanvasImage(props.relicUrl),
     qrPromise,
     loadCanvasImage(props.templateUrl),
+    typeof document !== 'undefined' && document.fonts
+      ? document.fonts.load("32px 'Photograph'").catch(() => null)
+      : Promise.resolve(null),
   ]);
 
   // MODE TEMPLATE CUSTOM: Background penuh dari Admin Upload, engine hanya menempelkan data di atasnya sesuai konstanta Layout (1:1 dengan Editor)!
