@@ -303,7 +303,7 @@ export async function generatePersonaCardPngBase64(
 
     // 1. ID ANGGOTA
     ctx.fillStyle = L.memberId.color;
-    ctx.font = `bold ${L.memberId.fontSize}px monospace`;
+    ctx.font = `bold ${L.memberId.fontSize}px ${L.memberId.fontFamily || 'monospace'}`;
     drawSingleLineFit(props.memberId, px(L.memberId.x), py(L.memberId.y), px(L.memberId.w), L.memberId.align || 'left');
 
     // 2. Avatar Box
@@ -331,7 +331,7 @@ export async function generatePersonaCardPngBase64(
 
     // 3. Nama Lengkap & Panggilan
     ctx.fillStyle = L.namaLengkap.color;
-    ctx.font = `bold ${L.namaLengkap.fontSize}px sans-serif`;
+    ctx.font = `bold ${L.namaLengkap.fontSize}px ${L.namaLengkap.fontFamily || 'Plus Jakarta Sans, sans-serif'}`;
     drawSingleLineFit(
       props.namaLengkap || 'Sahabat Roso',
       px(L.namaLengkap.x),
@@ -341,7 +341,7 @@ export async function generatePersonaCardPngBase64(
     );
 
     ctx.fillStyle = L.namaPanggilan.color;
-    ctx.font = `italic bold ${L.namaPanggilan.fontSize}px sans-serif`;
+    ctx.font = `italic bold ${L.namaPanggilan.fontSize}px ${L.namaPanggilan.fontFamily || 'Plus Jakarta Sans, sans-serif'}`;
     drawSingleLineFit(
       `"${props.namaPanggilan || 'Sahabat Roso'}"`,
       px(L.namaPanggilan.x),
@@ -364,7 +364,8 @@ export async function generatePersonaCardPngBase64(
     ];
     infoPairs.forEach(([cfg, txt, isMono]) => {
       ctx.fillStyle = cfg.color;
-      ctx.font = isMono ? `bold ${cfg.fontSize}px monospace` : `600 ${cfg.fontSize}px sans-serif`;
+      const fFam = cfg.fontFamily || (isMono ? 'monospace' : 'Plus Jakarta Sans, sans-serif');
+      ctx.font = isMono ? `bold ${cfg.fontSize}px ${fFam}` : `600 ${cfg.fontSize}px ${fFam}`;
       drawSingleLineFit(txt, px(cfg.x), py(cfg.y), px(cfg.w), cfg.align || 'left');
     });
 
@@ -389,11 +390,11 @@ export async function generatePersonaCardPngBase64(
     }
 
     ctx.fillStyle = L.heroBadge.color;
-    ctx.font = `bold ${L.heroBadge.fontSize}px sans-serif`;
+    ctx.font = `bold ${L.heroBadge.fontSize}px ${L.heroBadge.fontFamily || 'Plus Jakarta Sans, sans-serif'}`;
     drawSingleLineFit(props.heroTitle || 'Hero Nusantara', px(L.heroBadge.x), py(L.heroBadge.y), px(L.heroBadge.w));
 
     ctx.fillStyle = L.relicBadge.color;
-    ctx.font = `bold ${L.relicBadge.fontSize}px sans-serif`;
+    ctx.font = `bold ${L.relicBadge.fontSize}px ${L.relicBadge.fontFamily || 'Plus Jakarta Sans, sans-serif'}`;
     drawSingleLineFit(props.relicTitle || 'Relic Nusantara', px(L.relicBadge.x), py(L.relicBadge.y), px(L.relicBadge.w));
 
     // 6. QR Code dengan Logo KSI di Tengah
@@ -431,7 +432,7 @@ export async function generatePersonaCardPngBase64(
 
     // 8. Tanggal Daftar
     ctx.fillStyle = L.tanggalDaftar.color;
-    ctx.font = `bold ${L.tanggalDaftar.fontSize}px sans-serif`;
+    ctx.font = `bold ${L.tanggalDaftar.fontSize}px ${L.tanggalDaftar.fontFamily || 'Plus Jakarta Sans, sans-serif'}`;
     drawSingleLineFit(
       formatIndonesianIsoDate(props.registrationDate),
       px(L.tanggalDaftar.x),
@@ -927,6 +928,7 @@ export function PersonaCard(props: PersonaCardProps) {
               width: `${L.namaLengkap.w}%`,
               color: L.namaLengkap.color,
               fontSize: `${Math.max(8, L.namaLengkap.fontSize * cardScale)}px`,
+              fontFamily: L.namaLengkap.fontFamily || 'Plus Jakarta Sans, sans-serif',
             }}
             className="absolute truncate font-heading leading-none font-extrabold"
           >
@@ -939,6 +941,7 @@ export function PersonaCard(props: PersonaCardProps) {
               width: `${L.namaPanggilan.w}%`,
               color: L.namaPanggilan.color,
               fontSize: `${Math.max(7, L.namaPanggilan.fontSize * cardScale)}px`,
+              fontFamily: L.namaPanggilan.fontFamily || 'Plus Jakarta Sans, sans-serif',
             }}
             className="absolute truncate leading-none italic font-bold"
           >
@@ -947,26 +950,26 @@ export function PersonaCard(props: PersonaCardProps) {
 
           {/* 4 Baris Info Personal */}
           <div
-            style={{ left: `${L.asalDaerah.x}%`, top: `${L.asalDaerah.y}%`, width: `${L.asalDaerah.w}%`, color: L.asalDaerah.color, fontSize: `${Math.max(6, L.asalDaerah.fontSize * cardScale)}px` }}
+            style={{ left: `${L.asalDaerah.x}%`, top: `${L.asalDaerah.y}%`, width: `${L.asalDaerah.w}%`, color: L.asalDaerah.color, fontSize: `${Math.max(6, L.asalDaerah.fontSize * cardScale)}px`, fontFamily: L.asalDaerah.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
             className="absolute truncate leading-none font-semibold"
           >
             {props.asalDaerah || 'Nusantara'}
           </div>
           <div
-            style={{ left: `${L.noWhatsapp.x}%`, top: `${L.noWhatsapp.y}%`, width: `${L.noWhatsapp.w}%`, color: L.noWhatsapp.color, fontSize: `${Math.max(6, L.noWhatsapp.fontSize * cardScale)}px` }}
+            style={{ left: `${L.noWhatsapp.x}%`, top: `${L.noWhatsapp.y}%`, width: `${L.noWhatsapp.w}%`, color: L.noWhatsapp.color, fontSize: `${Math.max(6, L.noWhatsapp.fontSize * cardScale)}px`, fontFamily: L.noWhatsapp.fontFamily || 'monospace' }}
             className="absolute truncate font-mono leading-none font-bold"
           >
             {formattedPhone}
           </div>
           <div
-            style={{ left: `${L.inquiry.x}%`, top: `${L.inquiry.y}%`, width: `${L.inquiry.w}%`, color: L.inquiry.color, fontSize: `${Math.max(6, L.inquiry.fontSize * cardScale)}px` }}
+            style={{ left: `${L.inquiry.x}%`, top: `${L.inquiry.y}%`, width: `${L.inquiry.w}%`, color: L.inquiry.color, fontSize: `${Math.max(6, L.inquiry.fontSize * cardScale)}px`, fontFamily: L.inquiry.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
             className="absolute truncate leading-none font-semibold"
           >
             {props.kategoriKegiatan}
             {props.namaWadah ? ` • ${props.namaWadah}` : ''}
           </div>
           <div
-            style={{ left: `${L.lahirWeton.x}%`, top: `${L.lahirWeton.y}%`, width: `${L.lahirWeton.w}%`, color: L.lahirWeton.color, fontSize: `${Math.max(6, L.lahirWeton.fontSize * cardScale)}px` }}
+            style={{ left: `${L.lahirWeton.x}%`, top: `${L.lahirWeton.y}%`, width: `${L.lahirWeton.w}%`, color: L.lahirWeton.color, fontSize: `${Math.max(6, L.lahirWeton.fontSize * cardScale)}px`, fontFamily: L.lahirWeton.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
             className="absolute truncate leading-none font-semibold"
           >
             {formattedDobWeton}
@@ -1010,13 +1013,13 @@ export function PersonaCard(props: PersonaCardProps) {
 
           {/* 2 Personality Pills */}
           <div
-            style={{ left: `${L.heroBadge.x}%`, top: `${L.heroBadge.y}%`, width: `${L.heroBadge.w}%`, color: L.heroBadge.color, fontSize: `${Math.max(6, L.heroBadge.fontSize * cardScale)}px` }}
+            style={{ left: `${L.heroBadge.x}%`, top: `${L.heroBadge.y}%`, width: `${L.heroBadge.w}%`, color: L.heroBadge.color, fontSize: `${Math.max(6, L.heroBadge.fontSize * cardScale)}px`, fontFamily: L.heroBadge.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
             className="absolute truncate leading-none font-bold"
           >
             {props.heroTitle || 'Hero Nusantara'}
           </div>
           <div
-            style={{ left: `${L.relicBadge.x}%`, top: `${L.relicBadge.y}%`, width: `${L.relicBadge.w}%`, color: L.relicBadge.color, fontSize: `${Math.max(6, L.relicBadge.fontSize * cardScale)}px` }}
+            style={{ left: `${L.relicBadge.x}%`, top: `${L.relicBadge.y}%`, width: `${L.relicBadge.w}%`, color: L.relicBadge.color, fontSize: `${Math.max(6, L.relicBadge.fontSize * cardScale)}px`, fontFamily: L.relicBadge.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
             className="absolute truncate leading-none font-bold"
           >
             {props.relicTitle || 'Relic Nusantara'}

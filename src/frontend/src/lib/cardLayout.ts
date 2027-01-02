@@ -14,6 +14,15 @@ export type CardFieldKey =
   | 'qrCode'
   | 'tanggalDaftar';
 
+export const CARD_FONT_OPTIONS = [
+  { id: 'Plus Jakarta Sans, sans-serif', label: 'Modern Sans (Jakarta)' },
+  { id: 'Inter, sans-serif', label: 'Clean Sans (Inter)' },
+  { id: 'monospace', label: 'Monospace (Tech ID)' },
+  { id: 'Georgia, serif', label: 'Classic Serif (Nusantara)' },
+  { id: 'Trebuchet MS, sans-serif', label: 'Display Geometric' },
+  { id: 'cursive', label: 'Script / Kaligrafi' },
+] as const;
+
 export interface CardFieldConfig {
   label: string;
   x: number; // % dari lebar kartu (0..100)
@@ -21,6 +30,7 @@ export interface CardFieldConfig {
   w: number; // % dari lebar kartu
   h: number; // % dari tinggi kartu (dipakai untuk avatar, heroImage, relicImage, qrCode)
   fontSize: number; // px pada kanvas 1200x675
+  fontFamily?: string;
   color: string;
   align?: 'left' | 'center' | 'right';
 }

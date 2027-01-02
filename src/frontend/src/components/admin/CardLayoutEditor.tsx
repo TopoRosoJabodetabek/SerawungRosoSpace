@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Move, RotateCcw, Save } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import {
+  CARD_FONT_OPTIONS,
   CardFieldKey,
   CardTemplateLayout,
   DEFAULT_CARD_LAYOUT,
@@ -258,7 +259,10 @@ export function CardLayoutEditor({
                 </div>
               ) : (
                 <div
-                  style={{ fontSize: `${Math.max(6, cfg.fontSize * stageScale)}px` }}
+                  style={{
+                    fontSize: `${Math.max(6, cfg.fontSize * stageScale)}px`,
+                    fontFamily: cfg.fontFamily || 'Plus Jakarta Sans, sans-serif',
+                  }}
                   className="truncate leading-none font-bold"
                 >
                   {SAMPLE_PREVIEW[key]}
@@ -369,7 +373,24 @@ export function CardLayoutEditor({
           />
         </div>
 
-        <div className="sm:col-span-3">
+        <div className="sm:col-span-2">
+          <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
+            Jenis Font
+          </label>
+          <select
+            value={selected.fontFamily || 'Plus Jakarta Sans, sans-serif'}
+            onChange={(e) => updateSelected({ fontFamily: e.target.value })}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-ksi-navy dark:border-white/20 dark:bg-ksi-deep dark:text-white"
+          >
+            {CARD_FONT_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="sm:col-span-2">
           <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
             Ukuran Teks (px)
           </label>
@@ -399,7 +420,7 @@ export function CardLayoutEditor({
           </div>
         </div>
 
-        <div className="sm:col-span-3">
+        <div className="sm:col-span-2">
           <label className="block text-[10px] font-bold uppercase text-ksi-slate dark:text-slate-300">
             Warna Teks
           </label>
