@@ -292,15 +292,47 @@ export async function generatePersonaCardPngBase64(
       x: number,
       y: number,
       maxW: number,
-      align: CanvasTextAlign = 'left'
+      align: CanvasTextAlign = 'left',
+      lineHeight = 20,
+      maxLines = 3
     ) => {
-      let out = text;
-      while (ctx.measureText(out).width > maxW && out.length > 3) {
-        out = `${out.slice(0, -2)}…`;
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const lines: string[] = [];
+      let current = '';
+
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxW) {
+          current = test;
+        } else if (current) {
+          lines.push(current);
+          current = word;
+          if (lines.length >= maxLines - 1) break;
+        } else {
+          // Satu kata lebih panjang dari maxW -> pecah karakter
+          let chunk = '';
+          for (const ch of word) {
+            if (ctx.measureText(chunk + ch).width > maxW && chunk) {
+              lines.push(chunk);
+              chunk = ch;
+              if (lines.length >= maxLines - 1) break;
+            } else {
+              chunk += ch;
+            }
+          }
+          current = chunk;
+        }
       }
+      if (current && lines.length < maxLines) {
+        lines.push(current);
+      }
+      if (lines.length === 0) lines.push(text);
+
       ctx.textAlign = align;
       const drawX = align === 'center' ? x + maxW / 2 : align === 'right' ? x + maxW : x;
-      ctx.fillText(out, drawX, y);
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, drawX, y + idx * lineHeight);
+      });
       ctx.textAlign = 'left';
     };
 
@@ -340,7 +372,8 @@ export async function generatePersonaCardPngBase64(
       px(L.namaLengkap.x),
       py(L.namaLengkap.y),
       px(L.namaLengkap.w),
-      L.namaLengkap.align || 'left'
+      L.namaLengkap.align || 'left',
+      Math.round(L.namaLengkap.fontSize * 1.18)
     );
 
     ctx.fillStyle = L.namaPanggilan.color;
@@ -350,7 +383,8 @@ export async function generatePersonaCardPngBase64(
       px(L.namaPanggilan.x),
       py(L.namaPanggilan.y),
       px(L.namaPanggilan.w),
-      L.namaPanggilan.align || 'left'
+      L.namaPanggilan.align || 'left',
+      Math.round(L.namaPanggilan.fontSize * 1.18)
     );
 
     // 4. 4 Baris Info (Lokasi, WhatsApp, Inquiry, Lahir | Weton)
@@ -369,7 +403,7 @@ export async function generatePersonaCardPngBase64(
       ctx.fillStyle = cfg.color;
       const fFam = cfg.fontFamily || (isMono ? 'monospace' : 'Plus Jakarta Sans, sans-serif');
       ctx.font = isMono ? `bold ${cfg.fontSize}px ${fFam}` : `600 ${cfg.fontSize}px ${fFam}`;
-      drawSingleLineFit(txt, px(cfg.x), py(cfg.y), px(cfg.w), cfg.align || 'left');
+      drawSingleLineFit(txt, px(cfg.x), py(cfg.y), px(cfg.w), cfg.align || 'left', Math.round(cfg.fontSize * 1.18));
     });
 
     // 5. Gambar Hero & Relic + 2 Pill Personality Badges (Hero & Relic)
@@ -895,7 +929,7 @@ export function PersonaCard(props: PersonaCardProps) {
               fontSize: `${Math.max(7, L.memberId.fontSize * cardScale)}px`,
               textAlign: L.memberId.align || 'left',
             }}
-            className="absolute truncate font-mono leading-none font-extrabold"
+            className="absolute whitespace-normal break-words font-mono leading-tight font-extrabold"
           >
             {props.memberId}
           </div>
@@ -933,7 +967,7 @@ export function PersonaCard(props: PersonaCardProps) {
               fontSize: `${Math.max(8, L.namaLengkap.fontSize * cardScale)}px`,
               fontFamily: L.namaLengkap.fontFamily || 'Plus Jakarta Sans, sans-serif',
             }}
-            className="absolute truncate font-heading leading-none font-extrabold"
+            className="absolute whitespace-normal break-words font-heading leading-tight font-extrabold"
           >
             {props.namaLengkap}
           </div>
@@ -946,7 +980,7 @@ export function PersonaCard(props: PersonaCardProps) {
               fontSize: `${Math.max(7, L.namaPanggilan.fontSize * cardScale)}px`,
               fontFamily: L.namaPanggilan.fontFamily || 'Plus Jakarta Sans, sans-serif',
             }}
-            className="absolute truncate leading-none italic font-bold"
+            className="absolute whitespace-normal break-words leading-tight italic font-bold"
           >
             &ldquo;{props.namaPanggilan}&rdquo;
           </div>
@@ -954,26 +988,26 @@ export function PersonaCard(props: PersonaCardProps) {
           {/* 4 Baris Info Personal */}
           <div
             style={{ left: `${L.asalDaerah.x}%`, top: `${L.asalDaerah.y}%`, width: `${L.asalDaerah.w}%`, color: L.asalDaerah.color, fontSize: `${Math.max(6, L.asalDaerah.fontSize * cardScale)}px`, fontFamily: L.asalDaerah.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
-            className="absolute truncate leading-none font-semibold"
+            className="absolute whitespace-normal break-words leading-tight font-semibold"
           >
             {props.asalDaerah || 'Nusantara'}
           </div>
           <div
             style={{ left: `${L.noWhatsapp.x}%`, top: `${L.noWhatsapp.y}%`, width: `${L.noWhatsapp.w}%`, color: L.noWhatsapp.color, fontSize: `${Math.max(6, L.noWhatsapp.fontSize * cardScale)}px`, fontFamily: L.noWhatsapp.fontFamily || 'monospace' }}
-            className="absolute truncate font-mono leading-none font-bold"
+            className="absolute whitespace-normal break-words font-mono leading-tight font-bold"
           >
             {formattedPhone}
           </div>
           <div
             style={{ left: `${L.inquiry.x}%`, top: `${L.inquiry.y}%`, width: `${L.inquiry.w}%`, color: L.inquiry.color, fontSize: `${Math.max(6, L.inquiry.fontSize * cardScale)}px`, fontFamily: L.inquiry.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
-            className="absolute truncate leading-none font-semibold"
+            className="absolute whitespace-normal break-words leading-tight font-semibold"
           >
             {props.kategoriKegiatan}
             {props.namaWadah ? ` • ${props.namaWadah}` : ''}
           </div>
           <div
             style={{ left: `${L.lahirWeton.x}%`, top: `${L.lahirWeton.y}%`, width: `${L.lahirWeton.w}%`, color: L.lahirWeton.color, fontSize: `${Math.max(6, L.lahirWeton.fontSize * cardScale)}px`, fontFamily: L.lahirWeton.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
-            className="absolute truncate leading-none font-semibold"
+            className="absolute whitespace-normal break-words leading-tight font-semibold"
           >
             {formattedDobWeton}
           </div>
@@ -1017,13 +1051,13 @@ export function PersonaCard(props: PersonaCardProps) {
           {/* 2 Personality Pills */}
           <div
             style={{ left: `${L.heroBadge.x}%`, top: `${L.heroBadge.y}%`, width: `${L.heroBadge.w}%`, color: L.heroBadge.color, fontSize: `${Math.max(6, L.heroBadge.fontSize * cardScale)}px`, fontFamily: L.heroBadge.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
-            className="absolute truncate leading-none font-bold"
+            className="absolute whitespace-normal break-words leading-tight font-bold"
           >
             {props.heroTitle || 'Hero Nusantara'}
           </div>
           <div
             style={{ left: `${L.relicBadge.x}%`, top: `${L.relicBadge.y}%`, width: `${L.relicBadge.w}%`, color: L.relicBadge.color, fontSize: `${Math.max(6, L.relicBadge.fontSize * cardScale)}px`, fontFamily: L.relicBadge.fontFamily || 'Plus Jakarta Sans, sans-serif' }}
-            className="absolute truncate leading-none font-bold"
+            className="absolute whitespace-normal break-words leading-tight font-bold"
           >
             {props.relicTitle || 'Relic Nusantara'}
           </div>
@@ -1064,7 +1098,7 @@ export function PersonaCard(props: PersonaCardProps) {
               fontSize: `${Math.max(6, L.tanggalDaftar.fontSize * cardScale)}px`,
               textAlign: L.tanggalDaftar.align || 'center',
             }}
-            className="absolute truncate leading-none font-extrabold"
+            className="absolute whitespace-normal break-words leading-tight font-extrabold"
           >
             {formattedRegDate}
           </div>

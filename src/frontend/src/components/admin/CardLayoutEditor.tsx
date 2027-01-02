@@ -263,7 +263,7 @@ export function CardLayoutEditor({
                     fontSize: `${Math.max(6, cfg.fontSize * stageScale)}px`,
                     fontFamily: cfg.fontFamily || 'Plus Jakarta Sans, sans-serif',
                   }}
-                  className="truncate leading-none font-bold"
+                  className="whitespace-normal break-words leading-tight font-bold"
                 >
                   {SAMPLE_PREVIEW[key]}
                 </div>
